@@ -76,9 +76,7 @@ export default function ServicesPage() {
               { name: "Services", path: "/services" },
             ]}
           />
-          <h1 className="text-balance text-4xl sm:text-5xl">
-            Architectural Design Services in Wirral
-          </h1>
+          <h1 className="text-balance text-4xl sm:text-5xl">Our Architectural Design Services</h1>
           <p className="mt-5 text-pretty text-lg text-muted">
             From first ideas to planning drawings and building-regulations drawings, we help
             homeowners across Wirral understand what their project needs and prepare clear

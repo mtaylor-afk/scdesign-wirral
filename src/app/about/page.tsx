@@ -62,7 +62,7 @@ export default function AboutPage() {
             Local Architectural Designs, Built Around You
           </h1>
           <p className="mt-5 text-pretty text-lg text-muted">
-            {site.shortName} helps homeowners across Wirral and surrounding areas create practical,
+            {site.shortName} helps homeowners across Wirral, Cheshire and Merseyside create practical,
             thoughtfully designed spaces that make more of their homes and increase the value of
             their property.
           </p>

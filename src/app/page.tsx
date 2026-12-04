@@ -115,7 +115,7 @@ const whyPoints: { title: string; body: string }[] = [
     body: "Designing homes across Merseyside, after six years on site as a builder",
   },
   {
-    title: "Local Wirral specialist & surrounding areas",
+    title: "Local specialist across Wirral, Cheshire & Merseyside",
     body: "Wirral, Liverpool, Cheshire, Warrington & North Wales",
   },
   {
@@ -245,20 +245,18 @@ export default function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-accent-strong">
-                Architectural Design — Wirral, Cheshire and Merseyside plus surrounding areas
+                Architectural Design — Wirral, Cheshire &amp; Merseyside
               </p>
-              {/* Sean's wording (brief, Sep 2026): short red H1, the keyword-rich
-                  service line in black beneath it, then the grey lead. */}
+              {/* Sean's wording (brief, Sep 2026): short red H1, then the lead.
+                  The keyword-list service line that sat between them was removed
+                  in the Dec 2026 review (E1) — every term in it appears in the
+                  service cards and on the service pages. */}
               <h1 className="text-balance text-5xl leading-[1.03] text-accent-strong sm:text-6xl lg:text-[4.2rem]">
                 Architectural Design Services in Wirral
               </h1>
-              <p className="mt-5 max-w-2xl text-pretty text-xl leading-snug font-medium text-ink sm:text-2xl">
-                Surveys, Planning, Building Regulations Packages including Home Extensions, Loft
-                &amp; Garage Conversion, Garden Rooms, Front Porch Extension and all Architectural
-                Services Across Wirral, Cheshire &amp; Merseyside.
-              </p>
-              <p className="mt-6 max-w-xl text-pretty text-lg text-muted">
-                Friendly, practical, family-focused architectural design across Wirral and Cheshire.
+              <p className="mt-6 max-w-xl text-pretty text-xl leading-snug text-ink-soft">
+                Friendly, practical, family-focused architectural design across Wirral, Cheshire
+                and Merseyside.
                 Led by Sean Corser MCIAT, Chartered Architectural Technologist, we guide homeowners
                 from first ideas through planning permission, building regulations and detailed
                 construction drawings — giving builders everything they need to price and build with

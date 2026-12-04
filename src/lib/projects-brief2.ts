@@ -1033,7 +1033,7 @@ export const brief2Projects: Project[] = [
   /* ---------------- 25 ---------------- */
   {
     slug: "liscard-rear-extension",
-    title: "Full-width rear extension replacing a conservatory",
+    title: "Rendered rear extension with roof lantern and feature glazing",
     town: "Liscard, Wallasey",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",

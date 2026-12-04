@@ -13,7 +13,7 @@ import { site } from "@/lib/site";
 import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Areas Covered — Architectural Design Across Wirral & Surrounding Areas",
+  title: "Areas Covered — Wirral, Cheshire & Merseyside",
   description:
     "SC Design Wirral provides architectural design for homes across Wirral, Liverpool, Cheshire, Warrington and North Wales — from Wallasey, Birkenhead and Heswall to Chester, Warrington and Wrexham.",
   path: "/areas",
@@ -116,7 +116,7 @@ export default function AreasPage() {
             ]}
           />
           <h1 className="text-balance text-4xl sm:text-5xl">
-            Architectural Design Across Wirral &amp; Surrounding Areas
+            Architectural Design Across Wirral, Cheshire &amp; Merseyside
           </h1>
           <p className="mt-5 text-pretty text-lg text-muted">
             We provide architectural design across {site.serviceArea}. Choose your area below for
