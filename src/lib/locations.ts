@@ -6,6 +6,23 @@
  * served. Conservation/planning claims are hedged — confirm with Wirral Council.
  */
 
+import { workImages, type WorkImageId } from "./work-images";
+
+/**
+ * Town image for an area page (Dec 2026 review C2). Supplied by Sean; they look
+ * AI-generated or AI-enhanced, so they are ALWAYS captioned as illustrative and
+ * never described as a photograph. Deliberately a separate type from WorkImage
+ * (whose kinds mirror the CMS vocabulary), so a town scene can never pick up a
+ * "Design visualisation" or "Project photo" label.
+ */
+export type AreaImage = {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+};
+
 export type Location = {
   slug: string;
   name: string;
@@ -30,6 +47,25 @@ export type Location = {
   sections?: { heading: string; body: string[] }[];
   relevantServices?: string[]; // service slugs most relevant locally
   nearby?: string[]; // nearby area slugs
+  /** Illustrative town image (set from AREA_IMAGES below, not per entry). */
+  image?: AreaImage;
+};
+
+/**
+ * Area slug -> town image id in work-images.ts. Moreton and Hoylake are held (the
+ * supplied images show period scenes, not the towns today); areas without an
+ * entry simply show no image.
+ */
+const AREA_IMAGES: Partial<Record<string, WorkImageId>> = {
+  "new-brighton": "areaNewBrighton",
+  wallasey: "areaWallasey",
+  birkenhead: "areaBirkenhead",
+  bebington: "areaBebington",
+  heswall: "areaHeswall",
+  "west-kirby": "areaWestKirby",
+  bromborough: "areaBromborough",
+  upton: "areaUpton",
+  "port-sunlight": "areaPortSunlight",
 };
 
 const designServices = ["house-extensions", "loft-conversions", "residential-design"];
@@ -571,6 +607,16 @@ export const locations: Location[] = [
     ],
     localPlanning: [
       "Ellesmere Port sits within Cheshire West and Chester for planning, not Wirral — the authority and policies differ. We prepare drawings with the correct local context.",
+      "Most extensions here are ordinary householder applications, or fall within permitted development where the house still has its rights. Newer estates sometimes carry planning conditions or covenants from when they were built, so it is worth checking the original permission for your road before assuming an extension is straightforward.",
+    ],
+    sections: [
+      {
+        heading: "Around the town centre",
+        body: [
+          "Ellesmere Port grew up where the Shropshire Union Canal meets the Mersey, and the historic canal docks — now home to the National Waterways Museum — are the oldest part of the town. Around them the town centre is largely post-war, with the Port Arcades shopping centre at its heart and Cheshire Oaks a short drive away.",
+          "Housing changes as you move out from the centre: post-war and 1960s–70s estates close in, older semis and detached homes around Whitby and Little Sutton, and newer developments towards Great Sutton. That range is why we look at each house before suggesting what kind of extension or loft conversion will work best.",
+        ],
+      },
     ],
     emphasis: [
       "Single & two-storey extensions",
@@ -587,6 +633,10 @@ export const locations: Location[] = [
       {
         q: "Can you keep the design cost-effective?",
         a: "Yes — we design with build cost in mind so your project stays realistic.",
+      },
+      {
+        q: "Which council deals with planning in Ellesmere Port?",
+        a: "Cheshire West and Chester Council handles planning and building control for Ellesmere Port, Whitby and Little Sutton — not Wirral Council. We prepare drawings to suit that authority's requirements.",
       },
     ],
   },
@@ -606,6 +656,16 @@ export const locations: Location[] = [
     ],
     localPlanning: [
       "Liverpool projects fall under Liverpool City Council, with its own conservation areas and policies — separate from Wirral. We prepare drawings with the correct local context, confirmed with the council.",
+      "The city has many conservation areas — from the Georgian streets near the centre to suburban villages such as Woolton — and some streets have extra controls on changes to front elevations, windows and roofs. Checking your address early saves redesigning later.",
+    ],
+    sections: [
+      {
+        heading: "Around the city centre",
+        body: [
+          "Liverpool's waterfront, with the Royal Liver Building and its neighbours at the Pier Head, sets the tone for a city with an exceptional stock of historic buildings. Just behind the centre, the Georgian Quarter around Rodney Street and Canning Street is one of the country's finest groups of Georgian terraces.",
+          "Further out, Victorian and Edwardian terraces fill neighbourhoods such as Wavertree, Kensington and Aigburth, while the streets around Sefton Park, Mossley Hill, Allerton and Woolton have larger villas and family homes. A small terraced yard and a large suburban garden call for very different extensions, and we design for the house in front of us.",
+        ],
+      },
     ],
     emphasis: ["Terraced-house extensions", "Loft conversions", "Period-property design"],
     relevantServices: [...designServices, "planning-drawings-wirral"],
@@ -618,6 +678,10 @@ export const locations: Location[] = [
       {
         q: "Can you design for a Victorian terrace?",
         a: "Period terraces are a regular part of our work — rear extensions and lofts designed to suit the original house.",
+      },
+      {
+        q: "Do I need planning permission for a rear extension on a Liverpool terrace?",
+        a: "Often a modest single-storey rear extension can be built under permitted development, but it depends on the house, its history and whether it is in a conservation area. We check the likely route for your address and confirm it with Liverpool City Council where needed.",
       },
     ],
   },
@@ -637,6 +701,16 @@ export const locations: Location[] = [
     ],
     localPlanning: [
       "Chester falls under Cheshire West and Chester, with extensive conservation areas and heritage assets. The authority and policies differ from Wirral, and we prepare drawings with that context properly considered.",
+      "Much of the historic city centre is a conservation area with a high concentration of listed buildings. Works to a listed building usually need listed building consent as well as, or instead of, planning permission, so the drawings and supporting statement need to explain the design carefully.",
+    ],
+    sections: [
+      {
+        heading: "Around the city centre",
+        body: [
+          "Chester's centre is ringed by its Roman and medieval city walls, the most complete in Britain, and is famous for the Rows — galleried, two-level shopping streets — along with the black-and-white timber-framed buildings, the Eastgate Clock and the cathedral. Very little changes inside the walls without careful thought about the setting.",
+          "Beyond the walls, Hoole and Handbridge have rows of Victorian terraces and villas, Curzon Park and parts of Queen's Park have larger period homes, and suburbs such as Upton-by-Chester, Vicars Cross and Blacon are mostly twentieth-century family housing. Each suits a different approach to extending, from discreet rear additions on period streets to larger extensions on modern plots.",
+        ],
+      },
     ],
     emphasis: ["Conservation-aware design", "Period-home extensions", "Planning drawings"],
     relevantServices: [...designServices],
@@ -649,6 +723,10 @@ export const locations: Location[] = [
       {
         q: "Can you handle sensitive planning contexts?",
         a: "We prepare drawings with conservation and heritage context properly considered, and never promise approval.",
+      },
+      {
+        q: "My Chester home is listed — can you help?",
+        a: "Yes. Alterations to a listed building normally need listed building consent from Cheshire West and Chester Council. We prepare the drawings and a clear explanation of the design; for some listed buildings the council may also expect a specialist heritage statement, which we can advise on.",
       },
     ],
   },
@@ -668,6 +746,16 @@ export const locations: Location[] = [
     ],
     localPlanning: [
       "Crosby falls under Sefton Council, with its own conservation areas and policies — separate from Wirral. We prepare drawings with the correct local context.",
+      "Parts of Blundellsands and Waterloo lie within conservation areas, where changes to front elevations, boundaries and roofs get closer attention. It is worth checking your address with Sefton Council before settling on a design.",
+    ],
+    sections: [
+      {
+        heading: "Around the village centre",
+        body: [
+          "Crosby village, around Liverpool Road and Moor Lane, is the area's shopping centre, and Crosby Beach — home to Antony Gormley's Another Place, a hundred cast-iron figures looking out to sea — is a short walk away. Being so close to the coast, exposure to wind-driven rain is worth designing for, particularly on west-facing elevations.",
+          "Blundellsands is known for large Victorian and Edwardian villas on generous plots, Waterloo has rows of Victorian terraces near the seafront, and inland Crosby has plenty of inter-war and post-war family homes. Our nearest published case study is a rear extension in Formby, just up the coast.",
+        ],
+      },
     ],
     emphasis: ["Period & coastal-edge extensions", "Loft conversions", "Light-led design"],
     relevantServices: [...designServices],
@@ -681,9 +769,28 @@ export const locations: Location[] = [
         q: "Can you design for larger Crosby homes?",
         a: "We're well suited to more ambitious, design-led work on Crosby's larger period properties.",
       },
+      {
+        q: "Who handles planning in Crosby and Blundellsands?",
+        a: "Sefton Council handles planning and building control for Crosby, Blundellsands and Waterloo — not Liverpool or Wirral. We prepare drawings to suit its requirements.",
+      },
     ],
   },
 ];
+
+// Attach the town images (kept out of the entries above so the slug list stays a
+// plain array — scripts/sync-cms-projects.mjs reads this file as text).
+for (const l of locations) {
+  const id = AREA_IMAGES[l.slug];
+  if (!id) continue;
+  const img = workImages[id];
+  l.image = {
+    src: img.src,
+    width: img.width,
+    height: img.height,
+    alt: img.alt,
+    caption: `${l.name} — illustrative image`,
+  };
+}
 
 export function getLocation(slug: string): Location | undefined {
   return locations.find((l) => l.slug === slug);

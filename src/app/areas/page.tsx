@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
 import { KindTag } from "@/components/ui/WorkGallery";
-import { coreLocations, widerLocations } from "@/lib/locations";
+import { coreLocations, widerLocations, getLocation } from "@/lib/locations";
 import { projectsForArea } from "@/lib/projects";
 import { getService } from "@/lib/services";
 import { serviceAreaRegions, townLink } from "@/lib/serviceAreas";
@@ -23,10 +23,9 @@ export const metadata = pageMeta({
  * Area card — Sean's brief asks for a strong local image, the town name, a
  * property-focused line, the most relevant services and a link.
  *
- * The image is the cover of a real SC Design project in that area rather than a
- * stock or third-party photograph: it is Sean's own work, it is genuinely local,
- * and there is no licensing question. Areas with no published project yet simply
- * show the text card.
+ * The image is the town image Sean supplied (Dec 2026 review C2, always tagged
+ * "Illustrative image"), else the cover of a real SC Design project in that area.
+ * Areas with neither simply show the text card.
  */
 function AreaCard({
   name,
@@ -39,8 +38,11 @@ function AreaCard({
   emphasis: string;
   relevantServices?: string[];
 }) {
+  const loc = getLocation(slug);
   const localProject = projectsForArea(slug, 1)[0];
-  const cover = localProject?.cover;
+  // Prefer the town's own (illustrative) image; else a real local project cover.
+  const townImage = loc?.image;
+  const cover = townImage ? undefined : localProject?.cover;
   const topServices = (relevantServices ?? [])
     .map(getService)
     .filter((s): s is NonNullable<typeof s> => Boolean(s))
@@ -48,6 +50,23 @@ function AreaCard({
 
   return (
     <Card hover className="flex h-full flex-col overflow-hidden !p-0">
+      {townImage && (
+        <Link href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={withBase(townImage.src)}
+            alt={townImage.alt}
+            width={townImage.width}
+            height={townImage.height}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <span className="absolute left-3 top-3 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+            Illustrative image
+          </span>
+        </Link>
+      )}
       {cover && (
         <Link href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
           {/* eslint-disable-next-line @next/next/no-img-element */}

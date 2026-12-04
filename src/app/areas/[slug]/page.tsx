@@ -10,7 +10,8 @@ import { services, getService } from "@/lib/services";
 import { guides } from "@/lib/guides";
 import { ReviewCta } from "@/components/ui/ReviewCta";
 import { RelatedProjects } from "@/components/ui/RelatedProjects";
-import { projectsForArea } from "@/lib/projects";
+import { projectsForArea, type Project } from "@/lib/projects";
+import { withBase } from "@/lib/base";
 import { cta, site } from "@/lib/site";
 import { pageMeta, breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/seo";
 
@@ -55,8 +56,25 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   // Relevant services: explicit list if set, else all.
   const relevant = (loc.relevantServices?.map(getService).filter(Boolean) as typeof services) ?? services;
 
-  // Genuine case studies in or near this area (from Project.relatedAreas).
-  const localProjects = projectsForArea(slug);
+  // Genuine case studies in this area (from Project.relatedAreas). When there
+  // are none, fall back to the nearest areas in loc.nearby order (G1, Dec 2026
+  // review) — labelled honestly as "nearest", and each card shows its own town.
+  const exactProjects = projectsForArea(slug);
+  let localProjects: Project[] = exactProjects;
+  if (exactProjects.length === 0) {
+    const seen = new Set<string>();
+    const near: Project[] = [];
+    for (const n of loc.nearby ?? []) {
+      for (const p of projectsForArea(n)) {
+        if (!seen.has(p.slug) && near.length < 3) {
+          seen.add(p.slug);
+          near.push(p);
+        }
+      }
+    }
+    localProjects = near;
+  }
+  const projectsAreLocal = exactProjects.length > 0;
 
   // Nearby: explicit list if set, else first few other areas.
   const nearby = (loc.nearby
@@ -110,6 +128,23 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
               {cta.visualiser.label}
             </LinkButton>
           </div>
+          {loc.image && (
+            <figure className="mt-10">
+              {/* Town image supplied by Sean (C2). Always captioned as illustrative. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={withBase(loc.image.src)}
+                alt={loc.image.alt}
+                width={loc.image.width}
+                height={loc.image.height}
+                decoding="async"
+                className="aspect-[16/9] w-full rounded-[var(--radius)] object-cover"
+              />
+              <figcaption className="mt-2 text-center text-sm text-muted">
+                {loc.image.caption}
+              </figcaption>
+            </figure>
+          )}
         </Container>
       </Section>
 
@@ -198,15 +233,6 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             </ul>
           </div>
 
-          {localProjects.length === 0 && (
-            <div className="rounded-[var(--radius)] border border-dashed border-line bg-paper-card p-5">
-              <h2 className="text-lg">Case studies in {loc.name}</h2>
-              <p className="mt-2 text-pretty text-muted">
-                {`Case studies for ${loc.name} will be added once homeowner permission is confirmed — we never publish a project without the homeowner's agreement.`}
-              </p>
-            </div>
-          )}
-
           <ReviewCta />
         </Container>
       </Section>
@@ -216,8 +242,12 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           studies makes that possible for the first time. */}
       <RelatedProjects
         projects={localProjects}
-        heading={`Projects in and around ${loc.name}`}
-        intro={`Real SC Design Wirral case studies near ${loc.name} — the brief, the design response and the drawings prepared.`}
+        heading={projectsAreLocal ? `Projects in and around ${loc.name}` : `Our nearest projects to ${loc.name}`}
+        intro={
+          projectsAreLocal
+            ? `Real SC Design Wirral case studies near ${loc.name} — the brief, the design response and the drawings prepared.`
+            : `We don't have a published case study in ${loc.name} yet. These are the nearest real SC Design Wirral projects — each card shows its town.`
+        }
         tone="mist"
       />
 
