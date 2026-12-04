@@ -511,6 +511,27 @@ export function relatedCaseStudies(project: Project, limit = 3): Project[] {
   return [...pool.slice(start), ...pool.slice(0, start)].slice(0, limit);
 }
 
+/** Filter categories for the /projects hub (D1). A project can sit in several. */
+export const projectCategoryLabels = {
+  extensions: "Extensions",
+  "loft-conversions": "Loft conversions",
+  "garage-conversions": "Garage conversions",
+  other: "Other projects",
+} as const;
+export type ProjectCategory = keyof typeof projectCategoryLabels;
+
+export function projectCategories(p: Project): ProjectCategory[] {
+  const svc = p.relatedServices ?? [];
+  const type = p.projectType.toLowerCase();
+  const cats: ProjectCategory[] = [];
+  if (svc.includes("house-extensions") || /extension/.test(type)) cats.push("extensions");
+  if (svc.includes("loft-conversions") || /loft|dormer/.test(type)) cats.push("loft-conversions");
+  if (svc.includes("garage-conversion-drawings-wirral") || /garage/.test(type))
+    cats.push("garage-conversions");
+  if (cats.length === 0) cats.push("other");
+  return cats;
+}
+
 /** Small stable string hash (FNV-1a) — deterministic across builds. */
 export function slugHash(s: string): number {
   let h = 0x811c9dc5;

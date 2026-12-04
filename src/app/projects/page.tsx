@@ -2,8 +2,14 @@ import { Container, Section, LinkButton } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
-import { ProjectCardGrid } from "@/components/ui/ProjectCard";
-import { publishedProjects as projects } from "@/lib/projects";
+import { ProjectCard } from "@/components/ui/ProjectCard";
+import { ProjectFilter } from "@/components/ui/ProjectFilter";
+import {
+  publishedProjects as projects,
+  projectCategories,
+  projectCategoryLabels,
+  type ProjectCategory,
+} from "@/lib/projects";
 import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -14,6 +20,16 @@ export const metadata = pageMeta({
 });
 
 export default function ProjectsPage() {
+  const cats = new Map(projects.map((p) => [p.slug, projectCategories(p)]));
+  const options = [
+    { key: "all", label: "All", count: projects.length },
+    ...(Object.keys(projectCategoryLabels) as ProjectCategory[]).map((key) => ({
+      key,
+      label: projectCategoryLabels[key],
+      count: projects.filter((p) => cats.get(p.slug)?.includes(key)).length,
+    })),
+  ].filter((o) => o.count > 0);
+
   return (
     <>
       <JsonLd
@@ -52,7 +68,15 @@ export default function ProjectsPage() {
 
       <Section>
         <Container>
-          <ProjectCardGrid projects={projects} headingLevel="h2" />
+          <ProjectFilter options={options}>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((p) => (
+                <div key={p.slug} data-cats={(cats.get(p.slug) ?? []).join(" ")}>
+                  <ProjectCard project={p} headingLevel="h2" />
+                </div>
+              ))}
+            </div>
+          </ProjectFilter>
         </Container>
       </Section>
 
