@@ -4,7 +4,9 @@ import { Container, Section, Card } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { webpSrcSet } from "@/lib/picture";
 import { WorkFigure, WorkGallery } from "@/components/ui/WorkGallery";
+import { SIZES } from "@/components/ui/Picture";
 import { StageBadge } from "@/components/ui/StageBadge";
 import { RelatedProjects } from "@/components/ui/RelatedProjects";
 import { JsonLd } from "@/components/JsonLd";
@@ -159,6 +161,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <BeforeAfterSlider
               before={ba.before.src}
               after={ba.after.src}
+              beforeSrcSet={webpSrcSet(ba.before.src)}
+              afterSrcSet={webpSrcSet(ba.after.src)}
               beforeAlt={ba.before.alt}
               afterAlt={ba.after.alt}
               caption={`Before → ${ba.after.kind === "render" ? "design visualisation" : "after"}. Drag to compare.`}
@@ -173,6 +177,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               image={project.cover}
               aspect="3 / 2"
               zoom={project.cover.kind === "drawing"}
+              sizes={SIZES.column}
               priority
             />
           </Container>

@@ -1,6 +1,7 @@
 import { Container, Section, SectionHeading, LinkButton } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { webpSrcSet } from "@/lib/picture";
 import { WorkGallery } from "@/components/ui/WorkGallery";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
@@ -124,6 +125,9 @@ export default function PortfolioPage() {
                 key={p.before}
                 before={p.before}
                 after={p.after}
+                beforeSrcSet={webpSrcSet(p.before)}
+                afterSrcSet={webpSrcSet(p.after)}
+                sizes="(min-width: 1024px) 560px, (min-width: 640px) 50vw, 100vw"
                 beforeAlt={`${p.caption} — before`}
                 afterAlt={`${p.caption} — AI concept visualisation`}
                 caption={`${p.caption} · AI concept visualisation (illustrative only)`}

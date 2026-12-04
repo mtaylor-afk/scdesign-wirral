@@ -19,9 +19,17 @@ export function BeforeAfterSlider({
   afterAlt = "After (concept)",
   caption,
   priority = false,
+  beforeSrcSet,
+  afterSrcSet,
+  sizes = "(min-width: 800px) 768px, 100vw",
 }: {
   before?: string;
   after?: string;
+  /** WebP srcset from webpSrcSet() — computed by the server caller so the
+   *  variant table never ships in this client bundle (A2/A3, Dec 2026). */
+  beforeSrcSet?: string;
+  afterSrcSet?: string;
+  sizes?: string;
   beforeAlt?: string;
   afterAlt?: string;
   caption?: string;
@@ -63,28 +71,11 @@ export function BeforeAfterSlider({
       >
         {/* AFTER (full) */}
         {after ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={withBase(after)}
-            alt={afterAlt}
-            width={1200}
-            height={800}
-            loading={imgLoading}
-            fetchPriority={priority ? "high" : undefined}
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        ) : (
-          <PlaceholderPanel label="After (concept)" tone="after" />
-        )}
-
-        {/* BEFORE (clipped via clip-path — no resizing/squish) */}
-        <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-          {before ? (
-            // eslint-disable-next-line @next/next/no-img-element
+          <picture>
+            {afterSrcSet && <source type="image/webp" srcSet={afterSrcSet} sizes={sizes} />}
             <img
-              src={withBase(before)}
-              alt={beforeAlt}
+              src={withBase(after)}
+              alt={afterAlt}
               width={1200}
               height={800}
               loading={imgLoading}
@@ -92,6 +83,27 @@ export function BeforeAfterSlider({
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
             />
+          </picture>
+        ) : (
+          <PlaceholderPanel label="After (concept)" tone="after" />
+        )}
+
+        {/* BEFORE (clipped via clip-path — no resizing/squish) */}
+        <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+          {before ? (
+            <picture>
+              {beforeSrcSet && <source type="image/webp" srcSet={beforeSrcSet} sizes={sizes} />}
+              <img
+                src={withBase(before)}
+                alt={beforeAlt}
+                width={1200}
+                height={800}
+                loading={imgLoading}
+                fetchPriority={priority ? "high" : undefined}
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </picture>
           ) : (
             <PlaceholderPanel label="Before" tone="before" />
           )}

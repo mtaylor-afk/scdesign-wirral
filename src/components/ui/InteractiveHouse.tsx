@@ -54,7 +54,13 @@ function NeedBadge({ label, level }: { label: string; level: NeedLevel }) {
   );
 }
 
-export function InteractiveHouse() {
+export function InteractiveHouse({
+  srcSets = {},
+}: {
+  /** WebP srcsets per view, from webpSrcSet() in the server page (A2/A3) —
+   *  keeps the variant table out of this client bundle. */
+  srcSets?: Partial<Record<HouseView, string>>;
+} = {}) {
   const [view, setView] = useState<HouseView>("front");
   const [active, setActive] = useState<FeatureId | null>(null);
   const feat = active ? houseFeatures[active] : null;
@@ -96,16 +102,24 @@ export function InteractiveHouse() {
           aria-label={`Interactive ${view} of a house — select a feature to see its planning rules.`}
         >
           <div className="aspect-[3/2] w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={withBase(HOUSE_VIEWS[view].src)}
-              alt={HOUSE_VIEWS[view].alt}
-              width={HOUSE_VIEWS[view].width}
-              height={HOUSE_VIEWS[view].height}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
+            <picture className="block h-full w-full">
+              {srcSets[view] && (
+                <source
+                  type="image/webp"
+                  srcSet={srcSets[view]}
+                  sizes="(min-width: 1024px) 720px, 100vw"
+                />
+              )}
+              <img
+                src={withBase(HOUSE_VIEWS[view].src)}
+                alt={HOUSE_VIEWS[view].alt}
+                width={HOUSE_VIEWS[view].width}
+                height={HOUSE_VIEWS[view].height}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            </picture>
           </div>
           {visible.map((id) => {
             const f = houseFeatures[id];
@@ -206,9 +220,9 @@ export function InteractiveHouse() {
             </div>
             <div className="mt-5 rounded-[var(--radius)] border border-accent-soft bg-accent-soft/40 p-4">
               <p className="text-sm text-ink-soft">
-                Not sure how this applies to your home? Send Sean your name and one way to contact you
-                for an honest first view — with no obligation. A postcode and photos help if you have
-                them, but aren&apos;t required to start.
+                Not sure how this applies to your home? Send Sean your name and one way to contact
+                you for an honest first view — with no obligation. A postcode and photos help if you
+                have them, but aren&apos;t required to start.
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
                 <Link
@@ -239,8 +253,8 @@ export function InteractiveHouse() {
             <h2 className="text-xl text-ink">Tap a + on the house</h2>
             <p className="mt-2">
               Select a feature — porch, dormer, garage, extension or garden room — to see whether it
-              usually needs planning permission and building regulations, with a link to the official
-              guidance.
+              usually needs planning permission and building regulations, with a link to the
+              official guidance.
             </p>
           </div>
         )}

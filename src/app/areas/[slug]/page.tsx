@@ -11,7 +11,7 @@ import { guides } from "@/lib/guides";
 import { ReviewCta } from "@/components/ui/ReviewCta";
 import { RelatedProjects } from "@/components/ui/RelatedProjects";
 import { projectsForArea, type Project } from "@/lib/projects";
-import { withBase } from "@/lib/base";
+import { Picture, SIZES } from "@/components/ui/Picture";
 import { cta, site } from "@/lib/site";
 import { pageMeta, breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/seo";
 
@@ -131,9 +131,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           {loc.image && (
             <figure className="mt-10">
               {/* Town image supplied by Sean (C2). Always captioned as illustrative. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={withBase(loc.image.src)}
+              <Picture
+                src={loc.image.src}
+                sizes={SIZES.column}
                 alt={loc.image.alt}
                 width={loc.image.width}
                 height={loc.image.height}

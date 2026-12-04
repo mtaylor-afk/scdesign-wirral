@@ -11,11 +11,12 @@ import {
 import { ReviewsSummary, GoogleRatingLine, ReviewCard } from "@/components/ui/Testimonials";
 import { CTA_MICROCOPY } from "@/components/ui/CTASection";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { webpSrcSet } from "@/lib/picture";
 import { FAQList } from "@/components/ui/FAQItem";
 import { MeetSean } from "@/components/ui/MeetSean";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { JsonLd } from "@/components/JsonLd";
-import { withBase } from "@/lib/base";
+import { Picture } from "@/components/ui/Picture";
 import { homeFaqs } from "@/lib/faqs";
 import { reviews } from "@/lib/reviews";
 import { publishedProjects } from "@/lib/projects";
@@ -202,9 +203,9 @@ function ImageTile({
   return (
     <BentoTile span={span} tone="ink" href={href} track={track} className={tall ? "min-h-72" : "min-h-56"}>
       {image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={withBase(image.src)}
+        <Picture
+          src={image.src}
+          sizes="(min-width: 1024px) 600px, 100vw"
           alt={image.alt}
           width={image.width}
           height={image.height}
@@ -306,6 +307,9 @@ export default function HomePage() {
                 <BeforeAfterSlider
                   before={heroBefore.src}
                   after={heroAfter.src}
+                  beforeSrcSet={webpSrcSet(heroBefore.src)}
+                  afterSrcSet={webpSrcSet(heroAfter.src)}
+                  sizes="(min-width: 1024px) 600px, 100vw"
                   beforeAlt={heroBefore.alt}
                   afterAlt={heroAfter.alt}
                   caption="Side Elevation & Garage Conversions Before & After — drag to compare. The ‘after’ is a design visualisation of the approved scheme."
@@ -524,6 +528,9 @@ export default function HomePage() {
               <BeforeAfterSlider
                 before="/examples/conservatory-before.jpg"
                 after="/examples/conservatory-after.jpg"
+                beforeSrcSet={webpSrcSet("/examples/conservatory-before.jpg")}
+                afterSrcSet={webpSrcSet("/examples/conservatory-after.jpg")}
+                sizes="(min-width: 1024px) 560px, 100vw"
                 beforeAlt="Conservatory before — tired existing conservatory"
                 afterAlt="Conservatory after — AI concept visualisation"
                 caption="AI concept visualisation (illustrative)."

@@ -1,4 +1,5 @@
 import { withBase } from "@/lib/base";
+import { Picture, SIZES } from "./Picture";
 import { cn } from "@/lib/utils";
 import { kindLabel, type WorkImage } from "@/lib/media";
 
@@ -28,9 +29,12 @@ export function WorkFigure({
   zoom = false,
   priority = false,
   showCaption = true,
+  sizes = SIZES.gallery,
   className,
 }: {
   image: WorkImage;
+  /** Rendered width hint for the WebP srcset (A2/A3). */
+  sizes?: string;
   aspect?: string;
   zoom?: boolean;
   priority?: boolean;
@@ -39,9 +43,9 @@ export function WorkFigure({
 }) {
   const contain = image.kind === "drawing";
   const img = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={withBase(image.src)}
+    <Picture
+      src={image.src}
+      sizes={sizes}
       alt={image.alt}
       width={image.width}
       height={image.height}

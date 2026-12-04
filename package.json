@@ -11,6 +11,7 @@
     "cms:sync": "node scripts/sync-cms-projects.mjs",
     "cms:setup": "node scripts/setup-projects-cms.mjs",
     "cms:test": "node --test scripts/tests/projects-queue.test.mjs scripts/tests/setup-projects-cms.test.mjs",
+    "images:variants": "node scripts/make-image-variants.mjs",
     "prebuild": "node scripts/sync-cms-projects.mjs",
     "build": "next build",
     "start": "next start",

@@ -8,7 +8,7 @@ import { coreLocations, widerLocations, getLocation } from "@/lib/locations";
 import { projectsForArea } from "@/lib/projects";
 import { getService } from "@/lib/services";
 import { serviceAreaRegions, townLink } from "@/lib/serviceAreas";
-import { withBase } from "@/lib/base";
+import { Picture, SIZES } from "@/components/ui/Picture";
 import { site } from "@/lib/site";
 import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 
@@ -52,9 +52,9 @@ function AreaCard({
     <Card hover className="flex h-full flex-col overflow-hidden !p-0">
       {townImage && (
         <Link href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={withBase(townImage.src)}
+          <Picture
+            src={townImage.src}
+            sizes={SIZES.card}
             alt={townImage.alt}
             width={townImage.width}
             height={townImage.height}
@@ -69,9 +69,9 @@ function AreaCard({
       )}
       {cover && (
         <Link href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={withBase(cover.src)}
+          <Picture
+            src={cover.src}
+            sizes={SIZES.card}
             alt={cover.alt}
             width={cover.width}
             height={cover.height}
