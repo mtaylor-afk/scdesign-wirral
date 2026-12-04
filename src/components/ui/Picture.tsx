@@ -38,12 +38,5 @@ export function Picture({
   );
 }
 
-/** Common `sizes` values for the site's layouts. */
-export const SIZES = {
-  /** 1 / 2 / 3-column card grids inside the max-w-6xl container. */
-  card: "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw",
-  /** Full-width media inside a max-w-3xl column (case-study hero, area hero). */
-  column: "(min-width: 800px) 768px, 100vw",
-  /** Gallery tiles (2-3 across). */
-  gallery: "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw",
-} as const;
+/** Common `sizes` values for the site's layouts (see lib/image-sizes.ts). */
+export { SIZES } from "@/lib/image-sizes";

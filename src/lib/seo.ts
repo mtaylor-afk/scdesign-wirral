@@ -47,13 +47,15 @@ export function projectShareCard(p: {
   slug: string;
   title: string;
   town: string;
-  cover?: { kind: "photo" | "drawing" | "render"; src?: string };
+  cover?: { kind: "photo" | "drawing" | "render"; src?: string; width?: number; height?: number };
 }): ShareImage & { label: string | null } {
   const label =
     p.cover?.kind === "render" ? "Design visualisation" : p.cover?.kind === "drawing" ? "Drawing" : null;
   // ?v= changes whenever the card would look different, so Facebook/WhatsApp
   // fetch the new card instead of a cached one (static hosting ignores it).
-  const version = shortHash(`${p.cover?.kind ?? ""}|${p.title}|${p.town}|${p.cover?.src ?? ""}`);
+  // (The cover's dimensions are included so an in-place upgrade busts the cache.)
+  const c = p.cover;
+  const version = shortHash(`${c?.kind ?? ""}|${p.title}|${p.town}|${c?.src ?? ""}|${c?.width ?? ""}x${c?.height ?? ""}`);
   return {
     path: `/og/projects/${p.slug}.jpg?v=${version}`,
     width: 1200,

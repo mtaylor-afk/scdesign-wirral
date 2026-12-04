@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { withBase } from "@/lib/base";
+import { SIZES } from "@/lib/image-sizes";
 
 /**
  * Accessible before/after slider. Works with mouse drag, touch and keyboard
@@ -21,7 +22,7 @@ export function BeforeAfterSlider({
   priority = false,
   beforeSrcSet,
   afterSrcSet,
-  sizes = "(min-width: 800px) 768px, 100vw",
+  sizes = SIZES.column,
 }: {
   before?: string;
   after?: string;
