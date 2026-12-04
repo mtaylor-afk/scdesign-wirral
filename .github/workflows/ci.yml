@@ -21,8 +21,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Typecheck + lint + build
+      - name: Typecheck + lint + build + built-link check
         run: npm run validate
+      - name: SEO check (titles <=60, descriptions 100-160, one H1) — report only
+        run: npm run -s seo:check || true
       - name: WV Roofing type check + test suites (incl. sample estimates in step with products.json)
         run: npm run -s wvr:check && npm run -s wvr:test
       - name: Dependency audit (report only — vuln fixes are owner-timed)

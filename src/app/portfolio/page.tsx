@@ -53,7 +53,7 @@ const concepts = [
 // Sean's OWN design visualisations (genuine design work) — renders of proposed
 // schemes, NOT photographs of completed builds (those are in the case studies).
 const visualisations: WorkImage[] = [
-  { ...portfolioImages.gardenRoom, caption: "Brick garden room extension" },
+  { ...portfolioImages.gardenRoom, caption: "Brick rear extension with a glazed gable" },
   { ...portfolioImages.lanternExtension, caption: "Rear extension with roof lantern" },
   wi("vizFlatRoofLantern", "Flat-roof extension with corner glazing"),
   wi("vizBifold", "Rendered rear extension with bi-folds"),

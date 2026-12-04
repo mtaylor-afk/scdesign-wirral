@@ -22,17 +22,12 @@ import { getService } from "@/lib/services";
 import { locations } from "@/lib/locations";
 import { slugHash } from "@/lib/projects";
 
-// Area pages held for the data review (SEO audit 7.4 / 8.6) — never linked
-// from case studies until that review decides their future.
-const NO_AREA_LINK = new Set(["liverpool", "chester", "crosby"]);
-
 /**
  * The area page for a case study — only when the project's own town names
  * that area (e.g. "Liscard, Wallasey" → Wallasey). Never a nearby town.
  */
 function areaFor(p: Project) {
   for (const slug of p.relatedAreas ?? []) {
-    if (NO_AREA_LINK.has(slug)) continue;
     const loc = locations.find((l) => l.slug === slug);
     if (loc && p.town.toLowerCase().includes(loc.name.toLowerCase())) return loc;
   }

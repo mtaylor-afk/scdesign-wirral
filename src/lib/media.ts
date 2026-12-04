@@ -30,7 +30,9 @@ export const portfolioImages = {
     width: 896,
     height: 598,
     kind: "render",
-    alt: "Design visualisation of a brick garden room extension with a gabled glazed end",
+    // The same render as the Neston rear extension (nestonConcept) — an attached
+    // gable-ended extension, not a detached garden room (Dec 2026 review).
+    alt: "Design visualisation of a brick rear extension with a fully glazed gable end",
   },
   lanternExtension: {
     src: "/portfolio/viz-lantern-extension.jpg",
@@ -118,15 +120,15 @@ export const serviceMedia: Record<string, ServiceMedia> = {
     ],
   },
   "bespoke-garden-room-design": {
-    // Dec 2026 review (S5): new tile + four more design visualisations. The
-    // oak-framed exterior and interior views are kept side by side.
+    // Dec 2026 review (S5): new tile + four more design visualisations. The old
+    // "brick garden room" image is gone from here: it is the Neston gable-ended
+    // REAR EXTENSION render (same picture as nestonConcept), not a garden room.
     card: wi("svcGardenRoomBar"),
     gallery: [
-      { ...portfolioImages.gardenRoom, caption: "Design visualisation — brick garden room" },
       wi("vizTimberClad", "Design visualisation — timber-clad garden building"),
       wi("svcGardenRoomBrickPool", "Design visualisation — brick garden room by a reflecting pool"),
       wi("svcGardenRoomOakExternal", "Design visualisation — oak-framed garden room, outside"),
-      wi("svcGardenRoomOakInterior", "Design visualisation — the same oak-framed room, inside"),
+      wi("svcGardenRoomOakInterior", "Design visualisation — an oak-framed garden room interior"),
       wi("svcGardenRoomContainer", "Design visualisation — steel-clad garden room with deck"),
     ],
   },

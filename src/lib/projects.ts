@@ -48,7 +48,11 @@ export type Project = {
   town: string; // general area, NOT a full street address
   propertyType: string;
   projectType: string;
-  /** Defaults to "completed" when unset (the pre-Sep-2026 case studies). */
+  /**
+   * Unset = stage unknown: no badge is shown, rather than implying "Completed"
+   * for a scheme only shown as drawings or a design visualisation (Dec 2026
+   * honesty review). Set it explicitly whenever it is known.
+   */
   stage?: ProjectStage;
   brief: string;
   challenge?: string;
@@ -97,6 +101,7 @@ const legacyProjects: Project[] = [
     town: "North West",
     propertyType: "Semi-detached house",
     projectType: "Garage conversion",
+    stage: "completed", // real photos of the finished work (Dec 2026: stage now explicit)
     summary:
       "A cluttered integral garage turned into a bright, finished room — with a new window where the garage door used to be.",
     brief:
@@ -131,6 +136,7 @@ const legacyProjects: Project[] = [
     town: "North West",
     propertyType: "Two-storey house",
     projectType: "Loft conversion (dormer)",
+    stage: "completed", // real photos of the finished work (Dec 2026: stage now explicit)
     summary:
       "A crisp, dark-clad dormer that adds a light-filled new room at the top of the house — from drawing to finished build.",
     brief: "Add a bright new room in the roof space with a clean, contemporary dormer.",
@@ -163,6 +169,7 @@ const legacyProjects: Project[] = [
     town: "North West",
     propertyType: "Rendered family house",
     projectType: "Single-storey extension",
+    stage: "completed", // real photos of the finished work (Dec 2026: stage now explicit)
     summary:
       "A single-storey extension with a glazed roof lantern and bi-fold doors — the proposed drawing and the finished build.",
     brief: "Add a bright ground-floor living space that opens onto the garden.",
@@ -195,6 +202,7 @@ const legacyProjects: Project[] = [
     town: "North West",
     propertyType: "Semi-detached house",
     projectType: "Garage conversion & porch",
+    stage: "completed", // real photos of the finished work (Dec 2026: stage now explicit)
     summary:
       "A garage turned into a practical boot room with built-in timber storage, under an extended porch canopy.",
     brief: "Convert the garage into practical, everyday space at the front of the house.",
@@ -241,7 +249,7 @@ const legacyProjects: Project[] = [
     outcome:
       "A fairly ordinary rear elevation becomes the best room in the house — a bright, garden-connected living space for everyday family life.",
     cover: portfolioImages.heroAfter,
-    gallery: [wi("heroDuring", "During the build — before rendering and landscaping")],
+    gallery: [wi("heroDuring", "During the build — rendered, before the garden was landscaped")],
     beforeAfter: {
       label: "Rear extension & garden",
       before: { ...portfolioImages.heroBefore, caption: "Before" },

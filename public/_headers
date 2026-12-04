@@ -10,8 +10,9 @@
 # POSTs to scdesign-wirral.vercel.app + q-cbuild1.vercel.app. A future content CSP
 # MUST allow-list fonts.googleapis.com + fonts.gstatic.com (style/font),
 # 'unsafe-inline' (JSON-LD + inline styles), and connect-src those two vercel.app
-# origins — or the live site breaks. HSTS is SHORT (no includeSubDomains, no
-# preload) until every scdesignwirral.co.uk subdomain is confirmed HTTPS-only.
+# origins — or the live site breaks. HSTS is one year (Dec 2026 review A4) but
+# HOST-ONLY: no includeSubDomains and no preload until every
+# scdesignwirral.co.uk subdomain is confirmed HTTPS-only (preload is irreversible).
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

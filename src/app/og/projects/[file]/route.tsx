@@ -20,7 +20,7 @@ import { projectShareCard } from "@/lib/seo";
  *
  * The cover is read from public/ relative to process.cwd(), which is the repo
  * root for `npm run build` (local and Cloudflare). If it cannot be read, the
- * card falls back to a plain branded card rather than failing the build.
+ * build fails (the last good deploy stays live) rather than shipping blank cards.
  */
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -32,18 +32,16 @@ export function generateStaticParams() {
 const W = 1200;
 const H = 630;
 
-async function coverDataUri(src: string, drawing: boolean): Promise<string | null> {
-  try {
-    const buf = await fs.readFile(path.join(process.cwd(), "public", src.replace(/^\//, "")));
-    const out = await sharp(buf)
-      .resize(W, H, drawing ? { fit: "contain", background: "#ffffff" } : { fit: "cover" })
-      .flatten({ background: "#ffffff" })
-      .jpeg({ quality: 85 })
-      .toBuffer();
-    return `data:image/jpeg;base64,${out.toString("base64")}`;
-  } catch {
-    return null;
-  }
+async function coverDataUri(src: string, drawing: boolean): Promise<string> {
+  // No try/catch on purpose: an unreadable cover fails the build, so the last
+  // good deploy stays live instead of every card silently going blank.
+  const buf = await fs.readFile(path.join(process.cwd(), "public", src.replace(/^\//, "")));
+  const out = await sharp(buf)
+    .resize(W, H, drawing ? { fit: "contain", background: "#ffffff" } : { fit: "cover" })
+    .flatten({ background: "#ffffff" })
+    .jpeg({ quality: 85 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${out.toString("base64")}`;
 }
 
 export async function GET(_req: Request, ctx: { params: Promise<{ file: string }> }) {

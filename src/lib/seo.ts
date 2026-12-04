@@ -47,12 +47,15 @@ export function projectShareCard(p: {
   slug: string;
   title: string;
   town: string;
-  cover?: { kind: "photo" | "drawing" | "render" };
+  cover?: { kind: "photo" | "drawing" | "render"; src?: string };
 }): ShareImage & { label: string | null } {
   const label =
     p.cover?.kind === "render" ? "Design visualisation" : p.cover?.kind === "drawing" ? "Drawing" : null;
+  // ?v= changes whenever the card would look different, so Facebook/WhatsApp
+  // fetch the new card instead of a cached one (static hosting ignores it).
+  const version = shortHash(`${p.cover?.kind ?? ""}|${p.title}|${p.town}|${p.cover?.src ?? ""}`);
   return {
-    path: `/og/projects/${p.slug}.jpg`,
+    path: `/og/projects/${p.slug}.jpg?v=${version}`,
     width: 1200,
     height: 630,
     type: "image/jpeg",
@@ -61,11 +64,35 @@ export function projectShareCard(p: {
   };
 }
 
+/** Longest <title> we emit — Google shows roughly 60 characters (B1, Dec 2026). */
+export const TITLE_MAX = 60;
+
+/**
+ * The page <title>: the brand is appended only while the result stays within
+ * TITLE_MAX (B1, Dec 2026 review). Google already shows the site name above each
+ * result, so the suffix is a bonus, never worth truncating the page's own words.
+ */
+export function brandedTitle(title: string): string {
+  if (/SC Design/i.test(title)) return title;
+  const full = `${title} | ${site.shortName}`;
+  return full.length <= TITLE_MAX ? full : title;
+}
+
+/** Small stable string hash (FNV-1a, base 36) for cache-busting query strings. */
+function shortHash(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36);
+}
+
 /** Build per-page metadata with canonical + Open Graph + Twitter. */
 export function pageMeta({ title, description, path, noindex, image }: PageMetaInput): Metadata {
   const url = absUrl(path);
   const share = image ?? ogImage;
-  const fullTitle = path === "/" ? `${title}` : `${title} | ${site.shortName}`;
+  const fullTitle = brandedTitle(title);
   return {
     // `absolute` bypasses the layout title.template so the brand is never
     // appended twice (the section-1.2 double-brand bug).
@@ -262,7 +289,9 @@ export function serviceJsonLd(
   name: string,
   description: string,
   path: string,
-  serviceType = "Architectural design"
+  serviceType = "Architectural design",
+  /** A single town for an area page (SEO review, Dec 2026); else the whole region. */
+  town?: string
 ) {
   return {
     "@context": "https://schema.org",
@@ -270,7 +299,7 @@ export function serviceJsonLd(
     name,
     description,
     serviceType,
-    areaServed: site.serviceArea,
+    areaServed: town ? { "@type": "City", name: town } : site.serviceArea,
     provider: { "@type": "ProfessionalService", "@id": `${siteUrl}/#business`, name: site.name },
     url: absUrl(path),
   };

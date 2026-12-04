@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { track } from "@/components/Analytics";
 
 export type FilterOption = { key: string; label: string; count: number };
 
@@ -36,6 +37,8 @@ export function ProjectFilter({
   }, [active]);
 
   function choose(key: string) {
+    // Standing rule: every new control reports to the admin Events view.
+    track("projects_filter", { filter: key });
     const url = key === "all" ? window.location.pathname : `${window.location.pathname}#${key}`;
     window.history.replaceState(null, "", url);
     // replaceState does not fire hashchange, so tell the store ourselves.
@@ -71,7 +74,7 @@ export function ProjectFilter({
       <p className="sr-only" aria-live="polite">
         {active === "all"
           ? `Showing all ${current.count} case studies`
-          : `Showing ${current.count} ${current.label.toLowerCase()} case studies`}
+          : `Showing ${current.count} ${current.label.toLowerCase()}`}
       </p>
       <div ref={listRef} className="mt-8">
         {children}

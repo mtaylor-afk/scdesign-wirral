@@ -115,7 +115,7 @@ const whyPoints: { title: string; body: string }[] = [
     body: "Designing homes across Merseyside, after six years on site as a builder",
   },
   {
-    title: "Local specialist across Wirral, Cheshire & Merseyside",
+    title: "Local specialist", // the body names every region (E2, Dec 2026)
     body: "Wirral, Liverpool, Cheshire, Warrington & North Wales",
   },
   {

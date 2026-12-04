@@ -23,7 +23,10 @@ export const NOINDEX =
   // production branch (main) is a preview, so it is kept out of search
   // automatically — no dashboard setting needed. Evaluated at build time (page
   // metadata is rendered in Node); in client bundles it is simply unset.
-  Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== "main");
+  Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== "main") ||
+  // The same for Workers Builds (wrangler.jsonc static assets), which names the
+  // branch WORKERS_CI_BRANCH instead.
+  Boolean(process.env.WORKERS_CI_BRANCH && process.env.WORKERS_CI_BRANCH !== "main");
 
 /** Prefix an absolute internal path ("/x") with the basePath. Leaves
  *  data: URLs, http(s), mailto:, tel: and hash links untouched. */

@@ -52,21 +52,19 @@ export type Location = {
 };
 
 /**
- * Area slug -> town image id in work-images.ts. Moreton and Hoylake are held (the
- * supplied images show period scenes, not the towns today); areas without an
- * entry simply show no image.
+ * Area slug -> town image id in work-images.ts. EMPTY for now: the 11 town images
+ * Sean supplied (Dec 2026 review, C2) are held. They show real, named
+ * businesses and look like AI reworks of someone else's photos, so they are not
+ * published until Sean confirms he took the originals. Moreton and Hoylake are
+ * excluded outright (period scenes, not the towns today). The ready-made
+ * mapping, to restore once he confirms, is:
+ *   new-brighton areaNewBrighton · wallasey areaWallasey · birkenhead areaBirkenhead
+ *   bebington areaBebington · heswall areaHeswall · west-kirby areaWestKirby
+ *   bromborough areaBromborough · upton areaUpton · port-sunlight areaPortSunlight
+ * (re-enable each in scripts/brief-images.json first). Areas without an entry
+ * simply show no image.
  */
-const AREA_IMAGES: Partial<Record<string, WorkImageId>> = {
-  "new-brighton": "areaNewBrighton",
-  wallasey: "areaWallasey",
-  birkenhead: "areaBirkenhead",
-  bebington: "areaBebington",
-  heswall: "areaHeswall",
-  "west-kirby": "areaWestKirby",
-  bromborough: "areaBromborough",
-  upton: "areaUpton",
-  "port-sunlight": "areaPortSunlight",
-};
+const AREA_IMAGES: Partial<Record<string, WorkImageId>> = {};
 
 const designServices = ["house-extensions", "loft-conversions", "residential-design"];
 

@@ -269,7 +269,6 @@ export const brief2Projects: Project[] = [
       "A functional, well-planned and modern ground-floor layout that significantly improves day-to-day living. The garage conversion and the new service spaces make the home feel more organised and practical, and better aligned with the needs of a growing family.",
     cover: wi("liscGarageExternal", "The completed frontage after the garage conversion"),
     gallery: [
-      wi("liscGarageExisting", "Before — the property with the original garage"),
       wi("liscGarageConcept", "Design visualisation of the converted frontage"),
       wi("liscGarageCeiling", "New ceiling on the underside of the new roof"),
       wi("liscGarageKitchen", "The new kitchen inside the former garage"),
@@ -278,12 +277,10 @@ export const brief2Projects: Project[] = [
       wi("liscGarageCloakroom", "The new cloakroom at the front of the former garage"),
       wi("liscGarageExternal", "The completed frontage"),
     ],
-    beforeAfter: {
-      label: "Garage conversion",
-      before: wi("liscGarageVizBefore"),
-      after: wi("liscGarageVizAfter"),
-      aligned: true,
-    },
+    // Dec 2026 honesty review: the supplied "before" images (liscGarageExisting /
+    // liscGarageVizBefore) are AI-generated and show a visibly different house
+    // from the real finished photo, so the AI-to-AI slider is gone and the page
+    // leads with the real photograph of the completed frontage.
     relatedServices: [
       "garage-conversion-drawings-wirral",
       "change-of-use-applications",
@@ -548,7 +545,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "formby-rear-extension",
     title: "Full-width rear extension replacing a conservatory",
-    town: "Formby, Liverpool",
+    town: "Formby", // Sefton, not Liverpool (Dec 2026 review)
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
     stage: "concept",
@@ -598,7 +595,7 @@ export const brief2Projects: Project[] = [
       "A bright, spacious bedroom suite with en-suite facilities, ample storage and striking views through full-height glazing. The flat-roof dormer and Juliet balconies create a modern architectural feature that improves both the usability and the appearance of the property while remaining sympathetic to its character.",
     cover: wi("wvLoftJulietExternal", "The completed flat-roof dormer"),
     gallery: [
-      wi("wvLoftJulietExisting", "Before — the rear of the house"),
+      wi("wvLoftJulietExisting", "Existing rear elevation, before the loft conversion"),
       wi("wvLoftJulietConcept", "Design visualisation of the proposed dormer"),
       wi("wvLoftJulietFinish1", "The finished loft bedroom looking towards the Juliet balconies"),
       wi("wvLoftJulietFinish2", "The finished loft suite"),
@@ -773,10 +770,10 @@ export const brief2Projects: Project[] = [
     drawings: BR_PACK,
     outcome:
       "A larger, brighter and more functional living space. The development improves the appearance of the rear elevation, increases daylight levels and strengthens the connection between the home and the rear garden.",
-    cover: wi("prentonRearFinish", "The completed rendered rear extension"),
+    cover: wi("prentonRearFinish", "Design visualisation of the rendered rear extension"),
     gallery: [
       wi("prentonRearConcept", "Design visualisation of the proposed extension"),
-      wi("prentonRearFinish", "The completed extension"),
+      wi("prentonRearFinish", "Design visualisation — bi-fold doors open to the garden"),
     ],
     relatedServices: ["house-extensions", "building-regulations-drawings-wirral"],
     relatedAreas: ["prenton"],

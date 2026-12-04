@@ -62,11 +62,15 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const exactProjects = projectsForArea(slug);
   let localProjects: Project[] = exactProjects;
   if (exactProjects.length === 0) {
+    // Round-robin across the nearby areas (one project from each in turn) so a
+    // single busy neighbour does not fill every slot.
     const seen = new Set<string>();
     const near: Project[] = [];
-    for (const n of loc.nearby ?? []) {
-      for (const p of projectsForArea(n)) {
-        if (!seen.has(p.slug) && near.length < 3) {
+    const pools = (loc.nearby ?? []).map((n) => projectsForArea(n));
+    for (let round = 0; near.length < 3 && pools.some((p) => p.length > round); round++) {
+      for (const pool of pools) {
+        const p = pool[round];
+        if (p && !seen.has(p.slug) && near.length < 3) {
           seen.add(p.slug);
           near.push(p);
         }
@@ -101,7 +105,13 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             { name: "Areas", path: "/areas" },
             { name: loc.name, path: `/areas/${slug}` },
           ]),
-          serviceJsonLd(`Architectural design in ${loc.name}`, loc.intro, `/areas/${slug}`),
+          serviceJsonLd(
+            `Architectural design in ${loc.name}`,
+            loc.intro,
+            `/areas/${slug}`,
+            "Architectural design",
+            loc.name
+          ),
           faqJsonLd(loc.faqs),
         ]}
       />
