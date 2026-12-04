@@ -208,6 +208,102 @@ Logged for future sessions. Commits on `main` unless noted:
   `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`. Removed the old
   placeholder `app/icon.svg` (browsers preferred the SVG over the `.ico`).
 
+## ⭐ SEAN'S "WEBSITE REVIEW & PROPOSED CHANGES" — returned Dec 2026 (branch `sean-review-changes`)
+Sean returned the Sep 2026 review doc ("…Proposed Changes Matt 3" + "pt 2", items A–H,
+IMG-1…7, his own S1–S12). The plan was independently reviewed (fidelity, code state, SEO,
+honesty, engineering) before and during the build. Built on branch **`sean-review-changes`**
+(Cloudflare preview, noindex). Merge to `main` ONLY after owner approval. Restore tag:
+**`restore-point-2026-12-04-pre-sean-review`** (= `d73437f`, main before any change). Rollback after
+merge: `git revert -m 1 <merge>`, or Cloudflare dashboard → Deployments → Rollback (instant).
+- **Next 16.4.2 → 16.4.6** (`99e95a4`): a routine patch. 16.4.2's SecurityFatalError fires only
+  when an AI agent runs the build (`nudgeUpgradeForAgent`), not on Cloudflare/CI. The restore tag
+  still pins 16.4.2, so an agent cannot rebuild it: roll back with revert / dashboard instead.
+- **A1:** `src/app/loading.tsx` deleted. In a static export, a root loading.tsx streams every page
+  behind a spinner (content in a hidden div after the footer). **Never add a loading.tsx.**
+  `scripts/check-built-links.mjs` fails the build output if it comes back.
+- **A2/A3: responsive WebP.** `npm run images:variants` (= `scripts/make-image-variants.mjs`, also
+  run automatically at the end of `process-brief-images.mjs`) writes `foo.w480.webp`,
+  `foo.w800.webp` and a full-width `foo.webp` next to each image in `public/{work,portfolio,
+  examples,guide}`. They are never upscaled, kept only when smaller (PNG drawings → lossless),
+  and topped by the original when no full-width WebP is smaller. It writes
+  `src/lib/image-variants.ts` plus a sha1 lock (`scripts/image-variants.lock.json`) and re-encodes
+  only changed originals.
+  - **`public/work/cms/` is NEVER processed.** Variants there would break the CMS orphan sweep
+    and the admin publisher's path allow-list.
+  - `<Picture src sizes>` (server; `SIZES.card/column/gallery`) renders
+    `<picture><source type=image/webp>` with the original as the `<img>` fallback.
+  - The client-only `BeforeAfterSlider` and `InteractiveHouse` take server-computed srcsets
+    (`webpSrcSet()` in `lib/picture.ts`), so the table never ships to the browser.
+  - **Prebuild guard** `check-image-variants.mjs` fails on a stale, missing or orphaned variant.
+    The fix is `npm run images:variants`.
+  - **Order after any image change:** `process-brief-images.mjs` (variants run inside it) →
+    `npm run validate` (build + `check-built-links.mjs`) → `npm run seo:check`.
+- **Image manifest additions** (`scripts/brief-images.json`):
+  - `extract` [l,t,w,h] trims the source after rotate (the West Kirby passer-by).
+  - `outBlur` / `outFill` take boxes in OUTPUT pixels, applied after resize. Redactions first made
+    by hand on published files (Liscard "33", the HMO plate) live there, so a re-run from source
+    can't undo them.
+  - `publish:false` now also deletes the image's WebP copies.
+  - The script logs `REUSED` for entries whose source folder was not passed. **Always pass every
+    alias** (`oct=… oct2=…`; `jun`/`sep` too when re-processing those).
+- **A4:** HSTS `max-age=31536000`, host-only (no includeSubDomains/preload). **A5:** `/llms` out of
+  the sitemap and `noindex, follow`; `llms.txt` unchanged.
+- **B1/B2 (titles/descriptions):**
+  - `pageMeta` → `brandedTitle()` appends " | SC Design Wirral" only while the title stays ≤60.
+  - Case studies use location-first `seoTitle`s ("West Kirby Dormer Loft Conversion").
+    `caseStudyTitle()` gives CMS projects a "Town: title" fallback.
+  - Descriptions run 100–160 chars, in a tense that matches the stage (in planning / now being
+    built / completed / design visualisation). A concept must never read as built in a snippet.
+  - `npm run seo:check` (report-only step in CI) checks: titles ≤60 and unique, descriptions
+    100–160 and unique, one unique H1, og:image, self-canonical, no bare "architect", and
+    sitemap/_redirects targets.
+  - **B3:** /services H1 "Our Architectural Design Services", title "Extension, Loft & Planning
+    Drawing Services in Wirral".
+  - **B4:** Liscard renamed (the Formby/Liscard titles were identical).
+- **B5:** every case study has its own 1200×630 share card at `/og/projects/<slug>.jpg?v=<hash>`
+  (`app/og/projects/[file]/route.tsx`, static route, JPEG via sharp). A "Design visualisation" or
+  "Drawing" label is baked into the card, so social previews stay honest. An unreadable cover
+  fails the build on purpose.
+- **D1:** /projects filter buttons (All / Extensions / Loft / Garage / Other).
+  - `projectCategories()` drives them. All cards are in the HTML; JS toggles `hidden` only.
+  - State lives in the URL hash. Each choice fires `track("projects_filter")`.
+- **D2:** the home reviews carousel was removed (3 reviews + rating + /reviews link stay).
+- **E1/E2:** home leads with Sean's "Friendly, practical…" line. **Wording rule:** use
+  "Wirral, Cheshire & Merseyside" in headings, eyebrows and H1s only. Running copy and JSON-LD keep
+  `site.serviceArea` (which still names Warrington & North Wales). Don't change it.
+- **F1:** `reviewSummary.count` = 33 (true number), shown as `countLabel` "30+". The 5.0 rating
+  is from June and still unverified. **F3:** Sean confirmed homeowner permission for all 30
+  brief2 projects (`brief2Confirmed`); the June-pack `false` flags are unchanged.
+- **G1/G2:** an area page with no local case study shows "Our nearest projects to X". These are
+  picked round-robin from `loc.nearby`, and each card shows its real town. Chester, Liverpool,
+  Crosby and Ellesmere Port got hedged local planning copy naming the right council. `NO_AREA_LINK`
+  is gone. Area Service JSON-LD sets `areaServed` to the town.
+- **S-items / images:**
+  - **S12:** `/projects/rear-dormer-loft-conversion` was a duplicate of New Brighton. Removed, with
+    a 301 (both forms) to `/projects/new-brighton-loft-conversion/`. Its slug is in
+    `RETIRED_SLUGS` (`serverlib/cms-vocab.js`), which the CMS refuses (`slug-retired`).
+  - Higher-resolution copies of existing images were upgraded IN PLACE (same ids):
+    meolsRearConcept, houseFloorPlan (WIP stamp whited out), liscGarageConcept ("33" blurred) and
+    nbLoftConcept.
+  - **S9:** the West Kirby drawings had "York Ave" and the WIP stamps whited out.
+  - **IMG-7:** Wirral Globe link on `wallasey-hmo-apartments` (`Project.press`).
+- **HELD / NOT DONE — awaiting Sean (do not "fix" without his answer):**
+  - The 11 **C2 town images**: they show real, named businesses and look like AI reworks of
+    someone else's photos. Kept `publish:false`; the mapping is in a comment in `lib/locations.ts`.
+  - The **IMG-2/3/4** replacements.
+  - The **Liscard "before" images** (AI, and they don't match the real house).
+  - **prentonRearFinish** is labelled a render: it is the June pack's vizBifold.
+  - **Stage unknown** on 7 June projects, so they show no badge (StageBadge no longer defaults
+    to Completed).
+  - **6 legacy June case studies duplicate named-town ones.** The "brick garden room" is actually
+    the Neston rear-extension render. Owner to decide on consolidation + 301s.
+  - **/samantha** was kept. Sean said "remove it", but it is Matthew's niece's page; Matthew to
+    move it, and `live-smoke.mjs` checks it.
+  - **HMO 7 vs 8 flats** vs the article.
+- **Preview builds:** noindex automatically when `CF_PAGES_BRANCH` or `WORKERS_CI_BRANCH` ≠
+  `main`. Previews still send real analytics and real enquiry emails, so test forms with "TEST"
+  in the message.
+
 ## ⭐ SEAN'S WEBSITE BRIEF — gap-closure (Sep 2026)
 Sean's brief (`Matt Website page.docx`, June 2026) was mostly built in June (see
 `WEBSITE-REDESIGN-PLAN.md`); this pass closed the remaining gaps. Approved plan:
@@ -344,7 +440,7 @@ Site-wide client **error capture** + an admin **Error logs** view, an admin sign
 **Debugging tip:** Playwright IS installed (`@playwright/test`) — drive the LIVE site headless to reproduce client behaviour. `sendBeacon` bodies are NOT exposed by `request.postData()`; wrap `navigator.sendBeacon` in an `addInitScript` to capture them.
 
 ### ⭐ GENUINE GOOGLE REVIEWS — proudly displayed (LIVE — Jun 2026)
-Sean's real Google reviews (**5.0 average, 30 reviews, all 5★**) are now shown as verbatim testimonials across the site. **This SUPERSEDES the older "ReviewsWidget (Featurable) / review *themes* / honest-fallback copy" approach** for `/reviews` and the homepage (those notes lower down are history).
+Sean's real Google reviews (**5.0 average, 30 reviews, all 5★** in June; **33** by Dec 2026, shown as "30+" via `countLabel` — see the Dec 2026 block) are now shown as verbatim testimonials across the site. **This SUPERSEDES the older "ReviewsWidget (Featurable) / review *themes* / honest-fallback copy" approach** for `/reviews` and the homepage (those notes lower down are history).
 
 **🔴 STANDING RULE — reviews are GENUINE-ONLY and shown WITHOUT self-review schema.** Applies to all future review work on this (or any client) site:
 - **Never fabricate** a review, rating, author or count. Only display reviews that genuinely exist on Google.
@@ -376,7 +472,7 @@ A read-only multi-agent audit (57 reviewers + adversarial verification of every 
 - **A11y:** Nav Esc focus-return + guarded mouseleave + exact `aria-current`; project-type chips `role=group`+`aria-pressed`; sr-only live regions (InteractiveHouse / VisualiserApp); `Field` auto-wires `aria-describedby`/`aria-invalid`; admin sidebar `aria-expanded`/`aria-controls` + mobile-only `inert`.
 - **Quality/CI:** deduped guide `related[]` (duplicate React keys/chips); admin single boot fetch; deleted stale `scripts/build-static.sh`; `.github/workflows/ci.yml` (validate + `npm audit` report); documented the SC_* env vars.
 
-**🔴 DO NOT:** run `npm audit fix --force` (downgrades Next 16 → 9.3.3). Do NOT add a **content** CSP to `_headers` (breaks inline JSON-LD / Google Fonts / cross-origin analytics+enquiry POSTs) or HSTS `includeSubDomains`/`preload` (started at `max-age=300` only; irreversible). Do NOT move the enquiry backup into the `!primaryOk` branch (would empty the admin Enquiries view + falsify the H1 privacy fix). Do NOT "fix" the XSS by re-`esc()`-ing (esc was already applied; the gap was a missing scheme allow-list).
+**🔴 DO NOT:** run `npm audit fix --force` (downgrades Next 16 → 9.3.3). Do NOT add a **content** CSP to `_headers` (breaks inline JSON-LD / Google Fonts / cross-origin analytics+enquiry POSTs) or HSTS `includeSubDomains`/`preload` (HSTS is now `max-age=31536000` host-only, Dec 2026; includeSubDomains/preload stay off — preload is irreversible). Do NOT move the enquiry backup into the `!primaryOk` branch (would empty the admin Enquiries view + falsify the H1 privacy fix). Do NOT "fix" the XSS by re-`esc()`-ing (esc was already applied; the gap was a missing scheme allow-list).
 
 **⚠️ STILL NEEDS OWNER SIGN-OFF (Batch 4 — NOT shipped):** **H1** privacy-policy rewrite + a real `sc_enquiries` retention period (the policy currently denies a DB that *does* store enquiry PII — a UK-GDPR accuracy gap; lawful-basis section is already fine); **M6** store-always/notify-on-fallback for the duplicate Sean emails — gated on confirming whether the q-cbuild1 primary endpoint emails (if it does NOT, suppressing notify would zero Sean's emails); **M16** enquiry-endpoint abuse cap + optional Turnstile; the **nodemailer ^6→9 upgrade** (7 advisories incl. a HIGH addressparser ReDoS — interim CR/LF sanitisation already shipped, breaking major is owner-timed + cross-repo with q-cbuild1); and confirming **SC_SUPABASE_* / SC_ADMIN_SESSION_SECRET** are set in the SC Vercel project (decides whether storage happens / the salt fallback is live). Add `db/sc_enquiries.sql` DDL (field list = `sc-enquiry-backup.js` insert object).
 
