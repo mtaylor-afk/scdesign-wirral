@@ -271,38 +271,67 @@ merge: `git revert -m 1 <merge>`, or Cloudflare dashboard → Deployments → Ro
 - **E1/E2:** home leads with Sean's "Friendly, practical…" line. **Wording rule:** use
   "Wirral, Cheshire & Merseyside" in headings, eyebrows and H1s only. Running copy and JSON-LD keep
   `site.serviceArea` (which still names Warrington & North Wales). Don't change it.
-- **F1:** `reviewSummary.count` = 33 (true number), shown as `countLabel` "30+". The 5.0 rating
-  is from June and still unverified. **F3:** Sean confirmed homeowner permission for all 30
-  brief2 projects (`brief2Confirmed`); the June-pack `false` flags are unchanged.
+- **F1:** `reviewSummary.count` = 33 (true number), shown as `countLabel` "30+", rating 5.0
+  (owner-confirmed, Dec 2026). **F3:** Sean confirmed homeowner permission for all 30 brief2
+  projects (`brief2Confirmed`); the June-pack `false` flags are unchanged.
+- **C2 town photos:** Sean Corser's own photos (owner-confirmed, Dec 2026) on the New Brighton,
+  Wallasey, Birkenhead, Bebington, Heswall, West Kirby, Bromborough, Upton and Port Sunlight area
+  pages and /areas cards, captioned with the town name only (`AREA_IMAGES` in `lib/locations.ts`,
+  manifest kind `photo`). West Kirby trims a passer-by with `extract`; number plates are blurred.
+  **Moreton and Hoylake stay excluded** (period scenes, not the towns today). The other 11 areas
+  have no image.
 - **G1/G2:** an area page with no local case study shows "Our nearest projects to X". These are
   picked round-robin from `loc.nearby`, and each card shows its real town. Chester, Liverpool,
   Crosby and Ellesmere Port got hedged local planning copy naming the right council. `NO_AREA_LINK`
   is gone. Area Service JSON-LD sets `areaServed` to the town.
 - **S-items / images:**
   - **S12:** `/projects/rear-dormer-loft-conversion` was a duplicate of New Brighton. Removed, with
-    a 301 (both forms) to `/projects/new-brighton-loft-conversion/`. Its slug is in
-    `RETIRED_SLUGS` (`serverlib/cms-vocab.js`), which the CMS refuses (`slug-retired`).
+    a 301 (both forms) to `/projects/new-brighton-loft-conversion/`.
   - Higher-resolution copies of existing images were upgraded IN PLACE (same ids):
     meolsRearConcept, houseFloorPlan (WIP stamp whited out), liscGarageConcept ("33" blurred) and
     nbLoftConcept.
   - **S9:** the West Kirby drawings had "York Ave" and the WIP stamps whited out.
-  - **IMG-7:** Wirral Globe link on `wallasey-hmo-apartments` (`Project.press`).
-- **HELD / NOT DONE — awaiting Sean (do not "fix" without his answer):**
-  - The 11 **C2 town images**: they show real, named businesses and look like AI reworks of
-    someone else's photos. Kept `publish:false`; the mapping is in a comment in `lib/locations.ts`.
-  - The **IMG-2/3/4** replacements.
-  - The **Liscard "before" images** (AI, and they don't match the real house).
-  - **prentonRearFinish** is labelled a render: it is the June pack's vizBifold.
-  - **Stage unknown** on 7 June projects, so they show no badge (StageBadge no longer defaults
-    to Completed).
-  - **6 legacy June case studies duplicate named-town ones.** The "brick garden room" is actually
-    the Neston rear-extension render. Owner to decide on consolidation + 301s.
-  - **/samantha** was kept. Sean said "remove it", but it is Matthew's niece's page; Matthew to
-    move it, and `live-smoke.mjs` checks it.
-  - **HMO 7 vs 8 flats** vs the article.
+  - **IMG-7:** Wirral Globe link on `wallasey-hmo-apartments` (`Project.press`). The page keeps
+    Sean's own "eight self-contained apartments" and the "In planning" stage; linking an article
+    that names the building was Sean's choice.
+- **Owner-confirmed photos (Dec 2026), labelled `photo` with NO AI caveat:**
+  - The Liscard "before" pictures (`liscGarageExisting`, `liscGarageVizBefore`) are real,
+    AI-enhanced photos. The before/after slider is restored; its "after" (`liscGarageVizAfter`) is
+    the design visualisation, with "33" blurred via `outBlur`.
+  - `prentonRearFinish` is a real photo of the completed Prenton extension. The June pack's
+    `vizBifold` was the same picture shown as a "design visualisation", so it is no longer
+    published, and the house-extensions gallery uses the Prenton photo.
+- **Legacy duplicates consolidated (commit "projects: consolidate six June-pack duplicates"):**
+  each confirmed by image comparison (dHash plus mean abs diff at 64×48). Unrelated pairs score
+  25–47; every twin scored ≤4.3 on at least one image.
+  - dormer-loft-conversion → wallasey-village-loft-conversion
+  - garage-conversion-living-room → wallasey-village-garage-conversion
+  - single-storey-extension-roof-lantern → wallasey-village-side-rear-extension
+  - garage-conversion-boot-room → liscard-garage-conversion-kitchen
+  - brick-garden-room → neston-rear-extension
+  - rear-extension-garden-remodel → wallasey-village-side-extension
+
+  Unique images moved into the twins' galleries (two drawings, two garage photos, the Liscard porch
+  close-up with its plaque blurred). The hero before/after files stay for the home page and
+  /portfolio. 301s (both forms) sit above the generated MTCW block in `_redirects`. These six
+  slugs, plus rear-dormer-loft-conversion, are in `RETIRED_SLUGS` (`serverlib/cms-vocab.js`),
+  which the CMS refuses (`slug-retired`). Revert that one commit to bring the pages back.
+- **Garden rooms:** the two "garden room" images that were really rear-extension renders (Neston
+  brick gable, Heswall timber-clad) are off the garden-rooms page.
+- **Still held / not done (do not "fix" without an answer):**
+  - The **IMG-2/3/4** replacements: IMG-2's is a different house; IMG-3/4 risk being Street View
+    derivatives.
+  - **Stage unknown** on the five remaining June projects, so they show no badge (StageBadge no
+    longer defaults to Completed). Do not guess a stage.
+  - **C1/S1:** full-resolution originals to replace the soft 320–600px covers. Sean's Google
+    Business Profile photos were not reachable from a cloud session.
+  - **F2:** the own-domain mailbox. Then update `site.email` / `formRecipients`.
 - **Preview builds:** noindex automatically when `CF_PAGES_BRANCH` or `WORKERS_CI_BRANCH` ≠
-  `main`. Previews still send real analytics and real enquiry emails, so test forms with "TEST"
-  in the message.
+  `main`. This site deploys through **Cloudflare Workers Builds**: a non-`main` push uploads a
+  preview version at `https://<branch>-scdesign-wirral.m-taylor.workers.dev` and never touches
+  production. Forms, analytics and the visualiser call the live APIs, which only accept
+  scdesignwirral.co.uk (CORS), so they don't work on a preview. Test them once on the real domain
+  after merge.
 
 ## ⭐ SEAN'S WEBSITE BRIEF — gap-closure (Sep 2026)
 Sean's brief (`Matt Website page.docx`, June 2026) was mostly built in June (see
