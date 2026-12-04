@@ -166,7 +166,7 @@ export default function AreasPage() {
         <Container>
           <SectionHeading
             eyebrow="Further afield"
-            title="Wider surrounding areas"
+            title="Cheshire & Merseyside"
             intro="We also work across these neighbouring areas. Note that some fall under a different local planning authority, which we account for in your drawings."
           />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

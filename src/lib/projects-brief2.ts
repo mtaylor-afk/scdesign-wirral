@@ -431,7 +431,7 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Liscard side extension case study — an outdated garage and shed replaced with an integrated extension providing a rear living room, home office and storage.",
+      "Liscard side extension, in planning: an outdated garage and shed to be replaced by an integrated extension with a rear living room, home office and storage.",
   },
 
   /* ---------------- 8 ---------------- */
@@ -1003,7 +1003,7 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["bromborough"],
     reviewed: REVIEWED,
     metaDescription:
-      "Bromborough rear extension and loft conversion case study — a white rendered extension with a roof lantern and a dark composite-clad rear dormer.",
+      "Bromborough rear extension and loft conversion, now being built: a white rendered extension with a roof lantern and a dark composite-clad rear dormer.",
   },
 
   /* ---------------- 23 ---------------- */
@@ -1111,7 +1111,7 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Liscard rear extension case study — a dated conservatory replaced with a rendered full-width extension, central roof lantern and full-height feature glazing.",
+      "Liscard rear extension design — a dated conservatory to be replaced by a rendered full-width extension, a central roof lantern and full-height glazing.",
   },
 
   /* ---------------- 26 ---------------- */
@@ -1143,7 +1143,7 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey Village rear extension case study — a full-width brick extension under a mono-pitched tiled roof with three flush rooflights and bi-fold doors.",
+      "Wallasey Village rear extension design — a full-width brick extension under a mono-pitched tiled roof, with three flush rooflights and bi-fold doors.",
   },
 
   /* ---------------- 27 ---------------- */
@@ -1175,7 +1175,7 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["heswall"],
     reviewed: REVIEWED,
     metaDescription:
-      "Heswall rear extension case study — a dated conservatory replaced with a brick extension under a flat roof with a central glazed roof lantern and bi-fold doors.",
+      "Heswall rear extension design — a dated conservatory to be replaced by a brick extension with a flat roof, a central glazed lantern and bi-fold doors.",
   },
 
   /* ---------------- 28 ---------------- */
@@ -1213,7 +1213,7 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey rear extension case study — the existing rear projection replaced with a larger mono-pitched extension with three rooflights and large glazed doors.",
+      "Wallasey rear extension, now being built: the old rear projection is being replaced by a larger mono-pitched extension with three rooflights.",
   },
 
   /* ---------------- 29 ---------------- */
@@ -1249,7 +1249,7 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["prenton"],
     reviewed: REVIEWED,
     metaDescription:
-      "Prenton rear extension and loft conversion case study — matching brickwork under a mono-pitched tiled roof with three rooflights and glazed French doors.",
+      "Prenton rear extension and loft conversion, now being built: matching brickwork under a mono-pitched tiled roof with three rooflights and French doors.",
   },
 
   /* ---------------- 30 ---------------- */
@@ -1277,6 +1277,6 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["heswall"],
     reviewed: REVIEWED,
     metaDescription:
-      "Heswall rear extension case study — a contemporary timber-clad extension with a multi-pitched hipped roof, corner glazing and large sliding doors.",
+      "Heswall rear extension design — a timber-clad extension with a multi-pitched hipped roof, corner glazing and large sliding doors. Concept stage.",
   },
 ];

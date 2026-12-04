@@ -43,7 +43,7 @@ export const workImages = {
   houseFrontSide: { src: "/work/new-house/front-side-elevations.png", width: 855, height: 596, kind: "drawing", alt: "Front and side elevations of the new detached house" },
   houseSketchViews: { src: "/work/new-house/3d-views.png", width: 857, height: 508, kind: "drawing", alt: "Three-dimensional line views of the new detached house" },
   vizFlatRoofLantern: { src: "/portfolio/viz-flat-roof-extension.jpg", width: 797, height: 531, kind: "render", alt: "Design visualisation of a flat-roof extension with a roof lantern and corner glazing" },
-  vizTimberClad: { src: "/portfolio/viz-timber-clad-extension.jpg", width: 731, height: 548, kind: "render", alt: "Design visualisation of a timber-clad garden extension with decking" },
+  vizTimberClad: { src: "/portfolio/viz-timber-clad-extension.jpg", width: 731, height: 548, kind: "render", alt: "Design visualisation of a timber-clad rear extension with corner glazing and decking" },
   heroDuring: { src: "/portfolio/hero-during.jpg", width: 320, height: 240, kind: "photo", alt: "The rear extension during the build, before landscaping" },
   chapelRender: { src: "/portfolio/chapel-render.jpg", width: 467, height: 244, kind: "render", alt: "Design render of the chapel-to-gallery conversion" },
   wvSideExtExisting: { src: "/work/wallasey-village-side-extension/existing.jpg", width: 610, height: 407, kind: "photo", alt: "Rear and side of a pebble-dashed semi-detached house before the side extension" },

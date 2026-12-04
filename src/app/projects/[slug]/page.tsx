@@ -84,9 +84,13 @@ function imageNote(p: Project): string {
   ].filter((i): i is WorkImage => Boolean(i));
   const kinds = new Set(imgs.map((i) => i.kind));
   const parts: string[] = [];
+  // Only a completed project's photos show the finished build; on a concept,
+  // in-planning or under-construction page they show the property itself.
   if (kinds.has("photo"))
     parts.push(
-      "Photos show the real project — designed by SC Design Wirral and built by the homeowner's own builder."
+      p.stage === "completed"
+        ? "Photos show the real project — designed by SC Design Wirral and built by the homeowner's own builder."
+        : "Photos are of the real property."
     );
   if (kinds.has("drawing")) parts.push("Drawings are SC Design Wirral's own.");
   if (kinds.has("render"))

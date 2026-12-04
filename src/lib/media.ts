@@ -125,7 +125,6 @@ export const serviceMedia: Record<string, ServiceMedia> = {
     // REAR EXTENSION render (same picture as nestonConcept), not a garden room.
     card: wi("svcGardenRoomBar"),
     gallery: [
-      wi("vizTimberClad", "Design visualisation — timber-clad garden building"),
       wi("svcGardenRoomBrickPool", "Design visualisation — brick garden room by a reflecting pool"),
       wi("svcGardenRoomOakExternal", "Design visualisation — oak-framed garden room, outside"),
       wi("svcGardenRoomOakInterior", "Design visualisation — an oak-framed garden room interior"),

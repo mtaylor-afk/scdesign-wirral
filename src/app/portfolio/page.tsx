@@ -56,7 +56,7 @@ const visualisations: WorkImage[] = [
   { ...portfolioImages.gardenRoom, caption: "Brick rear extension with a glazed gable" },
   { ...portfolioImages.lanternExtension, caption: "Rear extension with roof lantern" },
   wi("vizFlatRoofLantern", "Flat-roof extension with corner glazing"),
-  wi("vizTimberClad", "Timber-clad garden extension"),
+  wi("vizTimberClad", "Timber-clad rear extension with corner glazing"),
   { ...portfolioImages.heroAfter, caption: "Rear extension & garden remodel" },
   { ...portfolioImages.chapelGallery, caption: "Chapel-to-gallery conversion" },
   { ...portfolioImages.singleStorey, caption: "Single-storey commercial building" },
