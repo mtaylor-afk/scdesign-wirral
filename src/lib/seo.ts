@@ -27,16 +27,44 @@ export const ogImage = {
   alt: "SC Design Wirral — architectural design for extensions, loft conversions and planning drawings across Wirral, Cheshire & Merseyside",
 } as const;
 
+/** A page-specific share image (defaults to the brand card). */
+export type ShareImage = { path: string; width: number; height: number; type: string; alt: string };
+
 type PageMetaInput = {
   title: string;
   description: string;
   path: string;
   noindex?: boolean;
+  image?: ShareImage;
 };
 
+/**
+ * The share card for a case study (B5), generated at /og/projects/<slug>.jpg by
+ * app/og/projects/[file]/route.tsx. `label` is baked into the card for anything
+ * that is not a real photograph, and repeated in the alt text.
+ */
+export function projectShareCard(p: {
+  slug: string;
+  title: string;
+  town: string;
+  cover?: { kind: "photo" | "drawing" | "render" };
+}): ShareImage & { label: string | null } {
+  const label =
+    p.cover?.kind === "render" ? "Design visualisation" : p.cover?.kind === "drawing" ? "Drawing" : null;
+  return {
+    path: `/og/projects/${p.slug}.jpg`,
+    width: 1200,
+    height: 630,
+    type: "image/jpeg",
+    alt: `${label ? `${label}: ` : ""}${p.title} — ${p.town}`,
+    label,
+  };
+}
+
 /** Build per-page metadata with canonical + Open Graph + Twitter. */
-export function pageMeta({ title, description, path, noindex }: PageMetaInput): Metadata {
+export function pageMeta({ title, description, path, noindex, image }: PageMetaInput): Metadata {
   const url = absUrl(path);
+  const share = image ?? ogImage;
   const fullTitle = path === "/" ? `${title}` : `${title} | ${site.shortName}`;
   return {
     // `absolute` bypasses the layout title.template so the brand is never
@@ -58,11 +86,11 @@ export function pageMeta({ title, description, path, noindex }: PageMetaInput): 
       // wholesale, so an inherited file-based image only ever reached "/".
       images: [
         {
-          url: ogImage.path,
-          width: ogImage.width,
-          height: ogImage.height,
-          type: ogImage.type,
-          alt: ogImage.alt,
+          url: share.path,
+          width: share.width,
+          height: share.height,
+          type: share.type,
+          alt: share.alt,
         },
       ],
     },
@@ -70,7 +98,7 @@ export function pageMeta({ title, description, path, noindex }: PageMetaInput): 
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [{ url: ogImage.path, alt: ogImage.alt }],
+      images: [{ url: share.path, alt: share.alt }],
     },
   };
 }
@@ -204,6 +232,8 @@ export function articleJsonLd(opts: {
   description: string;
   path: string;
   reviewed?: string;
+  /** Site-relative image path (made absolute here). */
+  image?: string;
 }) {
   const url = absUrl(opts.path);
   const iso = monthYearToIso(opts.reviewed);
@@ -222,6 +252,7 @@ export function articleJsonLd(opts: {
       url: absUrl("/about"),
     },
     publisher: { "@id": `${siteUrl}/#business` },
+    ...(opts.image ? { image: `${siteUrl}${opts.image}` } : {}),
     // dateModified only when the stated review month parses — never fabricated.
     ...(iso ? { dateModified: iso } : {}),
   };

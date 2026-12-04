@@ -15,7 +15,7 @@ import {
   type Project,
 } from "@/lib/projects";
 import type { WorkImage } from "@/lib/media";
-import { pageMeta, breadcrumbJsonLd, articleJsonLd } from "@/lib/seo";
+import { pageMeta, breadcrumbJsonLd, articleJsonLd, projectShareCard } from "@/lib/seo";
 import { getService } from "@/lib/services";
 import { locations } from "@/lib/locations";
 import { slugHash } from "@/lib/projects";
@@ -63,6 +63,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: project.seoTitle ?? `${project.title} — ${project.town}`,
     description: project.metaDescription ?? project.summary ?? project.brief,
     path: `/projects/${slug}`,
+    // B5: the project's own share card (label baked in for non-photos).
+    image: projectShareCard(project),
   });
 }
 
@@ -126,6 +128,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             description: project.metaDescription ?? project.summary ?? project.brief,
             path: `/projects/${slug}`,
             reviewed: project.reviewed,
+            image: projectShareCard(project).path,
           }),
         ]}
       />
