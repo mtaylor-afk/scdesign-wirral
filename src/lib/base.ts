@@ -17,7 +17,13 @@ export const IS_STATIC = process.env.NEXT_PUBLIC_STATIC === "1";
  * fully indexable. Set NEXT_PUBLIC_NOINDEX="1" only for preview / non-production
  * builds you want kept out of search.
  */
-export const NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === "1";
+export const NOINDEX =
+  process.env.NEXT_PUBLIC_NOINDEX === "1" ||
+  // Cloudflare Pages sets CF_PAGES_BRANCH on every build. Anything other than the
+  // production branch (main) is a preview, so it is kept out of search
+  // automatically — no dashboard setting needed. Evaluated at build time (page
+  // metadata is rendered in Node); in client bundles it is simply unset.
+  Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== "main");
 
 /** Prefix an absolute internal path ("/x") with the basePath. Leaves
  *  data: URLs, http(s), mailto:, tel: and hash links untouched. */
