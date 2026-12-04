@@ -10,7 +10,6 @@ import {
 } from "@/components/ui";
 import { ReviewsSummary, GoogleRatingLine, ReviewCard } from "@/components/ui/Testimonials";
 import { CTA_MICROCOPY } from "@/components/ui/CTASection";
-import { ReviewsCarousel } from "@/components/ui/ReviewsCarousel";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
 import { FAQList } from "@/components/ui/FAQItem";
 import { MeetSean } from "@/components/ui/MeetSean";
@@ -459,24 +458,8 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      {/* MORE REVIEWS — the rotating window of every genuine Google review.
-          The three Sean picked sit high up the page; this keeps the rest. */}
-      <Section tone="fog">
-        <Container>
-          <SectionHeading
-            eyebrow="More reviews"
-            title="More from homeowners and builders"
-            intro="Every review below is genuine and published on the SC Design Google profile."
-            align="center"
-          />
-          <ReviewsCarousel className="mt-10" />
-          <p className="mt-8 text-center text-sm text-muted">
-            <Link href="/reviews" className="inline-flex min-h-11 items-center px-3 font-medium text-accent-strong underline">
-              See all reviews
-            </Link>
-          </p>
-        </Container>
-      </Section>
+      {/* Dec 2026 review (D2): the rotating carousel that repeated the reviews a
+          second time was removed; the three reviews near the top link to the rest. */}
 
       {/* NOT SURE WHAT DRAWINGS YOU NEED */}
       <Section>
