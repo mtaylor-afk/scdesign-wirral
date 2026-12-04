@@ -124,4 +124,15 @@ const RESERVED_SLUGS = [
   "west-kirby-loft-conversion",
 ];
 
-module.exports = { SERVICE_SLUGS, AREA_SLUGS, STAGES, IMAGE_KINDS, RESERVED_SLUGS };
+/**
+ * Case-study URLs that have been RETIRED and now 301 elsewhere (public/_redirects).
+ * Cloudflare applies _redirects before serving files, so a CMS project published
+ * at one of these would be unreachable. Not part of the drift check (the
+ * hand-authored project no longer exists), but refused by the CMS all the same.
+ */
+const RETIRED_SLUGS = [
+  // Dec 2026 review S12: duplicate of new-brighton-loft-conversion.
+  "rear-dormer-loft-conversion",
+];
+
+module.exports = { SERVICE_SLUGS, AREA_SLUGS, STAGES, IMAGE_KINDS, RESERVED_SLUGS, RETIRED_SLUGS };

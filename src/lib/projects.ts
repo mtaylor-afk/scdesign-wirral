@@ -338,6 +338,8 @@ const legacyProjects: Project[] = [
     ],
     cover: wi("houseSketchViews", "3D line views"),
     gallery: [
+      // Dec 2026 review (S8): Sean asked for this visualisation to be added.
+      wi("houseRender", "Design visualisation of the finished house"),
       wi("houseSketchViews", "3D line views"),
       wi("houseFrontSide", "Front and side elevations"),
       wi("houseRearSide", "Rear and side elevations"),

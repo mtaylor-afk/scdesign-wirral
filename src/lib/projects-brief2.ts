@@ -446,12 +446,21 @@ export const brief2Projects: Project[] = [
     buildingRegsRoute: BR_ROUTE,
     drawings: [...PLANNING_PACK_LOFT, ...BR_PACK],
     outcome: "This is an ongoing project — further updates will follow.",
-    cover: wi("wkLoftConceptFront", "Design visualisation of the proposed dormer loft conversion"),
+    // Dec 2026 review (S9): Sean's new front visualisation replaces the earlier
+    // AI image, and his drawing set is added (street name whited out).
+    cover: wi("wkFrontRender", "Design visualisation of the proposed front elevation"),
     gallery: [
-      wi("wkLoftConceptFront", "Design visualisation from the front"),
+      wi("wkFrontRender", "Design visualisation from the front"),
       wi("wkLoftConceptSide", "Design visualisation from the side"),
       wi("wkLoft3d", "Three-dimensional concept view"),
       wi("wkLoftExistingProposed3d", "Existing and proposed views side by side"),
+      wi("wkGroundPlan", "Ground-floor plan"),
+      wi("wkFirstPlan", "First-floor plan"),
+      wi("wkFirstPlan3d", "First-floor plan with a 3D cut-away"),
+      wi("wkLoftPlanDormers", "Loft and roof plans — the two proposed dormers"),
+      wi("wkSideElevations", "Existing and proposed side elevations"),
+      wi("wkFrontElevations", "Existing and proposed front elevations"),
+      wi("wkRearElevations", "Existing and proposed elevations — the second dormer"),
     ],
     relatedServices: ["loft-conversions", "planning-drawings-wirral"],
     relatedAreas: ["west-kirby"],
@@ -630,7 +639,10 @@ export const brief2Projects: Project[] = [
       wi("nbLoftConcept", "Design visualisation of the proposed conversion"),
       wi("nbLoftExistingPlan", "Existing and demolition first floor & loft plan"),
       wi("nbLoftProposedPlan", "Proposed first floor & loft plan"),
-      wi("nbLoftFinish", "The finished loft room"),
+      // Dec 2026 review (S12): the rear elevation from the removed duplicate
+      // case study belongs to this project.
+      wi("loftRearDormerDrawing", "Proposed rear elevation with keyed specification notes"),
+      // nbLoftFinish removed (S11/IMG-1): it was the held suspected Street View frame.
     ],
     relatedServices: ["loft-conversions", "building-regulations-drawings-wirral"],
     relatedAreas: ["new-brighton"],
