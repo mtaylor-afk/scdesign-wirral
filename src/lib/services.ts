@@ -45,7 +45,7 @@ export const services: Service[] = [
     h1: "House Extension Designs in Wirral, Cheshire & Merseyside",
     metaTitle: "House Extension Designs & Drawings Wirral",
     metaDescription:
-      "House extension design and drawings for Wirral homeowners — concepts, planning drawings and detailed Building Regulations packages. Independent design practice, 15+ years' experience.",
+      "House extension design and drawings for Wirral homeowners — concepts, planning drawings and detailed Building Regulations packages. 15+ years' experience.",
     blurb:
       "Bespoke house extensions designed to enhance space, flow and property value — with drawings fully prepared for planning and construction.",
     intro:
@@ -157,7 +157,7 @@ export const services: Service[] = [
     h1: "Loft Conversion Designs in Wirral, Cheshire & Merseyside",
     metaTitle: "Loft Conversion Designs & Drawings Wirral",
     metaDescription:
-      "Loft conversion design and drawings for Wirral homes — dormer, rooflight and hip-to-gable conversions, from concepts and planning to Building Regulations packages.",
+      "Loft conversion design and drawings for Wirral homes — dormer, rooflight and hip-to-gable conversions, from concept and planning to Building Regulations.",
     blurb:
       "Transform your loft into a high-quality living space with expert design tailored to meet permitted development or full planning requirements.",
     intro:
@@ -261,7 +261,7 @@ export const services: Service[] = [
     h1: "Full Architectural Design Services in Wirral, Cheshire & Merseyside",
     metaTitle: "Full Architectural Design Services Wirral",
     metaDescription:
-      "Complete architectural design for Wirral homeowners — from the first idea through layout options to detailed, approval-ready drawings for extensions and reconfigurations.",
+      "Complete architectural design for Wirral homeowners — from the first idea and layout options to detailed, approval-ready drawings for extensions and remodels.",
     blurb:
       "A complete, start-to-finish architectural service — from initial concept through planning and technical design, delivered with clarity and expertise.",
     intro:
@@ -451,7 +451,7 @@ export const services: Service[] = [
     h1: "Building Regulations Drawings in Wirral, Cheshire & Merseyside",
     metaTitle: "Building Regulations Drawings Wirral",
     metaDescription:
-      "Building Regulations drawings for Wirral extensions, loft conversions and alterations — structure, insulation, fire safety, drainage and ventilation, for building control and your builder.",
+      "Building Regulations drawings for Wirral extensions, loft conversions and alterations — structure, insulation, fire safety and drainage, for building control.",
     blurb:
       "Comprehensive technical drawings designed to meet UK Building Regulations — helping ensure compliance and a smooth build process.",
     intro:
@@ -539,7 +539,7 @@ export const services: Service[] = [
     h1: "Garage Conversion Designs in Wirral, Cheshire & Merseyside",
     metaTitle: "Garage Conversion Designs & Drawings Wirral",
     metaDescription:
-      "Garage conversion design and Building Regulations drawings for Wirral homeowners — home office, utility, playroom or bedroom, covering insulation, damp, ventilation, floor levels and fire safety.",
+      "Garage conversion design and Building Regulations drawings for Wirral homes — office, utility, playroom or bedroom, covering insulation, damp and fire safety.",
     blurb:
       "Design and drawings to turn an under-used garage into a usable room — office, snug, playroom or extra bedroom.",
     intro:
@@ -620,7 +620,7 @@ export const services: Service[] = [
     "category": "design",
     "h1": "Front Porch Designs in Wirral, Cheshire & Merseyside",
     "metaTitle": "Front Porch Designs & Drawings Wirral",
-    "metaDescription": "Front porch design and drawings for Wirral homes — a warmer, sheltered entrance with space for coats, shoes and deliveries, detailed to complement your property.",
+    "metaDescription": "Front porch design and drawings for Wirral homes — a warmer, sheltered entrance with room for coats, shoes and deliveries, detailed to suit your property.",
     "blurb": "Enhance your home's entrance with a well-designed porch that improves kerb appeal while staying within planning or permitted development guidelines.",
     "intro": "A thoughtfully designed front porch can improve your home's appearance while creating a warmer, more practical entrance. It provides shelter from the weather, reduces draughts and offers useful space for coats, shoes and deliveries. We carefully consider the porch's proportions, materials and detailing so it complements the character of your property, providing clear and accurate drawings that builders can confidently price and construct.",
     "whoFor": [
@@ -728,7 +728,7 @@ export const services: Service[] = [
     "category": "design",
     "h1": "Bespoke Garden Room Designs in Wirral, Cheshire & Merseyside",
     "metaTitle": "Bespoke Garden Room Designs Wirral",
-    "metaDescription": "Bespoke garden room, studio and home-office design for Wirral homes — extra space without extending the house, designed around layout, siting, insulation and natural light.",
+    "metaDescription": "Bespoke garden room, studio and home-office design for Wirral homes — extra space without extending the house, designed around siting, insulation and light.",
     "blurb": "Professionally designed garden rooms for work, leisure or living — designed to comply with the rules, energy-efficient and tailored to your property.",
     "intro": "A thoughtfully designed garden room can provide valuable additional space without extending your home. Whether you need a peaceful home office, creative studio, gym or garden lounge, we'll design it around how you intend to use it. From the layout and position within your garden to insulation, natural light and external finishes, every detail is carefully considered to create a comfortable, practical space that can be enjoyed throughout the year.",
     "whoFor": [
@@ -837,7 +837,7 @@ export const services: Service[] = [
     "category": "planning",
     "h1": "Change of Use Planning Support in Wirral, Cheshire & Merseyside",
     "metaTitle": "Change of Use Applications Wirral",
-    "metaDescription": "Change of use drawings and planning support for Wirral — annexes, garage-to-room, commercial-to-residential and self-contained units. Clear, practical guidance from the outset.",
+    "metaDescription": "Change of use drawings and planning support in Wirral — annexes, garage-to-room, commercial-to-residential and self-contained units, with clear guidance.",
     "blurb": "Strategic planning support to help you make a clear case for changing how a property or space is used.",
     "intro": "Changing how a building or part of a property is used may require planning permission, even when little or no construction work is involved. We'll assess your proposal, prepare the necessary drawings and supporting planning statement, and manage the application with the local authority on your behalf. Every property and proposed use is different, so we provide clear, practical guidance from the outset while developing the strongest possible case for approval. We're design-only, and whether any particular change needs permission depends on the property, the local plan and how the use is actually changing — so everything here is a starting point to confirm with the council, not a promise of approval.",
     "whoFor": [
@@ -947,7 +947,7 @@ export const services: Service[] = [
     "category": "design",
     "h1": "Measured Building Surveys & Existing Drawings in Wirral, Cheshire & Merseyside",
     "metaTitle": "Measured Building Surveys Wirral",
-    "metaDescription": "Accurate measured building surveys and scaled existing plans and elevations for Wirral homes — the reliable foundation for any extension, planning or building-regulations design.",
+    "metaDescription": "Accurate measured building surveys and scaled existing plans and elevations for Wirral homes — the reliable starting point for any extension or planning design.",
     "blurb": "Accurate on-site surveys with detailed existing drawings — providing a reliable foundation for planning, design and construction.",
     "intro": "Every successful project begins with an accurate understanding of the existing property. We carry out a detailed measured survey and produce clear, scaled floor plans and elevations that form the foundation of your design. Recording the building correctly from the outset helps prevent costly errors, supports accurate planning and allows builders to price the proposed work with greater confidence.",
     "whoFor": [
@@ -1068,7 +1068,7 @@ export const services: Service[] = [
     "category": "design",
     "h1": "Concept Design & Feasibility Studies in Wirral, Cheshire & Merseyside",
     "metaTitle": "Concept Design & Feasibility Studies Wirral",
-    "metaDescription": "Early concept design and feasibility advice for Wirral homeowners — explore what's achievable within your space, budget and planning constraints before committing to a full design.",
+    "metaDescription": "Early concept design and feasibility advice for Wirral homeowners — see what's achievable within your space, budget and planning limits before committing.",
     "blurb": "Explore what's possible with expert design insight and feasibility advice — helping you make informed decisions before committing.",
     "intro": "A feasibility study allows you to explore your project's potential before committing to a full design. We assess your property, discuss your priorities and develop initial concepts to establish what may be achievable within your space, budget and planning constraints. You'll receive clear, practical guidance on the available options and likely planning route, helping you make informed decisions and move forward with confidence. We design only and don't carry out the building work, which keeps the advice focused and impartial.",
     "whoFor": [

@@ -28,8 +28,8 @@ import { site, cta, whatsappLink, defaultWhatsAppMessage } from "@/lib/site";
 import { faqJsonLd, pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title:
-    "Architectural Designer Wirral | Extensions, Lofts & Planning Drawings | SC Design & Construction",
+  // B1 (Dec 2026): within 60 chars, keeping the established leading phrase.
+  title: "Architectural Designer Wirral | Extensions, Lofts & Planning",
   description:
     "Wirral architectural designer led by Sean Corser MCIAT: house extension, loft conversion, planning and building-regulations drawings for Wirral homes.",
   path: "/",

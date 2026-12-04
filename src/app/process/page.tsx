@@ -9,7 +9,7 @@ import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Our Architectural Design Process",
   description:
-    "How we work — from your first idea through to planning-ready drawings, building-regulations drawings and a builder handover. A clear, homeowner-friendly process for Wirral.",
+    "How we work — from your first idea to planning drawings, building-regulations drawings and a builder handover. A clear, homeowner-friendly process for Wirral.",
   path: "/process",
 });
 

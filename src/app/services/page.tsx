@@ -9,9 +9,10 @@ import { getServiceMedia } from "@/lib/media";
 import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Architectural Design Services Wirral",
+  // B3: hub intent, so the title no longer competes with the home page.
+  title: "Extension, Loft & Planning Drawing Services in Wirral",
   description:
-    "Architectural design services for Wirral homeowners: house extension drawings, loft conversion design, planning drawings, building-regulations drawings and more.",
+    "Extension, loft and garage conversion design, planning drawings, building-regulations drawings and measured surveys for homes across Wirral and beyond.",
   path: "/services",
 });
 

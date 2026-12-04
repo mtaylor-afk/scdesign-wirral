@@ -15,7 +15,7 @@ import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Areas Covered — Wirral, Cheshire & Merseyside",
   description:
-    "SC Design Wirral provides architectural design for homes across Wirral, Liverpool, Cheshire, Warrington and North Wales — from Wallasey, Birkenhead and Heswall to Chester, Warrington and Wrexham.",
+    "Architectural design for homes across Wirral, Liverpool, Cheshire, Warrington and North Wales — from Wallasey, Birkenhead and Heswall to Chester and Wrexham.",
   path: "/areas",
 });
 

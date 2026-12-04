@@ -14,6 +14,7 @@ import {
   publishedProjects,
   getProject,
   relatedCaseStudies,
+  caseStudyTitle,
   type Project,
 } from "@/lib/projects";
 import type { WorkImage } from "@/lib/media";
@@ -55,9 +56,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!project)
     return pageMeta({ title: "Project", description: "", path: `/projects/${slug}`, noindex: true });
   return pageMeta({
-    // seoTitle / metaDescription were on the type but nothing read them; a
-    // case study can now set its own without touching this template.
-    title: project.seoTitle ?? `${project.title} — ${project.town}`,
+    // B1: location-first seoTitle, or "Town: title" for CMS case studies.
+    title: caseStudyTitle(project),
     description: project.metaDescription ?? project.summary ?? project.brief,
     path: `/projects/${slug}`,
     // B5: the project's own share card (label baked in for non-photos).
@@ -121,7 +121,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             { name: project.title, path: `/projects/${slug}` },
           ]),
           articleJsonLd({
-            title: project.seoTitle ?? `${project.title} — ${project.town}`,
+            title: caseStudyTitle(project),
             description: project.metaDescription ?? project.summary ?? project.brief,
             path: `/projects/${slug}`,
             reviewed: project.reviewed,

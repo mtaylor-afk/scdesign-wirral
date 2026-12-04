@@ -4,7 +4,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Privacy Policy",
-  description: "How SC Design & Construction collects, uses and protects your personal data.",
+  description: "How SC Design & Construction collects, uses, stores and protects your personal data, how long it is kept, and your rights under UK data protection law.",
   path: "/privacy-policy",
 });
 

@@ -17,7 +17,7 @@ const guideFaqs = generalFaqs.filter((f) =>
 export const metadata = pageMeta({
   title: "Homeowners Guide — Do I Need Planning Permission?",
   description:
-    "An interactive guide to home projects across Wirral — click a porch, dormer, extension, garage or garden room to see whether it usually needs planning permission and building regulations (England).",
+    "An interactive guide for Wirral homeowners: click a porch, dormer, extension, garage or garden room to see if it usually needs planning permission (England).",
   path: "/homeowners-guide",
 });
 

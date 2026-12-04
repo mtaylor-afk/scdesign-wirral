@@ -11,7 +11,7 @@ import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Design Visualisations & Concept Examples — Wirral",
   description:
-    "Sean's design visualisations for extensions, garden rooms and conversions, plus illustrative AI before/after concepts. Clearly labelled — not photographs of completed projects.",
+    "Sean's design visualisations for extensions, garden rooms and conversions, plus illustrative AI before/after concepts — clearly labelled, not completed builds.",
   path: "/portfolio",
 });
 

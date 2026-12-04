@@ -10,7 +10,7 @@ import { reviewSummary } from "@/lib/reviews";
 export const metadata = pageMeta({
   title: "Reviews — Architectural Design Wirral",
   description:
-    "Rated 5.0 from 30+ genuine Google reviews. Read what Wirral homeowners and builders say about SC Design & Construction — extensions, loft conversions and planning drawings.",
+    "Rated 5.0 from 30+ genuine Google reviews. Read what Wirral homeowners and builders say about Sean's extension, loft conversion and planning drawing work.",
   path: "/reviews",
 });
 

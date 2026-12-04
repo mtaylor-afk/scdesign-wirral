@@ -43,7 +43,7 @@ export const guides: Guide[] = [
     category: "planning",
     title: "Do I Need Planning Permission for an Extension?",
     description:
-      "A plain-English guide to planning permission and permitted development for house extensions in England — when you need it, when you don't, and how the design stage helps.",
+      "A plain-English guide to planning permission and permitted development for house extensions in England — when you need it, when you don't, and how design helps.",
     summary:
       "Many smaller extensions are permitted development and don't need a full planning application — but not all. Size, position, your property type and where you live all matter. We advise on the likely route and prepare the drawings, always confirmed with your local authority.",
     intro:
@@ -103,7 +103,7 @@ export const guides: Guide[] = [
     category: "building-regs",
     title: "Do I Need Building Regulations Approval?",
     description:
-      "Building regulations vs planning permission explained for homeowners in England — why most extensions and habitable loft conversions need building-regs approval, and what drawings are involved.",
+      "Building regulations vs planning permission in England — why most extensions and habitable lofts need building-regs approval, and the drawings involved.",
     summary:
       "Planning is about whether you can build; building regulations are about how it's built. Most extensions and habitable loft conversions need building-regs approval even when planning permission isn't required — and the two are entirely separate processes.",
     intro:
@@ -163,7 +163,7 @@ export const guides: Guide[] = [
     category: "cost-process",
     title: "How Much Does Architectural Design Cost?",
     description:
-      "What affects the cost of architectural design and drawings for a house extension or loft conversion — a plain-English guide to design fees for UK homeowners. Guide only.",
+      "What affects the cost of architectural design and drawings for a house extension or loft conversion — a plain-English guide to design fees for UK homeowners.",
     summary:
       "Design fees vary because every project is different. The main drivers are the size and complexity of the work, how much design exploration you want, the property itself, and which drawings you need. This is general guidance, not a quote.",
     intro:
@@ -219,7 +219,7 @@ export const guides: Guide[] = [
     ],
     title: "Architect vs Architectural Designer — What's the Difference?",
     description:
-      "Architect, architectural designer, architectural technologist — what the titles mean in the UK, what each does for a home project, and how to choose the right help for your extension or loft.",
+      "Architect, architectural designer or technologist — what each UK title means, what each does on a home project, and how to choose the right help for you.",
     summary:
       "In the UK 'architect' is a title protected by law — only ARB-registered people may use it. 'Architectural designer' and 'architectural technologist' are not protected in the same way. For most home extensions and lofts, the design and drawings can be provided by more than one of these. What matters is the quality of the work and the experience behind it.",
     intro:
@@ -274,8 +274,9 @@ export const guides: Guide[] = [
     navLabel: "Planning vs building-regs drawings",
     category: "planning",
     title: "Planning Drawings vs Building Regulations Drawings: What's the Difference?",
+    metaTitle: "Planning Drawings vs Building Regulations Drawings",
     description:
-      "Planning drawings show what you want to build; building-regulations drawings show how it's built. A clear guide to the two sets of drawings most home projects need.",
+      "Planning drawings show what you want to build; building-regs drawings show how it's built. A clear guide to the two sets of drawings most home projects need.",
     summary:
       "Planning drawings are about what you want to build and how it looks; building-regulations drawings are about how it's constructed and meets safety and energy standards. Most extensions and loft conversions need both, at different stages.",
     intro:
@@ -332,7 +333,7 @@ export const guides: Guide[] = [
     category: "pd-ldc",
     title: "Permitted Development Rights in Wirral: A Homeowner's Guide",
     description:
-      "What permitted development means for Wirral homeowners, the limits that apply to extensions and loft conversions, and why a lawful development certificate can be worth having.",
+      "What permitted development means for Wirral homeowners, the limits on extensions and lofts, and why a lawful development certificate can be worth having.",
     summary:
       "Permitted development lets you build certain things without a full planning application, within strict limits. Many Wirral homes have these rights — but flats, conservation areas and Article 4 directions can reduce or remove them. A lawful development certificate gives formal proof.",
     intro:
@@ -384,7 +385,7 @@ export const guides: Guide[] = [
     category: "pd-ldc",
     title: "What Is a Lawful Development Certificate?",
     description:
-      "A lawful development certificate explained for homeowners — what it is, why people get one, and how it differs from planning permission. General guidance for England.",
+      "A lawful development certificate explained — what it is, why homeowners get one, and how it differs from planning permission. General guidance for England.",
     summary:
       "A Lawful Development Certificate (LDC) is a formal council decision confirming that works are lawful — usually because they're permitted development. It isn't planning permission; it's proof you don't need it. Useful for certainty and for a smooth future sale.",
     intro:
@@ -487,7 +488,7 @@ export const guides: Guide[] = [
     category: "planning",
     title: "How Long Does Planning Permission Take in Wirral?",
     description:
-      "How long a householder planning application typically takes in England and Wirral, what affects the timeline, and how to keep your project moving. General guidance.",
+      "How long a householder planning application usually takes in England and Wirral, what affects the timeline, and how to keep your project moving.",
     summary:
       "Householder planning applications in England usually target a decision within around eight weeks of being validated — but validation, consultation and any requested changes all affect the real timeline. Well-prepared drawings reduce avoidable delays.",
     intro:
@@ -538,7 +539,7 @@ export const guides: Guide[] = [
     category: "project",
     title: "Extending a Home in a Wirral Conservation Area",
     description:
-      "How extending a home in a Wirral conservation area differs — reduced permitted development, sensitive design, and why a well-justified application matters. General guidance.",
+      "How extending a home in a Wirral conservation area differs — reduced permitted development, sensitive design and a well-justified application. General guidance.",
     summary:
       "Conservation areas protect the character of a place, so extensions are assessed more carefully and permitted development is usually reduced. Sensitive design, appropriate materials and a well-justified application give a project its best chance — but approval is never guaranteed.",
     intro:
@@ -589,8 +590,9 @@ export const guides: Guide[] = [
     navLabel: "Loft conversion building regs",
     category: "building-regs",
     title: "Loft Conversion Building Regulations: What Homeowners Need to Know",
+    metaTitle: "Loft Conversion Building Regulations: A Homeowner's Guide",
     description:
-      "Why every habitable loft conversion needs building-regulations approval, and what's involved — fire safety, stairs, structure and insulation. General guidance for England.",
+      "Why every habitable loft conversion needs building-regs approval, and what's involved: fire safety, stairs, structure and insulation. Guidance for England.",
     summary:
       "Every habitable loft conversion needs building-regulations approval, even when it's permitted development for planning. The big areas are fire safety and means of escape, the new staircase, structure (new floor and beams), and insulation. A structural engineer usually provides the calculations.",
     intro:
@@ -649,9 +651,9 @@ export const guides: Guide[] = [
     category: "building-regs",
     ctaService: "/services/building-regulations-drawings-wirral",
     title: "Full Plans vs Building Notice: Which Building Control Route Should Wirral Homeowners Choose?",
-    metaTitle: "Full Plans vs Building Notice Wirral | Building Regs Drawings",
+    metaTitle: "Full Plans vs Building Notice Wirral | Building Regs Guide",
     description:
-      "Understand the difference between Full Plans and Building Notice routes for Wirral home projects, and when building-regulations drawings may help before work starts.",
+      "The difference between Full Plans and Building Notice routes for Wirral home projects, and when building-regulations drawings help before work starts.",
     summary:
       "There are two building-control routes. A Full Plans application has your drawings checked and approved before work starts — the safer choice for extensions, lofts and garage conversions. A Building Notice has no plan check, so problems usually only surface on site. SC Design prepares the building-regulations drawings; we don't carry out the build or act as building control.",
     intro:
@@ -749,9 +751,9 @@ export const guides: Guide[] = [
     category: "building-regs",
     ctaService: "/services/building-regulations-drawings-wirral",
     title: "What Happens After Planning Permission Is Granted? Building Regs, Structural Calculations and Builder Quotes",
-    metaTitle: "After Planning Permission: Building Regs, Calculations & Quotes",
+    metaTitle: "After Planning Permission: Building Regs & Next Steps",
     description:
-      "What happens after planning permission is granted, including building-regulations drawings, structural calculations and builder quotation packs. General guidance for England.",
+      "What happens after planning permission: building-regs drawings, structural calculations and builder quotation packs. General guidance for England.",
     summary:
       "Planning permission isn't the finish line — it's permission to build, not approval of how it's built. Next come any planning conditions, building-regulations drawings, structural calculations where needed, a building-control route, and a clear pack for builders to quote from. SC Design prepares the drawings and design-stage support, not the build itself.",
     intro:
@@ -836,7 +838,7 @@ export const guides: Guide[] = [
     title: "Do I Need Structural Calculations as Well as Architectural Drawings?",
     metaTitle: "Structural Calculations vs Architectural Drawings",
     description:
-      "Understand when architectural drawings may need to be supported by structural engineer calculations for extensions, lofts and alterations. General guidance for England.",
+      "When architectural drawings need a structural engineer's calculations for extensions, lofts and alterations, and who does what. General guidance for England.",
     summary:
       "Architectural drawings show the design and how the work is built; structural calculations are a structural engineer's evidence that load-bearing elements are strong enough. Many projects need both — calculations are common for beams, widened openings and loft floors. SC Design prepares and coordinates the drawings; calculations come from a structural engineer.",
     intro:
@@ -1092,7 +1094,7 @@ export const guides: Guide[] = [
     category: "planning",
     ctaService: "/services/planning-drawings-wirral",
     title: "Why Was My Planning Application Marked Invalid? Common Drawing and Validation Problems",
-    metaTitle: "Invalid Planning Application Wirral | Drawing & Validation Problems",
+    metaTitle: "Invalid Planning Application Wirral | Drawing Problems",
     description:
       "Common reasons a Wirral planning application may be marked invalid, including missing drawings, location plan issues and validation checklist problems.",
     summary:

@@ -10,7 +10,7 @@ import { pageMeta, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Frequently Asked Questions — Architectural Design Wirral",
   description:
-    "Answers to common questions about planning permission, permitted development, building regulations, drawings, costs, conservation areas, service areas and the visualiser.",
+    "Answers to common questions about planning permission, permitted development, building regulations, drawings, costs, conservation areas and the visualiser.",
   path: "/faqs",
 });
 

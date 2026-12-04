@@ -35,6 +35,19 @@ export type BeforeAfterSet = {
  */
 export type ProjectStage = "completed" | "under-construction" | "in-planning" | "concept";
 
+/**
+ * The <title> body for a case study (B1, Dec 2026 review): the project's own
+ * seoTitle when set (location first), otherwise "Town: title" for a CMS-published
+ * project, trimmed at a word boundary to fit 60 characters. A general area
+ * ("North West", "Wirral") is not treated as a town.
+ */
+export function caseStudyTitle(p: { seoTitle?: string; title: string; town: string }): string {
+  if (p.seoTitle) return p.seoTitle;
+  const town = p.town.replace(/,.*$/, "").trim();
+  const t = /^(north west|wirral|merseyside)$/i.test(town) ? p.title : `${town}: ${p.title}`;
+  return t.length <= 60 ? t : t.slice(0, 61).replace(/\s+\S*$/, "");
+}
+
 export const stageLabel: Record<ProjectStage, string> = {
   completed: "Completed",
   "under-construction": "Under construction",
@@ -98,6 +111,7 @@ const legacyProjects: Project[] = [
   {
     slug: "garage-conversion-living-room",
     title: "Garage conversion to a new living room",
+    seoTitle: "Garage Conversion to a Living Room", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Semi-detached house",
     projectType: "Garage conversion",
@@ -133,6 +147,7 @@ const legacyProjects: Project[] = [
   {
     slug: "dormer-loft-conversion",
     title: "Contemporary dormer loft conversion",
+    seoTitle: "Contemporary Dormer Loft Conversion", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Two-storey house",
     projectType: "Loft conversion (dormer)",
@@ -166,6 +181,7 @@ const legacyProjects: Project[] = [
   {
     slug: "single-storey-extension-roof-lantern",
     title: "Single-storey extension with roof lantern",
+    seoTitle: "Single-Storey Extension, Roof Lantern", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Rendered family house",
     projectType: "Single-storey extension",
@@ -199,6 +215,7 @@ const legacyProjects: Project[] = [
   {
     slug: "garage-conversion-boot-room",
     title: "Garage conversion & porch with boot room",
+    seoTitle: "Garage Conversion & Porch with Boot Room", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Semi-detached house",
     projectType: "Garage conversion & porch",
@@ -227,6 +244,7 @@ const legacyProjects: Project[] = [
   {
     slug: "rear-extension-garden-remodel",
     title: "Rear extension & garden transformation",
+    seoTitle: "Wirral Rear Extension & Garden Remodel", // B1: location first (Dec 2026)
     town: "Wirral",
     propertyType: "1930s semi-detached",
     projectType: "Single-storey rear extension",
@@ -264,10 +282,11 @@ const legacyProjects: Project[] = [
   {
     slug: "brick-garden-room",
     title: "Brick garden room extension",
+    seoTitle: "Wirral Brick Garden Room Extension", // B1: location first (Dec 2026)
     town: "Wirral",
     propertyType: "Detached house",
     projectType: "Garden room / single-storey extension",
-    summary: "A brick garden room with a feature gable, designed to feel original to the house.",
+    summary: "A brick garden room extension in Wirral with a glazed feature gable, designed to feel original to the house — shown here as a design visualisation.",
     brief:
       "Add a characterful garden room that reads as part of the original house, with a strong connection to the patio and planting.",
     challenge:
@@ -294,10 +313,11 @@ const legacyProjects: Project[] = [
   {
     slug: "rear-extension-roof-lantern",
     title: "Rear extension with roof lantern",
+    seoTitle: "Wirral Rear Extension with Roof Lantern", // B1: location first (Dec 2026)
     town: "Wirral",
     propertyType: "Detached house",
     projectType: "Single-storey rear extension",
-    summary: "A flat-roof rear extension with a central roof lantern and bi-fold doors.",
+    summary: "A flat-roof rear extension in Wirral with a central roof lantern and bi-fold doors, shown as a design visualisation of the proposed scheme.",
     brief:
       "Create a bright, open rear living space with as much natural light as possible and a wide opening onto the garden.",
     challenge:
@@ -324,6 +344,7 @@ const legacyProjects: Project[] = [
   {
     slug: "new-detached-house-design",
     title: "New detached house design",
+    seoTitle: "New Detached House Design", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "New-build detached house",
     projectType: "New house — planning & technical drawings",
@@ -364,10 +385,11 @@ const legacyProjects: Project[] = [
   {
     slug: "single-storey-commercial-building",
     title: "Single-storey commercial building",
+    seoTitle: "Single-Storey Commercial Building", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Commercial premises",
     projectType: "New-build commercial unit",
-    summary: "A compact new-build commercial unit with parking and a clean, contemporary frontage.",
+    summary: "A compact new-build commercial unit in the North West with parking and a clean, contemporary frontage, shown as a design visualisation.",
     brief:
       "Design a compact, robust single-storey commercial building with its own parking and a clean, contemporary face to the street.",
     challenge:
@@ -394,10 +416,11 @@ const legacyProjects: Project[] = [
   {
     slug: "chapel-to-gallery-conversion",
     title: "Chapel conversion to art gallery",
+    seoTitle: "Chapel Conversion to an Art Gallery", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Former chapel",
     projectType: "Change of use & conversion",
-    summary: "A former chapel reimagined as an art gallery — original character with a clear new identity.",
+    summary: "A former chapel in the North West reimagined as an art gallery, keeping its original character with a clear new identity — shown as a design visualisation.",
     brief:
       "Convert a characterful former chapel into a welcoming public art gallery while respecting its original architecture.",
     challenge:
@@ -425,10 +448,11 @@ const legacyProjects: Project[] = [
   {
     slug: "pharmacy-fit-out",
     title: "Pharmacy shopfront & fit-out",
+    seoTitle: "Pharmacy Shopfront & Fit-Out", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Retail unit",
     projectType: "Commercial fit-out",
-    summary: "A bright, accessible pharmacy fit-out within a retail parade.",
+    summary: "A bright, accessible pharmacy shopfront and fit-out within a retail parade in the North West, shown as a design visualisation of the proposed scheme.",
     brief:
       "Design a bright, welcoming pharmacy unit within a retail parade, with clear branding and an accessible entrance.",
     challenge:

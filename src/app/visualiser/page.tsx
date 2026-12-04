@@ -10,7 +10,7 @@ import { cta } from "@/lib/site";
 export const metadata = pageMeta({
   title: "Extension Concept Visualiser — Wirral",
   description:
-    "Upload a photo of your home and create an AI concept visualisation to explore possibilities before speaking to Sean. Concept only — not an architectural drawing or planning advice.",
+    "Upload a photo of your home and create an AI concept to explore ideas before speaking to Sean. Concept only — not an architectural drawing or planning advice.",
   path: "/visualiser",
 });
 

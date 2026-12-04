@@ -74,7 +74,7 @@ export const locations: Location[] = [
     slug: "wallasey",
     name: "Wallasey",
     tier: "core",
-    metaTitle: "Architectural Designer Wallasey | Extensions & Planning Drawings",
+    metaTitle: "Architectural Designer Wallasey | Extensions & Planning",
     metaDescription:
       "Wallasey-based architectural design for extensions, loft conversions and planning drawings. Local studio covering Liscard, Egremont, New Brighton and Seacombe.",
     intro:
@@ -110,9 +110,9 @@ export const locations: Location[] = [
     slug: "birkenhead",
     name: "Birkenhead",
     tier: "core",
-    metaTitle: "Architectural Designer Birkenhead | Extensions & Loft Conversions",
+    metaTitle: "Architectural Designer Birkenhead | Extensions & Lofts",
     metaDescription:
-      "Architectural design and planning drawings for Birkenhead homeowners — extensions, loft conversions and building-regulations drawings across Oxton, Prenton and Claughton.",
+      "Architectural design and planning drawings for Birkenhead homes — extensions, loft conversions and building-regs drawings across Oxton, Prenton and Claughton.",
     intro:
       "Architectural design and planning drawings for Birkenhead homeowners looking to extend, convert a loft or reimagine their space.",
     local:
@@ -176,7 +176,7 @@ export const locations: Location[] = [
     slug: "heswall",
     name: "Heswall",
     tier: "core",
-    metaTitle: "Architectural Designer Heswall | Extensions & View-Led Design",
+    metaTitle: "Architectural Designer Heswall | View-Led Extensions",
     metaDescription:
       "Architectural design for Heswall homeowners — premium extensions, loft conversions and planning drawings designed around sloping sites and Dee Estuary views.",
     intro:
@@ -207,7 +207,7 @@ export const locations: Location[] = [
     slug: "west-kirby",
     name: "West Kirby",
     tier: "core",
-    metaTitle: "Architectural Designer West Kirby | Coastal Extensions & Lofts",
+    metaTitle: "Architectural Designer West Kirby | Extensions & Lofts",
     metaDescription:
       "Architectural design and planning drawings for West Kirby homes — coastal-aware extensions and loft conversions across West Kirby, Caldy and Newton.",
     intro:
@@ -273,7 +273,7 @@ export const locations: Location[] = [
     slug: "bromborough",
     name: "Bromborough",
     tier: "core",
-    metaTitle: "Architectural Designer Bromborough | Family Extensions & Lofts",
+    metaTitle: "Architectural Designer Bromborough | Extensions & Lofts",
     metaDescription:
       "Architectural design and planning drawings for Bromborough homeowners — practical, budget-aware extensions and loft conversions across south Wirral.",
     intro:
@@ -304,7 +304,7 @@ export const locations: Location[] = [
     slug: "new-brighton",
     name: "New Brighton",
     tier: "core",
-    metaTitle: "Architectural Designer New Brighton | Seafront Extensions & Lofts",
+    metaTitle: "Architectural Designer New Brighton | Extensions & Lofts",
     metaDescription:
       "Architectural design for New Brighton homeowners — seafront and period-property extensions, loft conversions and planning drawings on the Wirral coast.",
     intro:
@@ -335,7 +335,7 @@ export const locations: Location[] = [
     slug: "moreton",
     name: "Moreton",
     tier: "core",
-    metaTitle: "Architectural Designer Moreton | Family Extensions & Lofts",
+    metaTitle: "Architectural Designer Moreton, Wirral | Extensions & Lofts",
     metaDescription:
       "Architectural design and planning drawings for Moreton homeowners — practical extensions, loft conversions and garage conversions across central Wirral.",
     intro:
@@ -366,7 +366,7 @@ export const locations: Location[] = [
     slug: "upton",
     name: "Upton",
     tier: "core",
-    metaTitle: "Architectural Designer Upton | Extensions & Loft Conversions",
+    metaTitle: "Architectural Designer Upton, Wirral | Extensions & Lofts",
     metaDescription:
       "Architectural design and planning drawings for Upton homeowners — extensions, loft conversions and garage conversions across central Wirral.",
     intro:
@@ -430,7 +430,7 @@ export const locations: Location[] = [
     tier: "core",
     metaTitle: "Architectural Designer Oxton | Conservation-Sensitive Design",
     metaDescription:
-      "Sensitive architectural design and planning drawings for Oxton homeowners — extensions and alterations handled carefully in a characterful, conservation-sensitive village.",
+      "Architectural design and planning drawings for Oxton homes — extensions and alterations handled carefully in a characterful, conservation-sensitive village.",
     intro:
       "Sensitive architectural design and planning drawings for Oxton homeowners — extensions and alterations handled with real care.",
     local:
@@ -463,9 +463,9 @@ export const locations: Location[] = [
     slug: "port-sunlight",
     name: "Port Sunlight",
     tier: "core",
-    metaTitle: "Architectural Designer Port Sunlight | Heritage-Sensitive Design",
+    metaTitle: "Architectural Designer Port Sunlight | Heritage Design",
     metaDescription:
-      "Heritage-sensitive architectural design advice for Port Sunlight and nearby homeowners. A designated conservation village — confirm any works with Wirral Council first.",
+      "Heritage-sensitive architectural design advice for Port Sunlight homeowners. A designated conservation village — confirm any works with Wirral Council first.",
     intro:
       "Heritage-sensitive architectural design advice for Port Sunlight and the surrounding area, where character and conservation come first.",
     local:
@@ -498,7 +498,7 @@ export const locations: Location[] = [
     slug: "eastham",
     name: "Eastham",
     tier: "core",
-    metaTitle: "Architectural Designer Eastham | Extensions & Loft Conversions",
+    metaTitle: "Architectural Designer Eastham | Extensions & Lofts",
     metaDescription:
       "Architectural design and planning drawings for Eastham homeowners — practical extensions, loft conversions and garage conversions across south Wirral.",
     intro:
@@ -562,7 +562,7 @@ export const locations: Location[] = [
     slug: "neston",
     name: "Neston",
     tier: "wider",
-    metaTitle: "Architectural Designer Neston | Extensions & Planning Drawings",
+    metaTitle: "Architectural Designer Neston | Extensions & Planning",
     metaDescription:
       "Architectural design for Neston and Parkgate homes — extensions, loft conversions and planning drawings, with village-sensitive and rural-edge design.",
     intro:
@@ -642,7 +642,7 @@ export const locations: Location[] = [
     slug: "liverpool",
     name: "Liverpool",
     tier: "wider",
-    metaTitle: "Architectural Designer Liverpool | Extensions & Loft Conversions",
+    metaTitle: "Architectural Designer Liverpool | Extensions & Lofts",
     metaDescription:
       "Architectural design and planning drawings for Liverpool homeowners — extensions, loft conversions and period-property design across the city.",
     intro:
@@ -687,7 +687,7 @@ export const locations: Location[] = [
     slug: "chester",
     name: "Chester",
     tier: "wider",
-    metaTitle: "Architectural Designer Chester | Sensitive Extensions & Design",
+    metaTitle: "Architectural Designer Chester | Extensions & Design",
     metaDescription:
       "Architectural design for Chester homeowners — sensitive, well-considered extensions, loft conversions and planning drawings in a heritage city.",
     intro:
@@ -732,7 +732,7 @@ export const locations: Location[] = [
     slug: "crosby",
     name: "Crosby",
     tier: "wider",
-    metaTitle: "Architectural Designer Crosby | Extensions & Period-Home Design",
+    metaTitle: "Architectural Designer Crosby | Period-Home Extensions",
     metaDescription:
       "Architectural design and planning drawings for Crosby and Blundellsands homeowners — extensions, loft conversions and light-led period-home design.",
     intro:
