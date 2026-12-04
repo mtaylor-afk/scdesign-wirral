@@ -105,6 +105,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "wallasey-village-side-extension",
     title: "Side extension with home office, utility and WC",
+    seoTitle: "Wallasey Village Side Extension & Office", // B1: location first (Dec 2026)
     town: "Wallasey Village",
     propertyType: "Semi-detached house",
     projectType: "Single-storey side extension",
@@ -160,6 +161,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "wallasey-village-rear-extension-lootility",
     title: "Full-width rear extension with 'lootility'",
+    seoTitle: "Wallasey Village Rear Extension & Lootility", // B1: location first (Dec 2026)
     town: "Wallasey Village",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -197,13 +199,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey Village rear extension case study — a small rear projection replaced with a full-width flat-roof extension, open-plan kitchen and a combined WC, utility and storage room.",
+      "Wallasey Village rear extension — a small rear projection replaced by a full-width flat-roof extension, open-plan kitchen and a combined WC and utility room.",
   },
 
   /* ---------------- 3 ---------------- */
   {
     slug: "wallasey-village-rear-extension-open-plan",
     title: "Rear extension replacing an old outhouse and shed",
+    seoTitle: "Wallasey Village Open-Plan Rear Extension", // B1: location first (Dec 2026)
     town: "Wallasey Village",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -243,13 +246,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey Village rear extension case study — an old outside toilet and brick shed replaced with an open-plan kitchen, dining and entertaining space plus a separate utility room.",
+      "Wallasey Village rear extension — an old outside toilet and brick shed replaced by an open-plan kitchen, dining and entertaining space and a separate utility.",
   },
 
   /* ---------------- 4 ---------------- */
   {
     slug: "liscard-garage-conversion-kitchen",
     title: "Garage conversion to kitchen, utility and cloakroom",
+    seoTitle: "Liscard Garage Conversion to Kitchen", // B1: location first (Dec 2026)
     town: "Liscard, Wallasey",
     propertyType: "Family home",
     projectType: "Garage conversion & change of use",
@@ -277,6 +281,7 @@ export const brief2Projects: Project[] = [
       wi("liscGarageWc", "The finished WC"),
       wi("liscGarageCloakroom", "The new cloakroom at the front of the former garage"),
       wi("liscGarageExternal", "The completed frontage"),
+      wi("garage2After", "Close-up of the new porch and the converted garage"),
     ],
     beforeAfter: {
       label: "Garage conversion",
@@ -292,13 +297,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Liscard garage conversion case study — an under-used garage converted to a kitchen, utility and cloakroom with a new pitched roof and rooflights, by SC Design Wirral.",
+      "Liscard garage conversion — an under-used garage converted to a kitchen, utility and cloakroom, with a new pitched roof and rooflights. Completed project.",
   },
 
   /* ---------------- 5 ---------------- */
   {
     slug: "wallasey-village-side-rear-extension",
     title: "Two properties joined with a side and rear extension",
+    seoTitle: "Wallasey Village Side & Rear Extension", // B1: location first (Dec 2026)
     town: "Wallasey Village",
     propertyType: "Two adjoining properties",
     projectType: "Side & rear extension",
@@ -320,6 +326,7 @@ export const brief2Projects: Project[] = [
     gallery: [
       wi("wvSideRearExisting", "Before — the two properties as they were"),
       wi("wvSideRearConcept", "Design visualisation of the proposed extensions"),
+      wi("extLanternDrawing", "Proposed rear elevation"),
       wi("wvSideRearCoatStore", "The coat and shoe store during fit-out"),
       wi("wvSideRearHallway", "The new entrance hallway"),
       wi("wvSideRearBathroom", "The downstairs wet room"),
@@ -343,13 +350,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey Village side and rear extension case study — two properties connected into one family home with an open-plan kitchen, wet room, utility and dedicated storage.",
+      "Wallasey Village side and rear extension — two properties joined into one family home with an open-plan kitchen, wet room, utility and storage.",
   },
 
   /* ---------------- 6 ---------------- */
   {
     slug: "bebington-rear-extension-loft",
     title: "Rear extension and loft conversion",
+    seoTitle: "Bebington Rear Extension & Loft Conversion", // B1: location first (Dec 2026)
     town: "Bebington",
     propertyType: "Family home",
     projectType: "Rear extension & loft conversion",
@@ -395,6 +403,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "liscard-side-extension",
     title: "Side extension with living room and home office",
+    seoTitle: "Liscard Side Extension with Home Office", // B1: location first (Dec 2026)
     town: "Liscard, Wallasey",
     propertyType: "Family home",
     projectType: "Single-storey side extension",
@@ -422,13 +431,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Liscard side extension case study — an outdated garage and shed replaced with an integrated extension providing a rear living room, home office and storage.",
+      "Liscard side extension, in planning: an outdated garage and shed to be replaced by an integrated extension with a rear living room, home office and storage.",
   },
 
   /* ---------------- 8 ---------------- */
   {
     slug: "west-kirby-loft-conversion",
     title: "Dormer loft conversion with bedroom and en-suite",
+    seoTitle: "West Kirby Dormer Loft Conversion", // B1: location first (Dec 2026)
     town: "West Kirby",
     propertyType: "Family home",
     projectType: "Loft conversion",
@@ -446,24 +456,34 @@ export const brief2Projects: Project[] = [
     buildingRegsRoute: BR_ROUTE,
     drawings: [...PLANNING_PACK_LOFT, ...BR_PACK],
     outcome: "This is an ongoing project — further updates will follow.",
-    cover: wi("wkLoftConceptFront", "Design visualisation of the proposed dormer loft conversion"),
+    // Dec 2026 review (S9): Sean's new front visualisation replaces the earlier
+    // AI image, and his drawing set is added (street name whited out).
+    cover: wi("wkFrontRender", "Design visualisation of the proposed front elevation"),
     gallery: [
-      wi("wkLoftConceptFront", "Design visualisation from the front"),
+      wi("wkFrontRender", "Design visualisation from the front"),
       wi("wkLoftConceptSide", "Design visualisation from the side"),
       wi("wkLoft3d", "Three-dimensional concept view"),
       wi("wkLoftExistingProposed3d", "Existing and proposed views side by side"),
+      wi("wkGroundPlan", "Ground-floor plan"),
+      wi("wkFirstPlan", "First-floor plan"),
+      wi("wkFirstPlan3d", "First-floor plan with a 3D cut-away"),
+      wi("wkLoftPlanDormers", "Loft and roof plans — the two proposed dormers"),
+      wi("wkSideElevations", "Existing and proposed side elevations"),
+      wi("wkFrontElevations", "Existing and proposed front elevations"),
+      wi("wkRearElevations", "Existing and proposed elevations — the second dormer"),
     ],
     relatedServices: ["loft-conversions", "planning-drawings-wirral"],
     relatedAreas: ["west-kirby"],
     reviewed: REVIEWED,
     metaDescription:
-      "West Kirby loft conversion case study — two sympathetic dormers proposed to create a bedroom, en-suite and storage, with planning and Building Regulations drawings by SC Design Wirral.",
+      "West Kirby loft conversion, in planning: two sympathetic dormers designed to create a bedroom, en-suite and storage, with planning and Building Regs drawings.",
   },
 
   /* ---------------- 9 ---------------- */
   {
     slug: "new-brighton-first-floor-extension",
     title: "First-floor extension to a crenelated sea-front building",
+    seoTitle: "New Brighton First-Floor Seafront Extension", // B1: location first (Dec 2026)
     town: "New Brighton",
     propertyType: "Period building with corner turret",
     projectType: "First-floor extension",
@@ -491,13 +511,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["new-brighton"],
     reviewed: REVIEWED,
     metaDescription:
-      "New Brighton first-floor extension case study — a new upper storey above a crenelated sea-front building, with reconstructed parapets and a reduced corner turret.",
+      "New Brighton first-floor extension, in planning: a new upper storey above a crenelated seafront building, with rebuilt parapets and a reduced corner turret.",
   },
 
   /* ---------------- 10 ---------------- */
   {
     slug: "poulton-social-club",
     title: "New social club function room",
+    seoTitle: "Poulton Social Club Function Room", // B1: location first (Dec 2026)
     town: "Poulton, Wallasey",
     propertyType: "Community social club",
     projectType: "New-build community building",
@@ -532,14 +553,15 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Poulton social club case study — a new community function room built from nine interconnected shipping containers and unified behind composite cladding, designed by SC Design Wirral.",
+      "Poulton social club — a new community function room built from nine interconnected shipping containers, unified behind composite cladding. Completed project.",
   },
 
   /* ---------------- 11 ---------------- */
   {
     slug: "formby-rear-extension",
     title: "Full-width rear extension replacing a conservatory",
-    town: "Formby, Liverpool",
+    seoTitle: "Formby Rear Extension Replacing a Conservatory", // B1: location first (Dec 2026)
+    town: "Formby", // Sefton, not Liverpool (Dec 2026 review)
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
     stage: "concept",
@@ -563,13 +585,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["crosby"],
     reviewed: REVIEWED,
     metaDescription:
-      "Formby rear extension case study — a dated conservatory replaced with a full-width brick extension, central roof lantern and bi-fold doors. Design and drawings by SC Design Wirral.",
+      "Formby rear extension design — a dated conservatory to be replaced by a full-width extension with a central roof lantern and bi-fold doors. Concept stage.",
   },
 
   /* ---------------- 12 ---------------- */
   {
     slug: "wallasey-village-loft-conversion",
     title: "Loft conversion with Juliet balconies and views to Wales",
+    seoTitle: "Wallasey Village Loft with Juliet Balconies", // B1: location first (Dec 2026)
     town: "Wallasey Village",
     propertyType: "Family home",
     projectType: "Loft conversion",
@@ -589,8 +612,9 @@ export const brief2Projects: Project[] = [
       "A bright, spacious bedroom suite with en-suite facilities, ample storage and striking views through full-height glazing. The flat-roof dormer and Juliet balconies create a modern architectural feature that improves both the usability and the appearance of the property while remaining sympathetic to its character.",
     cover: wi("wvLoftJulietExternal", "The completed flat-roof dormer"),
     gallery: [
-      wi("wvLoftJulietExisting", "Before — the rear of the house"),
+      wi("wvLoftJulietExisting", "Existing rear elevation, before the loft conversion"),
       wi("wvLoftJulietConcept", "Design visualisation of the proposed dormer"),
+      wi("loftDormerDrawing", "Proposed rear elevation with the dormer and Juliet balconies"),
       wi("wvLoftJulietFinish1", "The finished loft bedroom looking towards the Juliet balconies"),
       wi("wvLoftJulietFinish2", "The finished loft suite"),
       wi("wvLoftJulietExternal", "The completed dormer from the garden"),
@@ -599,13 +623,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey Village loft conversion case study — a flat-roof dormer with two Juliet balconies and full-height glazing creating a bedroom suite with views across Wales.",
+      "Wallasey Village loft conversion — a flat-roof dormer with two Juliet balconies and full-height glazing, creating a bedroom suite with views to Wales.",
   },
 
   /* ---------------- 13 ---------------- */
   {
     slug: "new-brighton-loft-conversion",
     title: "Loft conversion with en-suite and walk-in wardrobe",
+    seoTitle: "New Brighton Loft Conversion with En-Suite", // B1: location first (Dec 2026)
     town: "New Brighton",
     propertyType: "Family home",
     projectType: "Loft conversion",
@@ -623,13 +648,17 @@ export const brief2Projects: Project[] = [
     drawings: BR_PACK_LOFT,
     outcome:
       "A well-designed and functional loft conversion that significantly increases the usable living space within the property. The reconfigured first floor and new staircase create a natural connection to the loft, and the new bedroom, en-suite, walk-in wardrobe and storage form a comfortable private suite.",
-    cover: wi("nbLoftFinish", "The finished loft room"),
+    // Dec 2026 review (S11): Sean asked for the design visualisation as the main picture.
+    cover: wi("nbLoftConcept", "Design visualisation of the loft conversion"),
     gallery: [
       wi("nbLoftExisting", "Before — the property prior to the conversion"),
       wi("nbLoftConcept", "Design visualisation of the proposed conversion"),
       wi("nbLoftExistingPlan", "Existing and demolition first floor & loft plan"),
       wi("nbLoftProposedPlan", "Proposed first floor & loft plan"),
-      wi("nbLoftFinish", "The finished loft room"),
+      // Dec 2026 review (S12): the rear elevation from the removed duplicate
+      // case study belongs to this project.
+      wi("loftRearDormerDrawing", "Proposed rear elevation with keyed specification notes"),
+      // nbLoftFinish removed (S11/IMG-1): it was the held suspected Street View frame.
     ],
     relatedServices: ["loft-conversions", "building-regulations-drawings-wirral"],
     relatedAreas: ["new-brighton"],
@@ -642,6 +671,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "wallasey-village-garage-conversion",
     title: "Garage conversion to utility and WC",
+    seoTitle: "Wallasey Village Garage to Utility & WC", // B1: location first (Dec 2026)
     town: "Wallasey Village",
     propertyType: "Family home",
     projectType: "Garage conversion & change of use",
@@ -662,6 +692,8 @@ export const brief2Projects: Project[] = [
       wi("wvGarageWcExisting", "Before — the property with the original garage"),
       wi("wvGarageWcConcept", "Design visualisation of the converted frontage"),
       wi("wvGarageWcBefore", "Inside the garage before the works"),
+      wi("garage1BeforeInterior", "The garage before the works, from another angle"),
+      wi("garage1During", "During the conversion"),
       wi("wvGarageWcNewWc", "The new WC within the former garage"),
       wi("wvGarageWcStorage", "The new storage space"),
       wi("wvGarageWcExternal", "The completed frontage"),
@@ -674,13 +706,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey Village garage conversion case study — an existing garage converted into a WC and dedicated storeroom, with Building Regulations drawings by SC Design Wirral.",
+      "Wallasey Village garage conversion — an existing garage converted into a WC and a dedicated storeroom, with Building Regulations drawings. Completed project.",
   },
 
   /* ---------------- 15 ---------------- */
   {
     slug: "heswall-rear-extension-pitched",
     title: "Rear extension with a pitched tiled roof",
+    seoTitle: "Heswall Rear Extension with Pitched Roof", // B1: location first (Dec 2026)
     town: "Heswall",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -696,7 +729,8 @@ export const brief2Projects: Project[] = [
     drawings: BR_PACK,
     outcome:
       "A bright and spacious family living environment with a much better relationship between the dwelling and its garden. The design balances traditional elements with contemporary detailing to create an attractive and functional addition that complements the host property.",
-    cover: wi("heswallPitchedKitchen", "The finished open-plan kitchen in the new extension"),
+    // Dec 2026 review (S10): Sean asked for the design visualisation as the main picture.
+    cover: wi("heswallPitchedConcept", "Design visualisation of the extension with its pitched tiled roof"),
     gallery: [
       wi("heswallPitchedExisting", "Before — the rear of the property"),
       wi("heswallPitchedConcept", "Design visualisation of the proposed extension"),
@@ -706,13 +740,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["heswall"],
     reviewed: REVIEWED,
     metaDescription:
-      "Heswall rear extension case study — a rendered extension with a pitched tiled roof, three rooflights and bi-fold doors creating an open-plan kitchen and dining area.",
+      "Heswall rear extension — a rendered extension with a pitched tiled roof, three rooflights and bi-fold doors forming an open-plan kitchen and dining space.",
   },
 
   /* ---------------- 16 ---------------- */
   {
     slug: "meols-loft-conversion",
     title: "Timber-clad dormer loft suite",
+    seoTitle: "Meols Timber-Clad Dormer Loft Suite", // B1: location first (Dec 2026)
     town: "Meols",
     propertyType: "Family home",
     projectType: "Loft conversion",
@@ -744,6 +779,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "prenton-rear-extension",
     title: "Rendered rear extension with bi-fold doors",
+    seoTitle: "Prenton Rendered Rear Extension", // B1: location first (Dec 2026)
     town: "Prenton",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -775,6 +811,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "meols-rear-extension",
     title: "Rear extension with enlarged kitchen and dining space",
+    seoTitle: "Meols Rear Extension: Kitchen & Dining", // B1: location first (Dec 2026)
     town: "Meols",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -806,6 +843,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "wallasey-hmo-apartments",
     title: "Change of use — HMO to self-contained apartments",
+    seoTitle: "Wallasey HMO to Apartments Change of Use", // B1: location first (Dec 2026)
     town: "Wallasey",
     propertyType: "House in multiple occupation",
     projectType: "Change of use & conversion",
@@ -837,6 +875,15 @@ export const brief2Projects: Project[] = [
       wi("hmoExistingElevation2", "Another view of the existing building"),
       wi("hmoProposedElevation", "The proposed elevation"),
     ],
+    // Dec 2026 review (IMG-7): link to the coverage rather than reproduce the
+    // newspaper's page (their copyright). URL supplied by Sean.
+    press: [
+      {
+        title: "HMO on Wirral to become flats if plans approved",
+        publisher: "Wirral Globe",
+        url: "https://www.wirralglobe.co.uk/news/25444768.hmo-wirral-become-flats-plans-approved/",
+      },
+    ],
     relatedServices: ["change-of-use-applications", "planning-drawings-wirral"],
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
@@ -848,6 +895,7 @@ export const brief2Projects: Project[] = [
   {
     slug: "port-sunlight-measured-survey",
     title: "Listed building measured survey",
+    seoTitle: "Port Sunlight Listed Building Survey", // B1: location first (Dec 2026)
     town: "Port Sunlight",
     propertyType: "Grade-listed property",
     projectType: "Measured survey & listed building consent",
@@ -881,13 +929,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["port-sunlight"],
     reviewed: REVIEWED,
     metaDescription:
-      "Port Sunlight measured survey case study — a detailed survey and accurate existing drawings of a listed property to support a Listed Building Consent application.",
+      "Port Sunlight measured survey: accurate existing drawings of a listed property to support a Listed Building Consent application, now in planning.",
   },
 
   /* ---------------- 21 ---------------- */
   {
     slug: "greasby-rear-side-extension",
     title: "Rear and side extension with lounge, gym and utility",
+    seoTitle: "Greasby Rear & Side Extension with Gym", // B1: location first (Dec 2026)
     town: "Greasby",
     propertyType: "Family home",
     projectType: "Rear & side extension",
@@ -918,13 +967,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["greasby"],
     reviewed: REVIEWED,
     metaDescription:
-      "Greasby rear and side extension case study — a lounge, open-plan kitchen, utility, gym and WC, with planning and Building Regulations drawings by SC Design Wirral.",
+      "Greasby rear and side extension, in planning: planning and Building Regulations drawings for a new lounge, open-plan kitchen, utility, gym and WC.",
   },
 
   /* ---------------- 22 ---------------- */
   {
     slug: "bromborough-rear-extension-loft",
     title: "Rear extension and flat-roof dormer loft conversion",
+    seoTitle: "Bromborough Rear Extension & Dormer Loft", // B1: location first (Dec 2026)
     town: "Bromborough",
     propertyType: "Family home",
     projectType: "Rear extension & loft conversion",
@@ -953,13 +1003,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["bromborough"],
     reviewed: REVIEWED,
     metaDescription:
-      "Bromborough rear extension and loft conversion case study — a white rendered extension with a roof lantern and a dark composite-clad rear dormer.",
+      "Bromborough rear extension and loft conversion, now being built: a white rendered extension with a roof lantern and a dark composite-clad rear dormer.",
   },
 
   /* ---------------- 23 ---------------- */
   {
     slug: "hoylake-rear-extension",
     title: "Mono-pitched rear extension with three rooflights",
+    seoTitle: "Hoylake Mono-Pitched Rear Extension", // B1: location first (Dec 2026)
     town: "Hoylake",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -990,13 +1041,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["hoylake"],
     reviewed: REVIEWED,
     metaDescription:
-      "Hoylake rear extension case study — a near-full-width mono-pitched extension with three rooflights and bi-fold doors creating an open-plan kitchen and family area.",
+      "Hoylake rear extension, now being built: a mono-pitched extension with three rooflights and bi-fold doors creating an open-plan kitchen and family area.",
   },
 
   /* ---------------- 24 ---------------- */
   {
     slug: "neston-rear-extension",
     title: "Gable-ended rear extension with feature glazing",
+    seoTitle: "Neston Gable-Ended Rear Extension", // B1: location first (Dec 2026)
     town: "Neston",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -1027,13 +1079,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["neston"],
     reviewed: REVIEWED,
     metaDescription:
-      "Neston rear extension case study — a pitched gable extension with large feature glazing, bi-fold doors and rooflights, matching the existing brickwork and slates.",
+      "Neston rear extension, in planning: a pitched gable extension with feature glazing, bi-fold doors and rooflights, in brick and slate to match the house.",
   },
 
   /* ---------------- 25 ---------------- */
   {
     slug: "liscard-rear-extension",
-    title: "Full-width rear extension replacing a conservatory",
+    title: "Rendered rear extension with roof lantern and feature glazing",
+    seoTitle: "Liscard Rear Extension with Roof Lantern", // B1: location first (Dec 2026)
     town: "Liscard, Wallasey",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -1058,13 +1111,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Liscard rear extension case study — a dated conservatory replaced with a rendered full-width extension, central roof lantern and full-height feature glazing.",
+      "Liscard rear extension design — a dated conservatory to be replaced by a rendered full-width extension, a central roof lantern and full-height glazing.",
   },
 
   /* ---------------- 26 ---------------- */
   {
     slug: "wallasey-village-rear-extension-monopitch",
     title: "Mono-pitched rear extension with flush rooflights",
+    seoTitle: "Wallasey Village Mono-Pitched Rear Extension", // B1: location first (Dec 2026)
     town: "Wallasey Village",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -1089,13 +1143,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey Village rear extension case study — a full-width brick extension under a mono-pitched tiled roof with three flush rooflights and bi-fold doors.",
+      "Wallasey Village rear extension design — a full-width brick extension under a mono-pitched tiled roof, with three flush rooflights and bi-fold doors.",
   },
 
   /* ---------------- 27 ---------------- */
   {
     slug: "heswall-rear-extension-lantern",
     title: "Brick rear extension with a central roof lantern",
+    seoTitle: "Heswall Brick Rear Extension, Roof Lantern", // B1: location first (Dec 2026)
     town: "Heswall",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -1120,13 +1175,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["heswall"],
     reviewed: REVIEWED,
     metaDescription:
-      "Heswall rear extension case study — a dated conservatory replaced with a brick extension under a flat roof with a central glazed roof lantern and bi-fold doors.",
+      "Heswall rear extension design — a dated conservatory to be replaced by a brick extension with a flat roof, a central glazed lantern and bi-fold doors.",
   },
 
   /* ---------------- 28 ---------------- */
   {
     slug: "wallasey-rear-extension",
     title: "Replacement rear extension with mono-pitched roof",
+    seoTitle: "Wallasey Mono-Pitched Rear Extension", // B1: location first (Dec 2026)
     town: "Wallasey",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -1157,13 +1213,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["wallasey"],
     reviewed: REVIEWED,
     metaDescription:
-      "Wallasey rear extension case study — the existing rear projection replaced with a larger mono-pitched extension with three rooflights and large glazed doors.",
+      "Wallasey rear extension, now being built: the old rear projection is being replaced by a larger mono-pitched extension with three rooflights.",
   },
 
   /* ---------------- 29 ---------------- */
   {
     slug: "prenton-rear-extension-loft",
     title: "Brick rear extension and loft conversion",
+    seoTitle: "Prenton Rear Extension & Loft Conversion", // B1: location first (Dec 2026)
     town: "Prenton",
     propertyType: "Family home",
     projectType: "Rear extension & loft conversion",
@@ -1192,13 +1249,14 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["prenton"],
     reviewed: REVIEWED,
     metaDescription:
-      "Prenton rear extension and loft conversion case study — matching brickwork under a mono-pitched tiled roof with three rooflights and glazed French doors.",
+      "Prenton rear extension and loft conversion, now being built: matching brickwork under a mono-pitched tiled roof with three rooflights and French doors.",
   },
 
   /* ---------------- 30 ---------------- */
   {
     slug: "heswall-rear-extension-timber",
     title: "Timber-clad rear extension with corner glazing",
+    seoTitle: "Heswall Timber-Clad Rear Extension", // B1: location first (Dec 2026)
     town: "Heswall",
     propertyType: "Family home",
     projectType: "Single-storey rear extension",
@@ -1219,6 +1277,6 @@ export const brief2Projects: Project[] = [
     relatedAreas: ["heswall"],
     reviewed: REVIEWED,
     metaDescription:
-      "Heswall rear extension case study — a contemporary timber-clad extension with a multi-pitched hipped roof, corner glazing and large sliding doors.",
+      "Heswall rear extension design — a timber-clad extension with a multi-pitched hipped roof, corner glazing and large sliding doors. Concept stage.",
   },
 ];

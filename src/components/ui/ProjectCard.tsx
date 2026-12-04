@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { KindTag } from "./WorkGallery";
 import { StageBadge } from "./StageBadge";
-import { withBase } from "@/lib/base";
+import { Picture, SIZES } from "./Picture";
 import type { Project } from "@/lib/projects";
 
 /**
@@ -28,9 +28,9 @@ export function ProjectCard({
       <div className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-paper-card shadow-tile transition-shadow hover:shadow-tile-hover">
         {p.cover && (
           <div className={"relative aspect-[3/2] w-full " + (drawing ? "bg-white" : "bg-paper")}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={withBase(p.cover.src)}
+            <Picture
+              src={p.cover.src}
+              sizes={SIZES.card}
               alt={p.cover.alt}
               width={p.cover.width}
               height={p.cover.height}

@@ -22,6 +22,7 @@ const {
   STAGES,
   IMAGE_KINDS,
   RESERVED_SLUGS,
+  RETIRED_SLUGS,
 } = require("./cms-vocab");
 
 /* ------------------------------------------------------------------ *
@@ -159,6 +160,12 @@ function lintProject(p) {
       "slug",
       "slug-taken",
       `There is already a case study at /projects/${p.slug}/. Choose a different web address — try adding the town or the type of work.`
+    );
+  else if (RETIRED_SLUGS.includes(p.slug))
+    fail(
+      "slug",
+      "slug-retired",
+      `/projects/${p.slug}/ used to be a case study and now redirects elsewhere. Choose a different web address — try adding the town or the type of work.`
     );
 
   const texts = [];

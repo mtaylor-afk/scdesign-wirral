@@ -10,7 +10,7 @@ import { reviewSummary } from "@/lib/reviews";
 export const metadata = pageMeta({
   title: "Reviews — Architectural Design Wirral",
   description:
-    "Rated 5.0 from 30 genuine Google reviews. Read what Wirral homeowners and builders say about SC Design & Construction — extensions, loft conversions and planning drawings.",
+    "Rated 5.0 from 30+ genuine Google reviews. Read what Wirral homeowners and builders say about Sean's extension, loft conversion and planning drawing work.",
   path: "/reviews",
 });
 
@@ -35,7 +35,7 @@ export default function ReviewsPage() {
             Reviews for SC Design &amp; Construction
           </h1>
           <p className="mt-5 text-pretty text-lg text-muted">
-            Sean&apos;s work is rated {reviewSummary.rating.toFixed(1)} from {reviewSummary.count}{" "}
+            Sean&apos;s work is rated {reviewSummary.rating.toFixed(1)} from {reviewSummary.countLabel}{" "}
             genuine Google reviews — from homeowners and from the builders who work to his drawings.
             Here&apos;s a selection; you can read every one on Google.
           </p>

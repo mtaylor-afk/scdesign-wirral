@@ -30,7 +30,9 @@ export const portfolioImages = {
     width: 896,
     height: 598,
     kind: "render",
-    alt: "Design visualisation of a brick garden room extension with a gabled glazed end",
+    // The same render as the Neston rear extension (nestonConcept) — an attached
+    // gable-ended extension, not a detached garden room (Dec 2026 review).
+    alt: "Design visualisation of a brick rear extension with a fully glazed gable end",
   },
   lanternExtension: {
     src: "/portfolio/viz-lantern-extension.jpg",
@@ -71,15 +73,16 @@ type ServiceMedia = { card?: WorkImage; gallery?: WorkImage[] };
  */
 export const serviceMedia: Record<string, ServiceMedia> = {
   "house-extensions": {
-    // extCorner (677×666) is sharper than extRearPebbledash for the large home tile.
-    card: wi("extCorner"),
+    // Dec 2026 review (S2): Sean's design visualisation is the tile; extCorner is
+    // off the whole site (publish:false). meolsRearConcept is now a 1122px source.
+    card: wi("meolsRearConcept"),
     gallery: [
       wi("extRearPebbledash", "Completed single-storey rear extension"),
       wi("extLanternAfter", "Completed extension with roof lantern"),
       wi("extLanternDrawing", "Proposed rear elevation for the same extension"),
-      wi("extCorner", "Newly built rear extension"),
+      wi("meolsRearConcept", "Design visualisation — rear extension with roof lantern"),
       wi("heroDuring", "Rear extension during the build"),
-      wi("vizBifold", "Design visualisation — rear extension with bi-folds"),
+      wi("prentonRearFinish", "Completed rear extension with bi-fold doors, Prenton"),
     ],
   },
   "loft-conversions": {
@@ -94,7 +97,8 @@ export const serviceMedia: Record<string, ServiceMedia> = {
     ],
   },
   "garage-conversion-drawings-wirral": {
-    card: wi("garage1After"),
+    // Dec 2026 review (S6): the Liscard design visualisation (house number blurred).
+    card: wi("liscGarageConcept"),
     gallery: [
       wi("garage1BeforeInterior", "Before — the garage as it was"),
       wi("garage1During", "During — the new room taking shape"),
@@ -105,36 +109,50 @@ export const serviceMedia: Record<string, ServiceMedia> = {
     ],
   },
   "front-porch-extension-design": {
-    card: wi("garage2After"),
-    gallery: [wi("garage2After", "New porch canopy running across the frontage")],
+    // Dec 2026 review (S7): Sean's porch images. All three are design
+    // visualisations (the third carries an embedded ChatGPT tag), so labelled so.
+    card: wi("svcPorchWcViz"),
+    gallery: [
+      wi("svcPorchWcViz", "Design visualisation — porch extension with a WC"),
+      wi("svcPorchWc", "Design visualisation — porch with a downstairs WC"),
+      wi("svcPorchOakConcept", "Concept design — oak-framed porch"),
+      wi("garage2After", "New porch canopy running across the frontage"),
+    ],
   },
   "bespoke-garden-room-design": {
-    card: portfolioImages.gardenRoom,
+    // Dec 2026 review (S5): new tile + four more design visualisations. The old
+    // "brick garden room" image is gone from here: it is the Neston gable-ended
+    // REAR EXTENSION render (same picture as nestonConcept), not a garden room.
+    card: wi("svcGardenRoomBar"),
     gallery: [
-      { ...portfolioImages.gardenRoom, caption: "Design visualisation — brick garden room" },
-      wi("vizTimberClad", "Design visualisation — timber-clad garden building"),
+      wi("svcGardenRoomBrickPool", "Design visualisation — brick garden room by a reflecting pool"),
+      wi("svcGardenRoomOakExternal", "Design visualisation — oak-framed garden room, outside"),
+      wi("svcGardenRoomOakInterior", "Design visualisation — an oak-framed garden room interior"),
+      wi("svcGardenRoomContainer", "Design visualisation — steel-clad garden room with deck"),
     ],
   },
   "planning-drawings-wirral": {
-    card: wi("planningElevations"),
+    // Dec 2026 review (S3 + S9): the ground-floor plan is the tile, and the
+    // gallery is the West Kirby planning set Sean supplied (street name removed).
+    card: wi("houseFloorPlan"),
     gallery: [
-      wi("planningElevations", "Coloured proposed elevations for a planning application"),
-      wi("extLanternDrawing", "Proposed rear elevation — single-storey extension"),
-      wi("loftDormerDrawing", "Proposed elevation — dormer loft conversion"),
-      wi("houseFrontSide", "Front and side elevations — new detached house"),
+      wi("wkGroundPlan", "Ground-floor plan — loft conversion, West Kirby"),
+      wi("wkFirstPlan", "First-floor plan"),
+      wi("wkFirstPlan3d", "First-floor plan with a 3D cut-away"),
+      wi("wkLoftPlanDormers", "Loft and roof plans — two new dormers"),
+      wi("wkSideElevations", "Existing and proposed side elevations"),
+      wi("wkFrontElevations", "Existing and proposed front elevations"),
+      wi("wkRearElevations", "Existing and proposed elevations — second dormer"),
     ],
   },
   "building-regulations-drawings-wirral": {
+    // Dec 2026 review (S4): Sean asked for the "Examples of this work" section to
+    // come off this page (his screenshot framed the whole section), so no gallery.
     card: wi("houseSectionsAB"),
-    gallery: [
-      wi("houseSectionsAB", "Sections showing construction and levels"),
-      wi("houseSectionsCF", "Further construction sections"),
-      wi("houseFloorPlan", "Ground-floor plan with wall key and specification"),
-      wi("loftRearDormerDrawing", "Loft elevation with numbered specification notes"),
-    ],
   },
   "residential-design": {
-    card: wi("houseRearSide"),
+    // Dec 2026 review (S8): design visualisation of the new house as the tile.
+    card: wi("houseRender"),
     gallery: [
       wi("houseSketchViews", "3D line views — new detached house"),
       wi("houseFrontSide", "Front and side elevations"),
@@ -159,7 +177,6 @@ export const serviceMedia: Record<string, ServiceMedia> = {
     gallery: [
       wi("houseSketchViews", "Early 3D line views to test the massing"),
       wi("vizFlatRoofLantern", "Design visualisation — flat-roof extension option"),
-      wi("vizBifold", "Design visualisation — open-plan rear extension option"),
     ],
   },
 };

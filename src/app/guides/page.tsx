@@ -19,7 +19,7 @@ const categoryBadge: Record<NonNullable<Guide["category"]>, string> = {
 export const metadata = pageMeta({
   title: "Guides — Planning, Building Regs & Home Design in Wirral",
   description:
-    "Plain-English guides for Wirral homeowners on planning permission, building regulations, architectural design costs, conservation areas and choosing the right help.",
+    "Plain-English guides for Wirral homeowners on planning permission, building regulations, design costs, conservation areas and choosing the right help.",
   path: "/guides",
 });
 

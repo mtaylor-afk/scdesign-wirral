@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { withBase } from "@/lib/base";
+import { Picture, SIZES } from "./Picture";
 import { cn } from "@/lib/utils";
 import type { WorkImage } from "@/lib/media";
 import { KindTag } from "./WorkGallery";
@@ -32,9 +32,9 @@ export function ServiceCard({
               image.kind === "drawing" ? "bg-white" : "bg-paper"
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={withBase(image.src)}
+            <Picture
+              src={image.src}
+              sizes={SIZES.card}
               alt={image.alt}
               width={image.width}
               height={image.height}

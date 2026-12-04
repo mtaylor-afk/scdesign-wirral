@@ -1,6 +1,7 @@
 import { Container, Section, SectionHeading, LinkButton } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { webpSrcSet } from "@/lib/picture";
 import { WorkGallery } from "@/components/ui/WorkGallery";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
@@ -10,7 +11,7 @@ import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Design Visualisations & Concept Examples — Wirral",
   description:
-    "Sean's design visualisations for extensions, garden rooms and conversions, plus illustrative AI before/after concepts. Clearly labelled — not photographs of completed projects.",
+    "Sean's design visualisations for extensions, garden rooms and conversions, plus illustrative AI before/after concepts — clearly labelled, not completed builds.",
   path: "/portfolio",
 });
 
@@ -52,11 +53,10 @@ const concepts = [
 // Sean's OWN design visualisations (genuine design work) — renders of proposed
 // schemes, NOT photographs of completed builds (those are in the case studies).
 const visualisations: WorkImage[] = [
-  { ...portfolioImages.gardenRoom, caption: "Brick garden room extension" },
+  { ...portfolioImages.gardenRoom, caption: "Brick rear extension with a glazed gable" },
   { ...portfolioImages.lanternExtension, caption: "Rear extension with roof lantern" },
   wi("vizFlatRoofLantern", "Flat-roof extension with corner glazing"),
-  wi("vizBifold", "Rendered rear extension with bi-folds"),
-  wi("vizTimberClad", "Timber-clad garden extension"),
+  wi("vizTimberClad", "Timber-clad rear extension with corner glazing"),
   { ...portfolioImages.heroAfter, caption: "Rear extension & garden remodel" },
   { ...portfolioImages.chapelGallery, caption: "Chapel-to-gallery conversion" },
   { ...portfolioImages.singleStorey, caption: "Single-storey commercial building" },
@@ -124,6 +124,9 @@ export default function PortfolioPage() {
                 key={p.before}
                 before={p.before}
                 after={p.after}
+                beforeSrcSet={webpSrcSet(p.before)}
+                afterSrcSet={webpSrcSet(p.after)}
+                sizes="(min-width: 1024px) 560px, (min-width: 640px) 50vw, 100vw"
                 beforeAlt={`${p.caption} — before`}
                 afterAlt={`${p.caption} — AI concept visualisation`}
                 caption={`${p.caption} · AI concept visualisation (illustrative only)`}

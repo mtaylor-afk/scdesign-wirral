@@ -35,6 +35,19 @@ export type BeforeAfterSet = {
  */
 export type ProjectStage = "completed" | "under-construction" | "in-planning" | "concept";
 
+/**
+ * The <title> body for a case study (B1, Dec 2026 review): the project's own
+ * seoTitle when set (location first), otherwise "Town: title" for a CMS-published
+ * project, trimmed at a word boundary to fit 60 characters. A general area
+ * ("North West", "Wirral") is not treated as a town.
+ */
+export function caseStudyTitle(p: { seoTitle?: string; title: string; town: string }): string {
+  if (p.seoTitle) return p.seoTitle;
+  const town = p.town.replace(/,.*$/, "").trim();
+  const t = /^(north west|wirral|merseyside)$/i.test(town) ? p.title : `${town}: ${p.title}`;
+  return t.length <= 60 ? t : t.slice(0, 61).replace(/\s+\S*$/, "");
+}
+
 export const stageLabel: Record<ProjectStage, string> = {
   completed: "Completed",
   "under-construction": "Under construction",
@@ -48,7 +61,11 @@ export type Project = {
   town: string; // general area, NOT a full street address
   propertyType: string;
   projectType: string;
-  /** Defaults to "completed" when unset (the pre-Sep-2026 case studies). */
+  /**
+   * Unset = stage unknown: no badge is shown, rather than implying "Completed"
+   * for a scheme only shown as drawings or a design visualisation (Dec 2026
+   * honesty review). Set it explicitly whenever it is known.
+   */
   stage?: ProjectStage;
   brief: string;
   challenge?: string;
@@ -64,6 +81,8 @@ export type Project = {
   /** Feeds /before-and-after (minimal-caption visual comparison). */
   beforeAfter?: BeforeAfterSet;
   testimonial?: { quote: string; attribution: string }; // ONLY if real + permissioned
+  /** Genuine press coverage, linked (never reproduced — the publisher owns it). */
+  press?: { title: string; publisher: string; url: string }[];
   reviewed: string;
 
   status?: "draft" | "published";
@@ -77,245 +96,29 @@ export type Project = {
   metaDescription?: string;
 };
 
-const GARAGE_PLANNING =
-  "Converting a garage within the existing structure is often permitted development, but a change to the frontage or an old planning condition can mean permission is needed — always confirmed against the specific property first.";
-const GARAGE_REGS =
-  "A garage conversion needs building-regulations approval — insulation, damp-proofing, floor levels, ventilation and fire separation.";
-const LOFT_REGS =
-  "A habitable loft conversion always needs building-regulations approval — structure, fire safety and escape, stairs and insulation.";
-
 /**
- * The earlier set, from Sean's June 2026 design pack. Kept as-is; the Sep 2026
- * case studies in projects-brief2.ts run ahead of these in Sean's order.
+ * The earlier set, from Sean's June 2026 design pack; the Sep 2026 case studies
+ * in projects-brief2.ts run ahead of these in Sean's order.
+ *
+ * Dec 2026: six June entries were the same jobs as named-town Sep case studies
+ * (confirmed by image comparison) and were consolidated into them with 301s in
+ * public/_redirects — dormer-loft-conversion → wallasey-village-loft-conversion,
+ * garage-conversion-living-room → wallasey-village-garage-conversion,
+ * single-storey-extension-roof-lantern → wallasey-village-side-rear-extension,
+ * garage-conversion-boot-room → liscard-garage-conversion-kitchen,
+ * brick-garden-room → neston-rear-extension,
+ * rear-extension-garden-remodel → wallasey-village-side-extension.
+ * Their slugs are in RETIRED_SLUGS (serverlib/cms-vocab.js).
  */
 const legacyProjects: Project[] = [
   {
-    slug: "garage-conversion-living-room",
-    title: "Garage conversion to a new living room",
-    town: "North West",
-    propertyType: "Semi-detached house",
-    projectType: "Garage conversion",
-    summary:
-      "A cluttered integral garage turned into a bright, finished room — with a new window where the garage door used to be.",
-    brief:
-      "Turn an under-used, cluttered garage into a comfortable room that feels like part of the house.",
-    designResponse:
-      "The garage door was replaced with an insulated brick wall and a new window to match the house, and the space was insulated, lined and finished as a habitable room.",
-    planningRoute: GARAGE_PLANNING,
-    buildingRegsRoute: GARAGE_REGS,
-    drawings: ["Proposed plans and elevations", "Building-regulations drawing package"],
-    outcome:
-      "A bright, finished room in place of a storage garage — and a tidier frontage with a window that sits naturally with the house.",
-    cover: wi("garage1After", "After — new window in place of the garage door"),
-    gallery: [
-      wi("garage1BeforeInterior", "Before — the garage as it was"),
-      wi("garage1During", "During — the new room taking shape"),
-      wi("garage1AfterInterior", "After — the finished room"),
-      wi("garage1After", "After — the new frontage"),
-    ],
-    beforeAfter: {
-      label: "Garage conversion",
-      before: wi("garage1BeforeInterior", "Before"),
-      after: wi("garage1AfterInterior", "After"),
-    },
-    reviewed: "September 2026",
-    status: "published",
-    homeownerPermissionConfirmed: false,
-    relatedServices: ["garage-conversion-drawings-wirral", "building-regulations-drawings-wirral"],
-  },
-  {
-    slug: "dormer-loft-conversion",
-    title: "Contemporary dormer loft conversion",
-    town: "North West",
-    propertyType: "Two-storey house",
-    projectType: "Loft conversion (dormer)",
-    summary:
-      "A crisp, dark-clad dormer that adds a light-filled new room at the top of the house — from drawing to finished build.",
-    brief: "Add a bright new room in the roof space with a clean, contemporary dormer.",
-    designResponse:
-      "A box dormer with full-height glazing and French doors, clad in dark grey to sit quietly against the roof, bringing daylight and views into the new room.",
-    planningRoute:
-      "Rear dormers are often achievable under permitted development within volume limits — always confirmed against the specific property first.",
-    buildingRegsRoute: LOFT_REGS,
-    drawings: ["Proposed elevations", "Building-regulations drawing package"],
-    outcome:
-      "The completed dormer adds a bright new room at the top of the house, with a contemporary finish that suits the roofline.",
-    cover: wi("loftDormerAfter", "The completed dormer"),
-    gallery: [
-      wi("loftDormerDrawing", "Proposed elevation"),
-      wi("loftDormerAfter", "The completed dormer"),
-    ],
-    beforeAfter: {
-      label: "Dormer loft conversion",
-      drawing: wi("loftDormerDrawing", "Proposed drawing"),
-      after: wi("loftDormerAfter", "Completed"),
-    },
-    reviewed: "September 2026",
-    status: "published",
-    homeownerPermissionConfirmed: false,
-    relatedServices: ["loft-conversions", "building-regulations-drawings-wirral"],
-  },
-  {
-    slug: "single-storey-extension-roof-lantern",
-    title: "Single-storey extension with roof lantern",
-    town: "North West",
-    propertyType: "Rendered family house",
-    projectType: "Single-storey extension",
-    summary:
-      "A single-storey extension with a glazed roof lantern and bi-fold doors — the proposed drawing and the finished build.",
-    brief: "Add a bright ground-floor living space that opens onto the garden.",
-    designResponse:
-      "A single-storey extension with a glazed roof lantern and bi-fold doors, rendered to match the house so it reads as part of the original building.",
-    planningRoute:
-      "Single-storey extensions are often achievable under permitted development or prior approval within the size limits — confirmed against the specific property first.",
-    buildingRegsRoute:
-      "Building-regulations drawings cover the structure, roof lantern, insulation, glazing and drainage.",
-    drawings: ["Proposed rear elevation", "Building-regulations drawing package"],
-    outcome: "The finished extension, built to the drawings, with its lantern and bi-folds in place.",
-    cover: wi("extLanternAfter", "The finished extension"),
-    gallery: [
-      wi("extLanternDrawing", "Proposed rear elevation"),
-      wi("extLanternAfter", "The finished extension"),
-    ],
-    beforeAfter: {
-      label: "Single-storey extension",
-      drawing: wi("extLanternDrawing", "Proposed drawing"),
-      after: wi("extLanternAfter", "Completed"),
-    },
-    reviewed: "September 2026",
-    status: "published",
-    homeownerPermissionConfirmed: false,
-    relatedServices: ["house-extensions", "planning-drawings-wirral"],
-  },
-  {
-    slug: "rear-dormer-loft-conversion",
-    title: "Rear dormer loft conversion with Juliet balconies",
-    town: "North West",
-    propertyType: "Semi-detached house",
-    projectType: "Loft conversion (rear dormer)",
-    summary:
-      "A full-width rear dormer with two sets of French doors and Juliet balconies, adding a new top floor to a family semi.",
-    brief: "Convert the loft into additional living space with a full-width rear dormer.",
-    designResponse:
-      "A full-width rear dormer with two sets of French doors behind Juliet balconies, bringing light and outlook into the new rooms — with the specification keyed onto the drawing for building control and the builder.",
-    planningRoute:
-      "Rear dormers are often achievable under permitted development within volume limits — always confirmed against the specific property first.",
-    buildingRegsRoute: LOFT_REGS,
-    drawings: [
-      "Proposed rear elevation with keyed specification notes",
-      "Building-regulations drawing package",
-    ],
-    cover: wi("loftRearDormerDrawing", "Proposed rear elevation"),
-    gallery: [
-      wi("loftRearDormerBefore", "Before — the rear of the house"),
-      wi("loftRearDormerDrawing", "Proposed rear elevation"),
-    ],
-    reviewed: "September 2026",
-    status: "published",
-    homeownerPermissionConfirmed: false,
-    relatedServices: ["loft-conversions", "building-regulations-drawings-wirral"],
-  },
-  {
-    slug: "garage-conversion-boot-room",
-    title: "Garage conversion & porch with boot room",
-    town: "North West",
-    propertyType: "Semi-detached house",
-    projectType: "Garage conversion & porch",
-    summary:
-      "A garage turned into a practical boot room with built-in timber storage, under an extended porch canopy.",
-    brief: "Convert the garage into practical, everyday space at the front of the house.",
-    designResponse:
-      "The garage door was replaced with a window and brick infill under a continued porch canopy, and the space fitted out with built-in timber seating and storage.",
-    planningRoute: GARAGE_PLANNING,
-    buildingRegsRoute: GARAGE_REGS,
-    drawings: ["Proposed plans and elevations", "Building-regulations drawing package"],
-    outcome: "A tidier frontage and a practical boot room with built-in storage.",
-    cover: wi("garage2Interior", "The finished boot room"),
-    gallery: [
-      wi("garage2After", "The new frontage and porch canopy"),
-      wi("garage2Interior", "Built-in seating and storage"),
-    ],
-    reviewed: "September 2026",
-    status: "published",
-    homeownerPermissionConfirmed: false,
-    relatedServices: ["garage-conversion-drawings-wirral", "front-porch-extension-design"],
-  },
-
-  /* ---- Sean's June 2026 design pack ---- */
-  {
-    slug: "rear-extension-garden-remodel",
-    title: "Rear extension & garden transformation",
-    town: "Wirral",
-    propertyType: "1930s semi-detached",
-    projectType: "Single-storey rear extension",
-    summary: "A dark, dated rear elevation reimagined as a bright living space that opens onto a re-landscaped garden.",
-    brief:
-      "Open up the back of a traditional Wirral semi, swap a tired rear elevation for a bright living space that connects to the garden, and give the whole back of the house a clean, contemporary finish.",
-    challenge:
-      "The original rear was a pebble-dashed elevation with small, disconnected openings and a sloping, underused garden. The design needed to bring in light and a proper indoor–outdoor link without overpowering the house or the neighbours.",
-    designResponse:
-      "A single-storey rear extension with full-height glazed doors opening onto a re-landscaped, low-maintenance garden. The elevation was re-rendered in a warm, modern finish, the openings rearranged for light and proportion, and discreet exterior lighting added so the space works into the evening.",
-    planningRoute:
-      "Schemes like this are often achievable under permitted development, but that is always confirmed against the specific property and any local constraints first. (Always check with Wirral Council for your address.)",
-    buildingRegsRoute:
-      "A full set of building-regulations drawings would cover structure, insulation, drainage and glazing so the work can be built and signed off correctly.",
-    drawings: [
-      "Existing and proposed plans and elevations",
-      "Design visualisation of the proposed scheme",
-      "Building-regulations drawing package",
-    ],
-    outcome:
-      "A fairly ordinary rear elevation becomes the best room in the house — a bright, garden-connected living space for everyday family life.",
-    cover: portfolioImages.heroAfter,
-    gallery: [wi("heroDuring", "During the build — before rendering and landscaping")],
-    beforeAfter: {
-      label: "Rear extension & garden",
-      before: { ...portfolioImages.heroBefore, caption: "Before" },
-      after: { ...portfolioImages.heroAfter, caption: "Design visualisation" },
-      aligned: true,
-    },
-    reviewed: "June 2026",
-    status: "published",
-    homeownerPermissionConfirmed: true,
-    relatedServices: ["house-extensions", "residential-design"],
-  },
-  {
-    slug: "brick-garden-room",
-    title: "Brick garden room extension",
-    town: "Wirral",
-    propertyType: "Detached house",
-    projectType: "Garden room / single-storey extension",
-    summary: "A brick garden room with a feature gable, designed to feel original to the house.",
-    brief:
-      "Add a characterful garden room that reads as part of the original house, with a strong connection to the patio and planting.",
-    challenge:
-      "The extension needed its own identity while still sitting comfortably against the existing brickwork and roofline — easy to get wrong with a bolt-on that looks like an afterthought.",
-    designResponse:
-      "A brick-built garden room with a pitched, slate-effect roof and a large feature gable window, full-height glazed doors to the patio and a roof light to draw daylight deep into the plan. Brick and detailing were matched to the existing house.",
-    planningRoute:
-      "Garden rooms of this size are often possible under permitted development, subject to the specific site — always confirmed with the local authority before proceeding.",
-    buildingRegsRoute:
-      "Building-regulations drawings would address structure, insulation, glazing and the connection back to the existing house.",
-    drawings: [
-      "Proposed plans and elevations",
-      "Design visualisation",
-      "Building-regulations drawing package",
-    ],
-    outcome:
-      "A warm, light-filled garden room that works as a year-round living space rather than a bolt-on.",
-    cover: portfolioImages.gardenRoom,
-    reviewed: "June 2026",
-    status: "published",
-    homeownerPermissionConfirmed: true,
-    relatedServices: ["bespoke-garden-room-design", "house-extensions"],
-  },
-  {
     slug: "rear-extension-roof-lantern",
     title: "Rear extension with roof lantern",
+    seoTitle: "Wirral Rear Extension with Roof Lantern", // B1: location first (Dec 2026)
     town: "Wirral",
     propertyType: "Detached house",
     projectType: "Single-storey rear extension",
-    summary: "A flat-roof rear extension with a central roof lantern and bi-fold doors.",
+    summary: "A flat-roof rear extension in Wirral with a central roof lantern and bi-fold doors, shown as a design visualisation of the proposed scheme.",
     brief:
       "Create a bright, open rear living space with as much natural light as possible and a wide opening onto the garden.",
     challenge:
@@ -342,6 +145,7 @@ const legacyProjects: Project[] = [
   {
     slug: "new-detached-house-design",
     title: "New detached house design",
+    seoTitle: "New Detached House Design", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "New-build detached house",
     projectType: "New house — planning & technical drawings",
@@ -364,6 +168,8 @@ const legacyProjects: Project[] = [
     ],
     cover: wi("houseSketchViews", "3D line views"),
     gallery: [
+      // Dec 2026 review (S8): Sean asked for this visualisation to be added.
+      wi("houseRender", "Design visualisation of the proposed house"),
       wi("houseSketchViews", "3D line views"),
       wi("houseFrontSide", "Front and side elevations"),
       wi("houseRearSide", "Rear and side elevations"),
@@ -380,10 +186,11 @@ const legacyProjects: Project[] = [
   {
     slug: "single-storey-commercial-building",
     title: "Single-storey commercial building",
+    seoTitle: "Single-Storey Commercial Building", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Commercial premises",
     projectType: "New-build commercial unit",
-    summary: "A compact new-build commercial unit with parking and a clean, contemporary frontage.",
+    summary: "A compact new-build commercial unit in the North West with parking and a clean, contemporary frontage, shown as a design visualisation.",
     brief:
       "Design a compact, robust single-storey commercial building with its own parking and a clean, contemporary face to the street.",
     challenge:
@@ -410,10 +217,11 @@ const legacyProjects: Project[] = [
   {
     slug: "chapel-to-gallery-conversion",
     title: "Chapel conversion to art gallery",
+    seoTitle: "Chapel Conversion to an Art Gallery", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Former chapel",
     projectType: "Change of use & conversion",
-    summary: "A former chapel reimagined as an art gallery — original character with a clear new identity.",
+    summary: "A former chapel in the North West reimagined as an art gallery, keeping its original character with a clear new identity — shown as a design visualisation.",
     brief:
       "Convert a characterful former chapel into a welcoming public art gallery while respecting its original architecture.",
     challenge:
@@ -441,10 +249,11 @@ const legacyProjects: Project[] = [
   {
     slug: "pharmacy-fit-out",
     title: "Pharmacy shopfront & fit-out",
+    seoTitle: "Pharmacy Shopfront & Fit-Out", // B1: location first (Dec 2026)
     town: "North West",
     propertyType: "Retail unit",
     projectType: "Commercial fit-out",
-    summary: "A bright, accessible pharmacy fit-out within a retail parade.",
+    summary: "A bright, accessible pharmacy shopfront and fit-out within a retail parade in the North West, shown as a design visualisation of the proposed scheme.",
     brief:
       "Design a bright, welcoming pharmacy unit within a retail parade, with clear branding and an accessible entrance.",
     challenge:
@@ -481,7 +290,14 @@ const legacyProjects: Project[] = [
  * scripts/sync-cms-projects.mjs (npm "prebuild"). It is an empty array until
  * Sean publishes something, so this costs nothing until it is used.
  */
-export const projects: Project[] = [...cmsProjects, ...brief2Projects, ...legacyProjects];
+// F3 (Dec 2026 review): Sean confirmed every homeowner in the Sep 2026 set has
+// agreed to their project being published ("confirmed by all home owners").
+const brief2Confirmed: Project[] = brief2Projects.map((p) => ({
+  ...p,
+  homeownerPermissionConfirmed: true,
+}));
+
+export const projects: Project[] = [...cmsProjects, ...brief2Confirmed, ...legacyProjects];
 
 export const publishedProjects = projects.filter((p) => p.status !== "draft");
 
@@ -526,6 +342,27 @@ export function relatedCaseStudies(project: Project, limit = 3): Project[] {
   // instead of every page pointing at the same first three.
   const start = slugHash(project.slug) % pool.length;
   return [...pool.slice(start), ...pool.slice(0, start)].slice(0, limit);
+}
+
+/** Filter categories for the /projects hub (D1). A project can sit in several. */
+export const projectCategoryLabels = {
+  extensions: "Extensions",
+  "loft-conversions": "Loft conversions",
+  "garage-conversions": "Garage conversions",
+  other: "Other projects",
+} as const;
+export type ProjectCategory = keyof typeof projectCategoryLabels;
+
+export function projectCategories(p: Project): ProjectCategory[] {
+  const svc = p.relatedServices ?? [];
+  const type = p.projectType.toLowerCase();
+  const cats: ProjectCategory[] = [];
+  if (svc.includes("house-extensions") || /extension/.test(type)) cats.push("extensions");
+  if (svc.includes("loft-conversions") || /loft|dormer/.test(type)) cats.push("loft-conversions");
+  if (svc.includes("garage-conversion-drawings-wirral") || /garage/.test(type))
+    cats.push("garage-conversions");
+  if (cats.length === 0) cats.push("other");
+  return cats;
 }
 
 /** Small stable string hash (FNV-1a) — deterministic across builds. */

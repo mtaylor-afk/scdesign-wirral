@@ -8,7 +8,7 @@ import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Follow Us on Facebook & Instagram",
   description:
-    "Follow SC Design Wirral on Facebook and Instagram for new extension, loft and garage conversion designs, drawings in progress and photos from site across Wirral, Cheshire and Merseyside.",
+    "Follow SC Design Wirral on Facebook and Instagram for new extension, loft and garage conversion designs, drawings in progress and photos from site.",
   path: "/socials",
 });
 

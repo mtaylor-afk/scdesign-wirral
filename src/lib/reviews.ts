@@ -9,6 +9,10 @@
  * review-snippet#guidelines). These are shown as visible testimonials only, with a
  * live link to the Google profile so anyone can verify them.
  *
+ * The COUNT is shown as "30+" (`countLabel`) at Sean's request (Dec 2026 review,
+ * F1): he gains reviews often, so a fixed number goes stale and undersells him.
+ * `count` holds the last confirmed total (33, per Sean on 2026-12-04).
+ *
  * To refresh: re-read the Google profile and update the array + `count`. For
  * always-live cards instead, set NEXT_PUBLIC_FEATURABLE_WIDGET_ID (ReviewsWidget).
  *
@@ -19,7 +23,9 @@ import { site } from "./site";
 
 export const reviewSummary = {
   rating: 5.0,
-  count: 30,
+  count: 33,
+  /** What the site shows. A floor, never a figure above the real total. */
+  countLabel: "30+",
   source: "Google",
   url: site.googleReviewUrl,
   capturedOn: "2026-06-22",

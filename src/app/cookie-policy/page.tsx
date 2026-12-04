@@ -4,7 +4,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Cookie Policy",
-  description: "How SC Design & Construction uses cookies and similar technologies.",
+  description: "How SC Design & Construction uses cookies and similar technologies on this website, what each one is for, and how you can change your choices.",
   path: "/cookie-policy",
 });
 

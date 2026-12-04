@@ -49,6 +49,7 @@ export function GET() {
           padding: "72px",
         }}
       >
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders a plain img */}
         <img src={wordmark.src} alt="" width={820} height={266} />
         <div
           style={{

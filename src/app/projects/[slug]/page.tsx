@@ -4,7 +4,9 @@ import { Container, Section, Card } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { webpSrcSet } from "@/lib/picture";
 import { WorkFigure, WorkGallery } from "@/components/ui/WorkGallery";
+import { SIZES } from "@/components/ui/Picture";
 import { StageBadge } from "@/components/ui/StageBadge";
 import { RelatedProjects } from "@/components/ui/RelatedProjects";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,17 +14,14 @@ import {
   publishedProjects,
   getProject,
   relatedCaseStudies,
+  caseStudyTitle,
   type Project,
 } from "@/lib/projects";
 import type { WorkImage } from "@/lib/media";
-import { pageMeta, breadcrumbJsonLd, articleJsonLd } from "@/lib/seo";
+import { pageMeta, breadcrumbJsonLd, articleJsonLd, projectShareCard } from "@/lib/seo";
 import { getService } from "@/lib/services";
 import { locations } from "@/lib/locations";
 import { slugHash } from "@/lib/projects";
-
-// Area pages held for the data review (SEO audit 7.4 / 8.6) — never linked
-// from case studies until that review decides their future.
-const NO_AREA_LINK = new Set(["liverpool", "chester", "crosby"]);
 
 /**
  * The area page for a case study — only when the project's own town names
@@ -30,7 +29,6 @@ const NO_AREA_LINK = new Set(["liverpool", "chester", "crosby"]);
  */
 function areaFor(p: Project) {
   for (const slug of p.relatedAreas ?? []) {
-    if (NO_AREA_LINK.has(slug)) continue;
     const loc = locations.find((l) => l.slug === slug);
     if (loc && p.town.toLowerCase().includes(loc.name.toLowerCase())) return loc;
   }
@@ -58,11 +56,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!project)
     return pageMeta({ title: "Project", description: "", path: `/projects/${slug}`, noindex: true });
   return pageMeta({
-    // seoTitle / metaDescription were on the type but nothing read them; a
-    // case study can now set its own without touching this template.
-    title: project.seoTitle ?? `${project.title} — ${project.town}`,
+    // B1: location-first seoTitle, or "Town: title" for CMS case studies.
+    title: caseStudyTitle(project),
     description: project.metaDescription ?? project.summary ?? project.brief,
     path: `/projects/${slug}`,
+    // B5: the project's own share card (label baked in for non-photos).
+    image: projectShareCard(project),
   });
 }
 
@@ -85,9 +84,13 @@ function imageNote(p: Project): string {
   ].filter((i): i is WorkImage => Boolean(i));
   const kinds = new Set(imgs.map((i) => i.kind));
   const parts: string[] = [];
+  // Only a completed project's photos show the finished build; on a concept,
+  // in-planning or under-construction page they show the property itself.
   if (kinds.has("photo"))
     parts.push(
-      "Photos show the real project — designed by SC Design Wirral and built by the homeowner's own builder."
+      p.stage === "completed"
+        ? "Photos show the real project — designed by SC Design Wirral and built by the homeowner's own builder."
+        : "Photos are of the real property."
     );
   if (kinds.has("drawing")) parts.push("Drawings are SC Design Wirral's own.");
   if (kinds.has("render"))
@@ -122,10 +125,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             { name: project.title, path: `/projects/${slug}` },
           ]),
           articleJsonLd({
-            title: project.seoTitle ?? `${project.title} — ${project.town}`,
+            title: caseStudyTitle(project),
             description: project.metaDescription ?? project.summary ?? project.brief,
             path: `/projects/${slug}`,
             reviewed: project.reviewed,
+            image: projectShareCard(project).path,
           }),
         ]}
       />
@@ -156,6 +160,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <BeforeAfterSlider
               before={ba.before.src}
               after={ba.after.src}
+              beforeSrcSet={webpSrcSet(ba.before.src)}
+              afterSrcSet={webpSrcSet(ba.after.src)}
               beforeAlt={ba.before.alt}
               afterAlt={ba.after.alt}
               caption={`Before → ${ba.after.kind === "render" ? "design visualisation" : "after"}. Drag to compare.`}
@@ -170,6 +176,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               image={project.cover}
               aspect="3 / 2"
               zoom={project.cover.kind === "drawing"}
+              sizes={SIZES.column}
               priority
             />
           </Container>
@@ -194,7 +201,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <div>
             <h2 className="text-xl">Drawings prepared</h2>
             <ul className="mt-3 space-y-2">
-              {project.drawings.map((d) => (
+              {/* Packs are combined (planning + building regs), so de-duplicate. */}
+              {[...new Set(project.drawings)].map((d) => (
                 <li key={d} className="flex gap-3 text-ink-soft">
                   <span className="mt-1 text-accent-strong" aria-hidden>
                     ◆
@@ -213,6 +221,27 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               </blockquote>
               <p className="mt-3 text-sm text-muted">— {project.testimonial.attribution}</p>
             </Card>
+          )}
+
+          {project.press && project.press.length > 0 && (
+            <div>
+              <h2 className="text-xl">In the press</h2>
+              <ul className="mt-3 space-y-2">
+                {project.press.map((a) => (
+                  <li key={a.url} className="text-pretty text-ink-soft">
+                    <a
+                      href={a.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-accent-strong underline"
+                    >
+                      {a.title}
+                    </a>{" "}
+                    <span className="text-muted">— {a.publisher}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           {note && <p className="text-xs text-muted">{note}</p>}

@@ -11,7 +11,7 @@ import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Contact Sean",
   description:
-    "Send Sean your project idea, photos and postcode for an honest first view on your extension, loft conversion or planning drawing project. Architectural design across Wirral.",
+    "Send Sean your project idea, photos and postcode for an honest first view on your extension, loft conversion or planning drawings, across Wirral and beyond.",
   path: "/contact",
 });
 

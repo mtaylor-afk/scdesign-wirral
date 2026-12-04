@@ -10,13 +10,13 @@ import {
 } from "@/components/ui";
 import { ReviewsSummary, GoogleRatingLine, ReviewCard } from "@/components/ui/Testimonials";
 import { CTA_MICROCOPY } from "@/components/ui/CTASection";
-import { ReviewsCarousel } from "@/components/ui/ReviewsCarousel";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { webpSrcSet } from "@/lib/picture";
 import { FAQList } from "@/components/ui/FAQItem";
 import { MeetSean } from "@/components/ui/MeetSean";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { JsonLd } from "@/components/JsonLd";
-import { withBase } from "@/lib/base";
+import { Picture } from "@/components/ui/Picture";
 import { homeFaqs } from "@/lib/faqs";
 import { reviews } from "@/lib/reviews";
 import { publishedProjects } from "@/lib/projects";
@@ -28,8 +28,8 @@ import { site, cta, whatsappLink, defaultWhatsAppMessage } from "@/lib/site";
 import { faqJsonLd, pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title:
-    "Architectural Designer Wirral | Extensions, Lofts & Planning Drawings | SC Design & Construction",
+  // B1 (Dec 2026): within 60 chars, keeping the established leading phrase.
+  title: "Architectural Designer Wirral | Extensions, Lofts & Planning",
   description:
     "Wirral architectural designer led by Sean Corser MCIAT: house extension, loft conversion, planning and building-regulations drawings for Wirral homes.",
   path: "/",
@@ -115,7 +115,7 @@ const whyPoints: { title: string; body: string }[] = [
     body: "Designing homes across Merseyside, after six years on site as a builder",
   },
   {
-    title: "Local Wirral specialist & surrounding areas",
+    title: "Local specialist", // the body names every region (E2, Dec 2026)
     body: "Wirral, Liverpool, Cheshire, Warrington & North Wales",
   },
   {
@@ -203,9 +203,9 @@ function ImageTile({
   return (
     <BentoTile span={span} tone="ink" href={href} track={track} className={tall ? "min-h-72" : "min-h-56"}>
       {image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={withBase(image.src)}
+        <Picture
+          src={image.src}
+          sizes="(min-width: 1024px) 600px, 100vw"
           alt={image.alt}
           width={image.width}
           height={image.height}
@@ -245,20 +245,18 @@ export default function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-accent-strong">
-                Architectural Design — Wirral, Cheshire and Merseyside plus surrounding areas
+                Architectural Design — Wirral, Cheshire &amp; Merseyside
               </p>
-              {/* Sean's wording (brief, Sep 2026): short red H1, the keyword-rich
-                  service line in black beneath it, then the grey lead. */}
+              {/* Sean's wording (brief, Sep 2026): short red H1, then the lead.
+                  The keyword-list service line that sat between them was removed
+                  in the Dec 2026 review (E1) — every term in it appears in the
+                  service cards and on the service pages. */}
               <h1 className="text-balance text-5xl leading-[1.03] text-accent-strong sm:text-6xl lg:text-[4.2rem]">
                 Architectural Design Services in Wirral
               </h1>
-              <p className="mt-5 max-w-2xl text-pretty text-xl leading-snug font-medium text-ink sm:text-2xl">
-                Surveys, Planning, Building Regulations Packages including Home Extensions, Loft
-                &amp; Garage Conversion, Garden Rooms, Front Porch Extension and all Architectural
-                Services Across Wirral, Cheshire &amp; Merseyside.
-              </p>
-              <p className="mt-6 max-w-xl text-pretty text-lg text-muted">
-                Friendly, practical, family-focused architectural design across Wirral and Cheshire.
+              <p className="mt-6 max-w-xl text-pretty text-xl leading-snug text-ink-soft">
+                Friendly, practical, family-focused architectural design across Wirral, Cheshire
+                and Merseyside.
                 Led by Sean Corser MCIAT, Chartered Architectural Technologist, we guide homeowners
                 from first ideas through planning permission, building regulations and detailed
                 construction drawings — giving builders everything they need to price and build with
@@ -309,6 +307,9 @@ export default function HomePage() {
                 <BeforeAfterSlider
                   before={heroBefore.src}
                   after={heroAfter.src}
+                  beforeSrcSet={webpSrcSet(heroBefore.src)}
+                  afterSrcSet={webpSrcSet(heroAfter.src)}
+                  sizes="(min-width: 1024px) 600px, 100vw"
                   beforeAlt={heroBefore.alt}
                   afterAlt={heroAfter.alt}
                   caption="Side Elevation & Garage Conversions Before & After — drag to compare. The ‘after’ is a design visualisation of the approved scheme."
@@ -451,8 +452,9 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      {/* MEET SEAN */}
-      <Section>
+      {/* MEET SEAN — mist band so the process, Meet Sean and drawings sections
+          (all plain since the D2 carousel went) don't run together. */}
+      <Section tone="mist">
         <Container className="max-w-4xl">
           <SectionHeading eyebrow="Meet Sean" title="Design experience — backed by years on site" />
           <div data-reveal className="mt-12">
@@ -461,24 +463,8 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      {/* MORE REVIEWS — the rotating window of every genuine Google review.
-          The three Sean picked sit high up the page; this keeps the rest. */}
-      <Section tone="fog">
-        <Container>
-          <SectionHeading
-            eyebrow="More reviews"
-            title="More from homeowners and builders"
-            intro="Every review below is genuine and published on the SC Design Google profile."
-            align="center"
-          />
-          <ReviewsCarousel className="mt-10" />
-          <p className="mt-8 text-center text-sm text-muted">
-            <Link href="/reviews" className="inline-flex min-h-11 items-center px-3 font-medium text-accent-strong underline">
-              See all reviews
-            </Link>
-          </p>
-        </Container>
-      </Section>
+      {/* Dec 2026 review (D2): the rotating carousel that repeated the reviews a
+          second time was removed; the three reviews near the top link to the rest. */}
 
       {/* NOT SURE WHAT DRAWINGS YOU NEED */}
       <Section>
@@ -543,6 +529,9 @@ export default function HomePage() {
               <BeforeAfterSlider
                 before="/examples/conservatory-before.jpg"
                 after="/examples/conservatory-after.jpg"
+                beforeSrcSet={webpSrcSet("/examples/conservatory-before.jpg")}
+                afterSrcSet={webpSrcSet("/examples/conservatory-after.jpg")}
+                sizes="(min-width: 1024px) 560px, 100vw"
                 beforeAlt="Conservatory before — tired existing conservatory"
                 afterAlt="Conservatory after — AI concept visualisation"
                 caption="AI concept visualisation (illustrative)."

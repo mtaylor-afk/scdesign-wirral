@@ -6,10 +6,17 @@
  *   node scripts/process-brief-images.mjs jun=<folder> sep=<folder>      (named sources)
  *
  * Driven by scripts/brief-images.json. For each entry: rotate (Word showed some
- * photos rotated) -> white-out boxes (drawing "WORK IN PROGRESS" stamps) ->
- * blur boxes (house numbers) -> resize to max 1600px -> write to public/<out>
- * (photos/renders = mozjpeg q80, drawings = palette PNG). Then regenerates
- * src/lib/work-images.ts with real width/height for every image.
+ * photos rotated) -> `extract` [l,t,w,h] (trim the source, e.g. to drop a
+ * passer-by) -> white-out boxes `fill` (drawing "WORK IN PROGRESS" stamps) ->
+ * blur boxes `blur` (house numbers) -> `crop` aspect -> resize to max 1600px ->
+ * `outFill` / `outBlur` boxes in OUTPUT pixels (redactions first made by hand
+ * on a published file, kept here so a re-run from source never undoes them) ->
+ * write to public/<out> (photos/renders = mozjpeg q80, drawings = palette PNG).
+ * Then regenerates src/lib/work-images.ts with real width/height for every
+ * image, and finally runs make-image-variants.mjs so the WebP copies can never
+ * drift from (or outlive) their originals.
+ *
+ * `fill`/`blur` boxes are in post-rotation, post-`extract` source pixels.
  *
  * MULTIPLE BRIEFS: each brief is a separate .docx with its own word/media folder,
  * and the filenames COLLIDE (both contain image14.jpeg etc). So an entry may set
@@ -69,6 +76,10 @@ const MAX = 1600;
 
 async function processOne(e) {
   let buf = await sharp(sourceFor(e)).rotate(e.rotate || 0).toBuffer();
+  if (e.extract) {
+    const [left, top, width, height] = e.extract;
+    buf = await sharp(buf).extract({ left, top, width, height }).toBuffer();
+  }
   let meta = await sharp(buf).metadata();
 
   const overlays = [];
@@ -109,6 +120,18 @@ async function processOne(e) {
 
   let img = sharp(buf);
   if ((meta.width || 0) > MAX) img = img.resize({ width: MAX, withoutEnlargement: true });
+  if (e.outFill || e.outBlur) {
+    const sized = await img.toBuffer();
+    const late = [];
+    for (const [left, top, width, height] of e.outFill || [])
+      late.push({ input: { create: { width, height, channels: 3, background: "#ffffff" } }, left, top });
+    for (const [left, top, width, height] of e.outBlur || []) {
+      // Stronger than `blur` (sigma 6): these boxes are number plates/house numbers.
+      const patch = await sharp(sized).extract({ left, top, width, height }).blur(10).toBuffer();
+      late.push({ input: patch, left, top });
+    }
+    img = sharp(await sharp(sized).composite(late).toBuffer());
+  }
   const outPath = path.join(root, "public", e.out);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   if (e.out.endsWith(".png")) {
@@ -129,6 +152,12 @@ for (const e of manifest.images) {
     // copyright) — never output, and delete any stale file from an earlier run.
     const stale = path.join(root, "public", e.out);
     if (fs.existsSync(stale)) fs.unlinkSync(stale);
+    // ...and its WebP copies, which would otherwise stay public.
+    const stem = stale.replace(/\.(jpe?g|png)$/i, "");
+    for (const f of fs.existsSync(path.dirname(stale)) ? fs.readdirSync(path.dirname(stale)) : []) {
+      const full = path.join(path.dirname(stale), f);
+      if (full === `${stem}.webp` || (full.startsWith(`${stem}.w`) && full.endsWith(".webp"))) fs.unlinkSync(full);
+    }
     console.log(`${e.id.padEnd(28)} HELD — ${e.note || "publish:false"}`);
     continue;
   }
@@ -145,6 +174,7 @@ for (const e of manifest.images) {
       process.exit(1);
     }
     const meta = await sharp(outPath).metadata();
+    console.log(`${e.id.padEnd(28)} REUSED public/${e.out} (source not supplied this run)`);
     results.push({ ...e, width: meta.width, height: meta.height });
     continue;
   }
@@ -218,3 +248,8 @@ if (inlined.length) {
   );
   console.log(`Wrote src/lib/brand-assets.ts (${inlined.length} inlined)`);
 }
+
+// Keep the responsive WebP variants in step with what was just written.
+import { spawnSync } from "node:child_process";
+const v = spawnSync(process.execPath, [path.join(root, "scripts/make-image-variants.mjs")], { stdio: "inherit" });
+if (v.status !== 0) process.exit(v.status ?? 1);

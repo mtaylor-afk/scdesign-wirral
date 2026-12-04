@@ -82,7 +82,7 @@ export function Footer() {
                 <strong className="font-semibold text-white">
                   {reviewSummary.rating.toFixed(1)}
                 </strong>{" "}
-                · {reviewSummary.count} Google reviews
+                · {reviewSummary.countLabel} Google reviews
               </span>
             </a>
           )}

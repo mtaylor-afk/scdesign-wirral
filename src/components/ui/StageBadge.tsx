@@ -13,12 +13,14 @@ const tones: Record<ProjectStage, string> = {
 };
 
 export function StageBadge({
-  stage = "completed",
+  stage,
   className = "",
 }: {
+  /** Unset = unknown: render nothing rather than guess "Completed". */
   stage?: ProjectStage;
   className?: string;
 }) {
+  if (!stage) return null;
   return (
     <span
       className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${tones[stage]} ${className}`}

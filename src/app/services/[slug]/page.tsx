@@ -174,7 +174,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             <SectionHeading
               eyebrow="Examples"
               title="Examples of this work"
-              intro="Photos, drawings and design visualisations from Sean's projects — each one labelled, so you always know what you're looking at."
+              intro="Photos, drawings and design visualisations by SC Design — each one labelled, so you always know what you're looking at."
             />
             <WorkGallery images={media.gallery} className="mt-8" />
             <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">

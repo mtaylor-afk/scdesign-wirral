@@ -3,7 +3,7 @@ import { Container, Section, StatCard, Card } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
-import { withBase } from "@/lib/base";
+import { Picture } from "@/components/ui/Picture";
 import { wi } from "@/lib/media";
 import { site } from "@/lib/site";
 import { pageMeta, breadcrumbJsonLd, personJsonLd, profilePageJsonLd } from "@/lib/seo";
@@ -62,7 +62,7 @@ export default function AboutPage() {
             Local Architectural Designs, Built Around You
           </h1>
           <p className="mt-5 text-pretty text-lg text-muted">
-            {site.shortName} helps homeowners across Wirral and surrounding areas create practical,
+            {site.shortName} helps homeowners across Wirral, Cheshire and Merseyside create practical,
             thoughtfully designed spaces that make more of their homes and increase the value of
             their property.
           </p>
@@ -76,9 +76,9 @@ export default function AboutPage() {
           <h2 className="text-2xl text-ink">About Sean</h2>
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-12">
             <div data-reveal className="mx-auto w-full max-w-sm lg:mx-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={withBase(portrait.src)}
+              <Picture
+                src={portrait.src}
+                sizes="(min-width: 1024px) 352px, 384px"
                 alt={portrait.alt}
                 width={portrait.width}
                 height={portrait.height}

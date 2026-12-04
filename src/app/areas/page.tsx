@@ -4,18 +4,18 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
 import { KindTag } from "@/components/ui/WorkGallery";
-import { coreLocations, widerLocations } from "@/lib/locations";
+import { coreLocations, widerLocations, getLocation } from "@/lib/locations";
 import { projectsForArea } from "@/lib/projects";
 import { getService } from "@/lib/services";
 import { serviceAreaRegions, townLink } from "@/lib/serviceAreas";
-import { withBase } from "@/lib/base";
+import { Picture, SIZES } from "@/components/ui/Picture";
 import { site } from "@/lib/site";
 import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Areas Covered — Architectural Design Across Wirral & Surrounding Areas",
+  title: "Areas Covered — Wirral, Cheshire & Merseyside",
   description:
-    "SC Design Wirral provides architectural design for homes across Wirral, Liverpool, Cheshire, Warrington and North Wales — from Wallasey, Birkenhead and Heswall to Chester, Warrington and Wrexham.",
+    "Architectural design for homes across Wirral, Liverpool, Cheshire, Warrington and North Wales — from Wallasey, Birkenhead and Heswall to Chester and Wrexham.",
   path: "/areas",
 });
 
@@ -23,10 +23,9 @@ export const metadata = pageMeta({
  * Area card — Sean's brief asks for a strong local image, the town name, a
  * property-focused line, the most relevant services and a link.
  *
- * The image is the cover of a real SC Design project in that area rather than a
- * stock or third-party photograph: it is Sean's own work, it is genuinely local,
- * and there is no licensing question. Areas with no published project yet simply
- * show the text card.
+ * The image is Sean's own photo of the town (Dec 2026 review C2), else the
+ * cover of a real SC Design project in that area.
+ * Areas with neither simply show the text card.
  */
 function AreaCard({
   name,
@@ -39,8 +38,11 @@ function AreaCard({
   emphasis: string;
   relevantServices?: string[];
 }) {
+  const loc = getLocation(slug);
   const localProject = projectsForArea(slug, 1)[0];
-  const cover = localProject?.cover;
+  // Prefer Sean's photo of the town; else a real local project cover.
+  const townImage = loc?.image;
+  const cover = townImage ? undefined : localProject?.cover;
   const topServices = (relevantServices ?? [])
     .map(getService)
     .filter((s): s is NonNullable<typeof s> => Boolean(s))
@@ -48,11 +50,25 @@ function AreaCard({
 
   return (
     <Card hover className="flex h-full flex-col overflow-hidden !p-0">
+      {townImage && (
+        <Link href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
+          <Picture
+            src={townImage.src}
+            sizes={SIZES.card}
+            alt={townImage.alt}
+            width={townImage.width}
+            height={townImage.height}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </Link>
+      )}
       {cover && (
         <Link href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={withBase(cover.src)}
+          <Picture
+            src={cover.src}
+            sizes={SIZES.card}
             alt={cover.alt}
             width={cover.width}
             height={cover.height}
@@ -116,7 +132,7 @@ export default function AreasPage() {
             ]}
           />
           <h1 className="text-balance text-4xl sm:text-5xl">
-            Architectural Design Across Wirral &amp; Surrounding Areas
+            Architectural Design Across Wirral, Cheshire &amp; Merseyside
           </h1>
           <p className="mt-5 text-pretty text-lg text-muted">
             We provide architectural design across {site.serviceArea}. Choose your area below for
@@ -150,7 +166,7 @@ export default function AreasPage() {
         <Container>
           <SectionHeading
             eyebrow="Further afield"
-            title="Wider surrounding areas"
+            title="Cheshire & Merseyside"
             intro="We also work across these neighbouring areas. Note that some fall under a different local planning authority, which we account for in your drawings."
           />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

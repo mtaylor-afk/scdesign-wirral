@@ -82,13 +82,9 @@ const IMAGE_KINDS = ["photo", "drawing", "render"];
  */
 const RESERVED_SLUGS = [
   "bebington-rear-extension-loft",
-  "brick-garden-room",
   "bromborough-rear-extension-loft",
   "chapel-to-gallery-conversion",
-  "dormer-loft-conversion",
   "formby-rear-extension",
-  "garage-conversion-boot-room",
-  "garage-conversion-living-room",
   "greasby-rear-side-extension",
   "heswall-rear-extension-lantern",
   "heswall-rear-extension-pitched",
@@ -108,11 +104,8 @@ const RESERVED_SLUGS = [
   "poulton-social-club",
   "prenton-rear-extension",
   "prenton-rear-extension-loft",
-  "rear-dormer-loft-conversion",
-  "rear-extension-garden-remodel",
   "rear-extension-roof-lantern",
   "single-storey-commercial-building",
-  "single-storey-extension-roof-lantern",
   "wallasey-hmo-apartments",
   "wallasey-rear-extension",
   "wallasey-village-garage-conversion",
@@ -125,4 +118,22 @@ const RESERVED_SLUGS = [
   "west-kirby-loft-conversion",
 ];
 
-module.exports = { SERVICE_SLUGS, AREA_SLUGS, STAGES, IMAGE_KINDS, RESERVED_SLUGS };
+/**
+ * Case-study URLs that have been RETIRED and now 301 elsewhere (public/_redirects).
+ * Cloudflare applies _redirects before serving files, so a CMS project published
+ * at one of these would be unreachable. Not part of the drift check (the
+ * hand-authored project no longer exists), but refused by the CMS all the same.
+ */
+const RETIRED_SLUGS = [
+  // Dec 2026 review S12: duplicate of new-brighton-loft-conversion.
+  "rear-dormer-loft-conversion",
+  // Dec 2026: June-pack duplicates consolidated into their named-town twins (301s).
+  "dormer-loft-conversion",
+  "garage-conversion-living-room",
+  "single-storey-extension-roof-lantern",
+  "garage-conversion-boot-room",
+  "brick-garden-room",
+  "rear-extension-garden-remodel",
+];
+
+module.exports = { SERVICE_SLUGS, AREA_SLUGS, STAGES, IMAGE_KINDS, RESERVED_SLUGS, RETIRED_SLUGS };
