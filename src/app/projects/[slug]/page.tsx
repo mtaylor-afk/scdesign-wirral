@@ -215,6 +215,27 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </Card>
           )}
 
+          {project.press && project.press.length > 0 && (
+            <div>
+              <h2 className="text-xl">In the press</h2>
+              <ul className="mt-3 space-y-2">
+                {project.press.map((a) => (
+                  <li key={a.url} className="text-pretty text-ink-soft">
+                    <a
+                      href={a.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-accent-strong underline"
+                    >
+                      {a.title}
+                    </a>{" "}
+                    <span className="text-muted">— {a.publisher}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {note && <p className="text-xs text-muted">{note}</p>}
           {services.length > 0 && (
             <div>

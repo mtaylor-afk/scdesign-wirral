@@ -108,7 +108,6 @@ const RESERVED_SLUGS = [
   "poulton-social-club",
   "prenton-rear-extension",
   "prenton-rear-extension-loft",
-  "rear-dormer-loft-conversion",
   "rear-extension-garden-remodel",
   "rear-extension-roof-lantern",
   "single-storey-commercial-building",

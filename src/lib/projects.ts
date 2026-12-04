@@ -64,6 +64,8 @@ export type Project = {
   /** Feeds /before-and-after (minimal-caption visual comparison). */
   beforeAfter?: BeforeAfterSet;
   testimonial?: { quote: string; attribution: string }; // ONLY if real + permissioned
+  /** Genuine press coverage, linked (never reproduced — the publisher owns it). */
+  press?: { title: string; publisher: string; url: string }[];
   reviewed: string;
 
   status?: "draft" | "published";
@@ -186,34 +188,6 @@ const legacyProjects: Project[] = [
     status: "published",
     homeownerPermissionConfirmed: false,
     relatedServices: ["house-extensions", "planning-drawings-wirral"],
-  },
-  {
-    slug: "rear-dormer-loft-conversion",
-    title: "Rear dormer loft conversion with Juliet balconies",
-    town: "North West",
-    propertyType: "Semi-detached house",
-    projectType: "Loft conversion (rear dormer)",
-    summary:
-      "A full-width rear dormer with two sets of French doors and Juliet balconies, adding a new top floor to a family semi.",
-    brief: "Convert the loft into additional living space with a full-width rear dormer.",
-    designResponse:
-      "A full-width rear dormer with two sets of French doors behind Juliet balconies, bringing light and outlook into the new rooms — with the specification keyed onto the drawing for building control and the builder.",
-    planningRoute:
-      "Rear dormers are often achievable under permitted development within volume limits — always confirmed against the specific property first.",
-    buildingRegsRoute: LOFT_REGS,
-    drawings: [
-      "Proposed rear elevation with keyed specification notes",
-      "Building-regulations drawing package",
-    ],
-    cover: wi("loftRearDormerDrawing", "Proposed rear elevation"),
-    gallery: [
-      wi("loftRearDormerBefore", "Before — the rear of the house"),
-      wi("loftRearDormerDrawing", "Proposed rear elevation"),
-    ],
-    reviewed: "September 2026",
-    status: "published",
-    homeownerPermissionConfirmed: false,
-    relatedServices: ["loft-conversions", "building-regulations-drawings-wirral"],
   },
   {
     slug: "garage-conversion-boot-room",
@@ -481,7 +455,14 @@ const legacyProjects: Project[] = [
  * scripts/sync-cms-projects.mjs (npm "prebuild"). It is an empty array until
  * Sean publishes something, so this costs nothing until it is used.
  */
-export const projects: Project[] = [...cmsProjects, ...brief2Projects, ...legacyProjects];
+// F3 (Dec 2026 review): Sean confirmed every homeowner in the Sep 2026 set has
+// agreed to their project being published ("confirmed by all home owners").
+const brief2Confirmed: Project[] = brief2Projects.map((p) => ({
+  ...p,
+  homeownerPermissionConfirmed: true,
+}));
+
+export const projects: Project[] = [...cmsProjects, ...brief2Confirmed, ...legacyProjects];
 
 export const publishedProjects = projects.filter((p) => p.status !== "draft");
 

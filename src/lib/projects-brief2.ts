@@ -623,7 +623,8 @@ export const brief2Projects: Project[] = [
     drawings: BR_PACK_LOFT,
     outcome:
       "A well-designed and functional loft conversion that significantly increases the usable living space within the property. The reconfigured first floor and new staircase create a natural connection to the loft, and the new bedroom, en-suite, walk-in wardrobe and storage form a comfortable private suite.",
-    cover: wi("nbLoftFinish", "The finished loft room"),
+    // Dec 2026 review (S11): Sean asked for the design visualisation as the main picture.
+    cover: wi("nbLoftConcept", "Design visualisation of the loft conversion"),
     gallery: [
       wi("nbLoftExisting", "Before — the property prior to the conversion"),
       wi("nbLoftConcept", "Design visualisation of the proposed conversion"),
@@ -696,7 +697,8 @@ export const brief2Projects: Project[] = [
     drawings: BR_PACK,
     outcome:
       "A bright and spacious family living environment with a much better relationship between the dwelling and its garden. The design balances traditional elements with contemporary detailing to create an attractive and functional addition that complements the host property.",
-    cover: wi("heswallPitchedKitchen", "The finished open-plan kitchen in the new extension"),
+    // Dec 2026 review (S10): Sean asked for the design visualisation as the main picture.
+    cover: wi("heswallPitchedConcept", "Design visualisation of the extension with its pitched tiled roof"),
     gallery: [
       wi("heswallPitchedExisting", "Before — the rear of the property"),
       wi("heswallPitchedConcept", "Design visualisation of the proposed extension"),
@@ -836,6 +838,15 @@ export const brief2Projects: Project[] = [
       wi("hmoExistingElevation", "The existing building elevation"),
       wi("hmoExistingElevation2", "Another view of the existing building"),
       wi("hmoProposedElevation", "The proposed elevation"),
+    ],
+    // Dec 2026 review (IMG-7): link to the coverage rather than reproduce the
+    // newspaper's page (their copyright). URL supplied by Sean.
+    press: [
+      {
+        title: "HMO on Wirral to become flats if plans approved",
+        publisher: "Wirral Globe",
+        url: "https://www.wirralglobe.co.uk/news/25444768.hmo-wirral-become-flats-plans-approved/",
+      },
     ],
     relatedServices: ["change-of-use-applications", "planning-drawings-wirral"],
     relatedAreas: ["wallasey"],

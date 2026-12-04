@@ -130,7 +130,7 @@ export const serviceMedia: Record<string, ServiceMedia> = {
       wi("houseSectionsAB", "Sections showing construction and levels"),
       wi("houseSectionsCF", "Further construction sections"),
       wi("houseFloorPlan", "Ground-floor plan with wall key and specification"),
-      wi("loftRearDormerDrawing", "Loft elevation with numbered specification notes"),
+      // Dec 2026 review (S4): loft elevation removed from this page at Sean's request.
     ],
   },
   "residential-design": {
