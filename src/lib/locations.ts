@@ -9,11 +9,10 @@
 import { workImages, type WorkImageId } from "./work-images";
 
 /**
- * Town image for an area page (Dec 2026 review C2). Supplied by Sean; they look
- * AI-generated or AI-enhanced, so they are ALWAYS captioned as illustrative and
- * never described as a photograph. Deliberately a separate type from WorkImage
- * (whose kinds mirror the CMS vocabulary), so a town scene can never pick up a
- * "Design visualisation" or "Project photo" label.
+ * Town photo for an area page (Dec 2026 review C2): Sean's own photos of the
+ * towns, captioned with the town name. Deliberately a separate type from
+ * WorkImage (whose kinds mirror the CMS vocabulary), so a town scene can never
+ * pick up a "Design visualisation" or "Project photo" label.
  */
 export type AreaImage = {
   src: string;
@@ -47,24 +46,26 @@ export type Location = {
   sections?: { heading: string; body: string[] }[];
   relevantServices?: string[]; // service slugs most relevant locally
   nearby?: string[]; // nearby area slugs
-  /** Illustrative town image (set from AREA_IMAGES below, not per entry). */
+  /** Town photo (set from AREA_IMAGES below, not per entry). */
   image?: AreaImage;
 };
 
 /**
- * Area slug -> town image id in work-images.ts. EMPTY for now: the 11 town images
- * Sean supplied (Dec 2026 review, C2) are held. They show real, named
- * businesses and look like AI reworks of someone else's photos, so they are not
- * published until Sean confirms he took the originals. Moreton and Hoylake are
- * excluded outright (period scenes, not the towns today). The ready-made
- * mapping, to restore once he confirms, is:
- *   new-brighton areaNewBrighton · wallasey areaWallasey · birkenhead areaBirkenhead
- *   bebington areaBebington · heswall areaHeswall · west-kirby areaWestKirby
- *   bromborough areaBromborough · upton areaUpton · port-sunlight areaPortSunlight
- * (re-enable each in scripts/brief-images.json first). Areas without an entry
- * simply show no image.
+ * Area slug -> town photo id in work-images.ts (Sean's own photos, Dec 2026
+ * review C2). Moreton and Hoylake are excluded (the supplied pictures are
+ * period scenes, not the towns today); areas without an entry show no image.
  */
-const AREA_IMAGES: Partial<Record<string, WorkImageId>> = {};
+const AREA_IMAGES: Partial<Record<string, WorkImageId>> = {
+  "new-brighton": "areaNewBrighton",
+  wallasey: "areaWallasey",
+  birkenhead: "areaBirkenhead",
+  bebington: "areaBebington",
+  heswall: "areaHeswall",
+  "west-kirby": "areaWestKirby",
+  bromborough: "areaBromborough",
+  upton: "areaUpton",
+  "port-sunlight": "areaPortSunlight",
+};
 
 const designServices = ["house-extensions", "loft-conversions", "residential-design"];
 
@@ -775,7 +776,7 @@ export const locations: Location[] = [
   },
 ];
 
-// Attach the town images (kept out of the entries above so the slug list stays a
+// Attach the town photos (kept out of the entries above so the slug list stays a
 // plain array — scripts/sync-cms-projects.mjs reads this file as text).
 for (const l of locations) {
   const id = AREA_IMAGES[l.slug];
@@ -786,7 +787,7 @@ for (const l of locations) {
     width: img.width,
     height: img.height,
     alt: img.alt,
-    caption: `${l.name} — illustrative image`,
+    caption: l.name,
   };
 }
 

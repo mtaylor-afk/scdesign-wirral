@@ -273,6 +273,7 @@ export const brief2Projects: Project[] = [
       "A functional, well-planned and modern ground-floor layout that significantly improves day-to-day living. The garage conversion and the new service spaces make the home feel more organised and practical, and better aligned with the needs of a growing family.",
     cover: wi("liscGarageExternal", "The completed frontage after the garage conversion"),
     gallery: [
+      wi("liscGarageExisting", "Before — the property with the original garage"),
       wi("liscGarageConcept", "Design visualisation of the converted frontage"),
       wi("liscGarageCeiling", "New ceiling on the underside of the new roof"),
       wi("liscGarageKitchen", "The new kitchen inside the former garage"),
@@ -281,10 +282,12 @@ export const brief2Projects: Project[] = [
       wi("liscGarageCloakroom", "The new cloakroom at the front of the former garage"),
       wi("liscGarageExternal", "The completed frontage"),
     ],
-    // Dec 2026 honesty review: the supplied "before" images (liscGarageExisting /
-    // liscGarageVizBefore) are AI-generated and show a visibly different house
-    // from the real finished photo, so the AI-to-AI slider is gone and the page
-    // leads with the real photograph of the completed frontage.
+    beforeAfter: {
+      label: "Garage conversion",
+      before: wi("liscGarageVizBefore"),
+      after: wi("liscGarageVizAfter"),
+      aligned: true,
+    },
     relatedServices: [
       "garage-conversion-drawings-wirral",
       "change-of-use-applications",
@@ -787,10 +790,10 @@ export const brief2Projects: Project[] = [
     drawings: BR_PACK,
     outcome:
       "A larger, brighter and more functional living space. The development improves the appearance of the rear elevation, increases daylight levels and strengthens the connection between the home and the rear garden.",
-    cover: wi("prentonRearFinish", "Design visualisation of the rendered rear extension"),
+    cover: wi("prentonRearFinish", "The completed rendered rear extension"),
     gallery: [
       wi("prentonRearConcept", "Design visualisation of the proposed extension"),
-      wi("prentonRearFinish", "Design visualisation — bi-fold doors open to the garden"),
+      wi("prentonRearFinish", "The completed extension"),
     ],
     relatedServices: ["house-extensions", "building-regulations-drawings-wirral"],
     relatedAreas: ["prenton"],

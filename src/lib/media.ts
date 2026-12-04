@@ -82,7 +82,7 @@ export const serviceMedia: Record<string, ServiceMedia> = {
       wi("extLanternDrawing", "Proposed rear elevation for the same extension"),
       wi("meolsRearConcept", "Design visualisation — rear extension with roof lantern"),
       wi("heroDuring", "Rear extension during the build"),
-      wi("vizBifold", "Design visualisation — rear extension with bi-folds"),
+      wi("prentonRearFinish", "Completed rear extension with bi-fold doors, Prenton"),
     ],
   },
   "loft-conversions": {
@@ -178,7 +178,6 @@ export const serviceMedia: Record<string, ServiceMedia> = {
     gallery: [
       wi("houseSketchViews", "Early 3D line views to test the massing"),
       wi("vizFlatRoofLantern", "Design visualisation — flat-roof extension option"),
-      wi("vizBifold", "Design visualisation — open-plan rear extension option"),
     ],
   },
 };

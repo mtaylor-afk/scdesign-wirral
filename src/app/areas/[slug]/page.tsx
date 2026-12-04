@@ -140,7 +140,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           </div>
           {loc.image && (
             <figure className="mt-10">
-              {/* Town image supplied by Sean (C2). Always captioned as illustrative. */}
+              {/* Sean's own photo of the town (C2), captioned with the town name. */}
               <Picture
                 src={loc.image.src}
                 sizes={SIZES.column}
