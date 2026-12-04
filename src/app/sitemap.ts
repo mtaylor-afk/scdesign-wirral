@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { siteUrl, absUrl } from "@/lib/seo";
+import { absUrl } from "@/lib/seo";
 import { services } from "@/lib/services";
 import { locations } from "@/lib/locations";
 import { guides } from "@/lib/guides";
@@ -58,9 +58,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absUrl(`/projects/${p.slug}`),
     });
   }
-  // Static AI-readable summary page (a real .html file, not a trailing-slash route).
-  entries.push({
-    url: `${siteUrl}/llms`,
-  });
+  // /llms (the AI-readable summary, public/llms.html) is deliberately NOT listed:
+  // it is for AI tools, not search results, and is discoverable via /llms.txt.
   return entries;
 }

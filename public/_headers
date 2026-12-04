@@ -18,7 +18,7 @@
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Strict-Transport-Security: max-age=300
+  Strict-Transport-Security: max-age=31536000
 
 # Admin portal: never cache the app shell, scripts or styles (always run the
 # latest code / show live data). Frame protection comes from /* above — do NOT
