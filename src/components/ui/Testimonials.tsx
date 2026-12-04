@@ -34,7 +34,7 @@ export function ReviewCard({ review }: { review: Review }) {
 }
 
 /**
- * "5.0 ★★★★★ · 30 genuine reviews on Google" summary with a validation link to
+ * "5.0 ★★★★★ · 30+ genuine reviews on Google" summary with a validation link to
  * the live Google profile. The href matches site.googleReviewUrl, so ClickTracking
  * records it as google_review_click automatically.
  */
@@ -48,14 +48,14 @@ export function ReviewsSummary({ align = "left" }: { align?: "left" | "center" }
         <div>
           <ReviewStars className="text-xl" />
           <p className="mt-1 text-sm text-muted">
-            {reviewSummary.count} genuine reviews on {reviewSummary.source}
+            {reviewSummary.countLabel} genuine reviews on {reviewSummary.source}
           </p>
         </div>
       </div>
       {reviewSummary.url && (
         <div className={`mt-5 ${align === "center" ? "flex justify-center" : ""}`}>
           <LinkButton href={reviewSummary.url} variant="ghost" external>
-            Read all {reviewSummary.count} reviews on Google
+            Read all {reviewSummary.countLabel} reviews on Google
           </LinkButton>
         </div>
       )}
@@ -75,13 +75,13 @@ export function GoogleRatingLine({ className = "" }: { className?: string }) {
       href={reviewSummary.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Rated ${reviewSummary.rating.toFixed(1)} out of 5 from ${reviewSummary.count} Google reviews — read them on Google`}
+      aria-label={`Rated ${reviewSummary.rating.toFixed(1)} out of 5 from ${reviewSummary.countLabel} Google reviews — read them on Google`}
       className="group inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"
     >
       <ReviewStars className="text-base" />
       <span className="font-semibold text-ink">{reviewSummary.rating.toFixed(1)}</span>
       <span className="text-muted group-hover:text-ink">
-        · {reviewSummary.count} Google reviews
+        · {reviewSummary.countLabel} Google reviews
       </span>
       <span className="text-accent-strong group-hover:underline" aria-hidden>
         ↗
