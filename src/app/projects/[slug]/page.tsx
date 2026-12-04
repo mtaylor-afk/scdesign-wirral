@@ -197,7 +197,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <div>
             <h2 className="text-xl">Drawings prepared</h2>
             <ul className="mt-3 space-y-2">
-              {project.drawings.map((d) => (
+              {/* Packs are combined (planning + building regs), so de-duplicate. */}
+              {[...new Set(project.drawings)].map((d) => (
                 <li key={d} className="flex gap-3 text-ink-soft">
                   <span className="mt-1 text-accent-strong" aria-hidden>
                     ◆

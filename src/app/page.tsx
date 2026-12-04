@@ -452,8 +452,9 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      {/* MEET SEAN */}
-      <Section>
+      {/* MEET SEAN — mist band so the process, Meet Sean and drawings sections
+          (all plain since the D2 carousel went) don't run together. */}
+      <Section tone="mist">
         <Container className="max-w-4xl">
           <SectionHeading eyebrow="Meet Sean" title="Design experience — backed by years on site" />
           <div data-reveal className="mt-12">
