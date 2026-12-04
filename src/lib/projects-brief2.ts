@@ -281,6 +281,7 @@ export const brief2Projects: Project[] = [
       wi("liscGarageWc", "The finished WC"),
       wi("liscGarageCloakroom", "The new cloakroom at the front of the former garage"),
       wi("liscGarageExternal", "The completed frontage"),
+      wi("garage2After", "Close-up of the new porch and the converted garage"),
     ],
     beforeAfter: {
       label: "Garage conversion",
@@ -325,6 +326,7 @@ export const brief2Projects: Project[] = [
     gallery: [
       wi("wvSideRearExisting", "Before — the two properties as they were"),
       wi("wvSideRearConcept", "Design visualisation of the proposed extensions"),
+      wi("extLanternDrawing", "Proposed rear elevation"),
       wi("wvSideRearCoatStore", "The coat and shoe store during fit-out"),
       wi("wvSideRearHallway", "The new entrance hallway"),
       wi("wvSideRearBathroom", "The downstairs wet room"),
@@ -612,6 +614,7 @@ export const brief2Projects: Project[] = [
     gallery: [
       wi("wvLoftJulietExisting", "Existing rear elevation, before the loft conversion"),
       wi("wvLoftJulietConcept", "Design visualisation of the proposed dormer"),
+      wi("loftDormerDrawing", "Proposed rear elevation with the dormer and Juliet balconies"),
       wi("wvLoftJulietFinish1", "The finished loft bedroom looking towards the Juliet balconies"),
       wi("wvLoftJulietFinish2", "The finished loft suite"),
       wi("wvLoftJulietExternal", "The completed dormer from the garden"),
@@ -689,6 +692,8 @@ export const brief2Projects: Project[] = [
       wi("wvGarageWcExisting", "Before — the property with the original garage"),
       wi("wvGarageWcConcept", "Design visualisation of the converted frontage"),
       wi("wvGarageWcBefore", "Inside the garage before the works"),
+      wi("garage1BeforeInterior", "The garage before the works, from another angle"),
+      wi("garage1During", "During the conversion"),
       wi("wvGarageWcNewWc", "The new WC within the former garage"),
       wi("wvGarageWcStorage", "The new storage space"),
       wi("wvGarageWcExternal", "The completed frontage"),
