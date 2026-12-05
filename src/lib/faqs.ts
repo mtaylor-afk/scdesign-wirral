@@ -33,7 +33,7 @@ export const generalFaqs: Faq[] = [
   {
     category: "starting",
     q: "Can I send photos of my home first?",
-    a: "Please do. A few photos and a short description of what you're hoping to achieve let us give you an honest first view before any commitment. You can send them by WhatsApp, email or the contact form.",
+    a: "Yes. Send photos to Sean by WhatsApp or email. You can also send a short enquiry first and share photos afterwards.",
   },
   {
     category: "starting",

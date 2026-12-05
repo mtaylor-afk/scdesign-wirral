@@ -12,7 +12,11 @@ import { site } from "@/lib/site";
  *  - tone="footer" → compact dark-friendly block for the footer
  */
 export function ReviewCta({ tone = "card" }: { tone?: "card" | "footer" }) {
-  const hasUrl = Boolean(site.googleReviewUrl);
+  // The direct "write a review" link wins once Sean supplies it; until then
+  // this is the public reviews link, labelled exactly as before.
+  const reviewHref = site.googleWriteReviewUrl || site.googleReviewUrl;
+  const reviewLabel = site.googleWriteReviewUrl ? "Write a Google review" : "Leave a Google review";
+  const hasUrl = Boolean(reviewHref);
 
   if (tone === "footer") {
     return (
@@ -22,12 +26,12 @@ export function ReviewCta({ tone = "card" }: { tone?: "card" | "footer" }) {
         </p>
         {hasUrl && (
           <a
-            href={site.googleReviewUrl}
+            href={reviewHref}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-1 inline-block text-sm font-medium text-paper/80 underline hover:text-white"
           >
-            Leave a Google review
+            {reviewLabel}
           </a>
         )}
       </div>
@@ -42,8 +46,8 @@ export function ReviewCta({ tone = "card" }: { tone?: "card" | "footer" }) {
       </p>
       {hasUrl && (
         <div className="mt-4">
-          <LinkButton href={site.googleReviewUrl} external>
-            Leave a Google review
+          <LinkButton href={reviewHref} external>
+            {reviewLabel}
           </LinkButton>
         </div>
       )}
