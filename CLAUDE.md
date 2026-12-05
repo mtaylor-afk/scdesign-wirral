@@ -360,6 +360,61 @@ the Cloudflare dashboard). Title, description, canonical, robots, H1 and breadcr
   `contact_form_submitted` / `contact_form_success`. Only `mode: online` / `backup_email` successes
   mean Sean was notified; `mailto_fallback` does not (the admin still counts it as an enquiry).
 
+## SEO + AI-findability phase 1 (Dec 2026, branch `seo-ai-phase1`, PREVIEW — merge only on owner approval)
+From the Dec 2026 full-site audit (plan: `SC-Design-Wirral-SEO-and-AI-plan-Dec-2026.md`, kept outside the repo).
+Only the items that need no owner input and can't hurt current rankings: **titles, meta descriptions,
+canonicals and share images are unchanged on every indexable page.** Roll back with `git revert -m 1 <merge>`
+or the Cloudflare dashboard.
+- **Structured data is one linked graph.** `JsonLd` renders an ARRAY as one script `{ "@context", "@graph" }`
+  (never a top-level array: a Safari add-on crashes on that). The layout defines `siteJsonLd()`: WebSite
+  `#website`, the business `#business` (legalName, alternateName "SC Design Wirral", Companies House
+  identifier + register page in sameAs, foundingDate 2018-08-10, contactPoint, a design-only
+  `disambiguatingDescription`, logo ImageObject, offer catalog generated from `services.ts`), a compact
+  Sean (`/about/#sean-corser`, honorificSuffix MCIAT, memberOf CIAT) and CIAT `#ciat`. Every page uses
+  `pageGraph({ ...META, crumbs, nodes })`: a WebPage `#webpage` linked to its `#breadcrumb` and main
+  entity (`#service`, `#article`, `#faq`, `#list`). Hubs are CollectionPages with an ItemList.
+  `name` stays the legal name (= the Google Business Profile name). Never Review/AggregateRating or an address.
+- **Councils:** `serviceAreas.ts` regions carry `council` + `councilOverrides`; `councilForTown()` /
+  `servedCouncils()` drive areaServed (business: the 9 authorities; area pages and case studies: the
+  town inside its council). Neston, Parkgate, Little Neston, Willaston and "South Wirral" are Cheshire West
+  and Chester. Add a town → check its council.
+- **`npm run seo:check`** also fails on: unparseable JSON-LD, review/rating or address markup, "architect"
+  in Person/business text, no `#business`, FAQ text not visible on the page, a breadcrumb not ending at the
+  canonical, non-ISO dates, non-https sameAs, unresolved site-wide `@id`s, an "N+ years" figure other than
+  `site.yearsExperience`, and a broken or missing link in `llms.txt`.
+- **`/llms.txt` is GENERATED** (`src/app/llms.txt/route.ts`, static) from site/services/locations/guides/
+  projects: every guide and case study (by town). Never recreate `public/llms.txt` (it would collide).
+  Bump its `UPDATED` constant when you change the hand-written wording. `public/llms.html` (/llms) is still
+  hand-kept: keep its rating wording and date in step.
+- **FAQs are native `<details>/<summary>`** (`FAQItem`, a server component). Answers are in the page
+  without `hidden`, so AI tools, find-in-page and screen readers reach them. Don't go back to a
+  `hidden` div.
+- **Internal links:** the Local Areas menu lists all 15 core towns (two columns on desktop); service
+  pages show up to 6 case studies, one per town first (`spreadByTown`); area pages show 6 cards plus
+  every other local case study as links; Wirral Council guides only on Wirral-council towns; guides show
+  "Examples from our projects" (`projectsForGuide`: home projects only, one per town), and HOME case
+  studies show "Guides for this kind of project" (not commercial/community/survey jobs: the guides are
+  written for homeowners);
+  "More projects like this" matches the kind of project first (ignores the two generic drawing services).
+  `Location.alsoCovers` (Hoylake → Meols) lets a case study link the page that covers its town.
+- **Case studies:** the town is in the H1 where it is a real place; a "Project facts" `<dl>` states the
+  design-only role on every stage.
+- **Technical:** `prefetch={false}` on nav/footer/breadcrumb/card/button links (no background RSC
+  fetches); `/_next/static/*` cached a year (immutable); `max-image-preview:large` on indexable pages
+  (`INDEXABLE_ROBOTS`); og:type `article` on guides/case studies; footer column titles are `<p>`, not H2;
+  the About portrait loads eagerly; 404 has a "Page not found" title and only noindex.
+- **Analytics:** new channel `ai` ("AI assistants" in the admin) for chatgpt.com, perplexity.ai,
+  claude.ai, copilot.microsoft.com, gemini.google.com etc. or `utm_source=chatgpt.com`, checked before
+  search. `t.co` / `x.com` are matched on the whole host (they used to catch chatgpt.com and
+  copilot.microsoft.com as social).
+- **Repo docs:** the superseded published street address, "architect approved" and the ARB open item were
+  removed from CLAUDE.md, README.md, LOCAL_SEO_CHECKLIST.md and the planning docs (they are still in git
+  history while the repo is public).
+- **Deliberately not done (owner input or Search Console first):** home definition sentence, retitles/merges,
+  fees and timescales content, the TailoredQuote footer link's rel, portfolio clean-up, swapping "Socials"
+  for "Reviews" in the menu (Sean's order), town photos as area share images (Sean wanted the brand card),
+  sitemap lastmod, more prominence for the 5 wider areas.
+
 ## ⭐ SEAN'S WEBSITE BRIEF — gap-closure (Sep 2026)
 Sean's brief (`Matt Website page.docx`, June 2026) was mostly built in June (see
 `WEBSITE-REDESIGN-PLAN.md`); this pass closed the remaining gaps. Approved plan:
