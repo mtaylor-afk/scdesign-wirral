@@ -22,13 +22,34 @@ export type AreaImage = {
   caption: string;
 };
 
+/**
+ * A completed local project featured at the top of ONE area page, in place of
+ * the town photo (Dec 2026, Wallasey). The town photo stays on the /areas card.
+ * The template only uses this when the project still exists, so retiring the
+ * case study quietly falls back to the standard area hero.
+ */
+export type FeaturedProject = {
+  /** Case-study slug, linked from the hero's second button. */
+  project: string;
+  /** Text of that second button. */
+  linkLabel: string;
+  /** Text of the hero's main button (default `cta.primary.label`). */
+  ctaLabel?: string;
+  /** Must be a real completed-build photo (`kind: "photo"`), never a render. */
+  image: AreaImage & { objectPosition?: string };
+};
+
+/** FAQ shown on an area page. `read` renders a guide link under the answer
+ *  (visible only, not in the FAQ JSON-LD, the same as lib/faqs.ts). */
+export type AreaFaq = { q: string; a: string; read?: { href: string; label: string } };
+
 export type Location = {
   slug: string;
   name: string;
   intro: string;
   local: string; // unique local-flavour paragraph
   emphasis: string[]; // locally relevant service emphasis
-  faqs: { q: string; a: string }[];
+  faqs: AreaFaq[];
 
   /* ---- Optional rich fields (drive the v2 area-page template) ---- */
   tier?: "core" | "wider"; // core = Wirral, wider = surrounding (default core)
@@ -48,7 +69,25 @@ export type Location = {
   nearby?: string[]; // nearby area slugs
   /** Town photo (set from AREA_IMAGES below, not per entry). */
   image?: AreaImage;
+  /** Completed local project shown at the top instead of the town photo. */
+  featured?: FeaturedProject;
 };
+
+/** Build a featured-project image from a work-images id. Throws at build time
+ *  if the id is not a real photo, so a design visualisation can never be
+ *  presented as a completed build. */
+function featuredPhoto(
+  id: WorkImageId,
+  alt: string,
+  caption: string,
+  objectPosition?: string
+): FeaturedProject["image"] {
+  const img = workImages[id];
+  if (img.kind !== "photo") {
+    throw new Error(`Featured area image "${id}" must be a photo, not a ${img.kind}.`);
+  }
+  return { src: img.src, width: img.width, height: img.height, alt, caption, objectPosition };
+}
 
 /**
  * Area slug -> town photo id in work-images.ts (Sean's own photos, Dec 2026
@@ -96,7 +135,30 @@ export const locations: Location[] = [
     ],
     relevantServices: [...designServices, "planning-drawings-wirral"],
     nearby: ["new-brighton", "birkenhead", "moreton", "bebington"],
+    // Dec 2026: lead with a completed local extension. The garden-view photo
+    // the brief named (external-finish.jpg) is only 320x240, so this uses the
+    // finished kitchen from the same project until Sean supplies the full-size
+    // garden original (then switch to wvSideExtExternal, same URL upgraded).
+    featured: {
+      project: "wallasey-village-side-extension",
+      linkLabel: "See the Wallasey Village side extension",
+      ctaLabel: "Discuss my project with Sean",
+      image: featuredPhoto(
+        "wvSideExtKitchen",
+        "Finished open-plan kitchen with a marble-effect island and a flat rooflight overhead",
+        "Completed side extension in Wallasey Village: a new open-plan kitchen, plus a home office, utility and WC.",
+        "50% 35%"
+      ),
+    },
     faqs: [
+      {
+        q: "Do I need an architect for my Wallasey extension?",
+        a: "For a typical home extension, you can work with a Chartered Architectural Technologist. Sean Corser MCIAT designs extensions and prepares planning and technical drawings that builders can use to quote for the work.",
+        read: {
+          href: "/guides/architect-vs-architectural-designer",
+          label: "architects and architectural designers",
+        },
+      },
       {
         q: "Do you cover all of Wallasey?",
         a: "Yes — Liscard, Egremont, New Brighton, Wallasey Village, Seacombe and the surrounding streets are all firmly within our core area.",

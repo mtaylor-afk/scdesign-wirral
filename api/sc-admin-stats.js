@@ -323,7 +323,7 @@ const INTENT_EVENTS = new Set(["phone_click", "email_click", "whatsapp_click"]);
 
 /** Interest, short of making contact. `visualiser_start` lives here, not in leads. */
 const ENGAGE_EVENTS = new Set([
-  "cta_click", "service_click", "location_click", "google_review_click", "outbound_link",
+  "cta_click", "service_click", "location_click", "project_click", "google_review_click", "outbound_link",
   "visualiser_start", "visualiser_complete", "visualiser_download", "visualiser_refine",
   "visualiser_estimate_shown", "cost_estimate_handoff_clicked", "reviews_carousel",
 ]);

@@ -28,7 +28,9 @@ export function ClickTracking() {
       if (!anchor) return;
       const href = anchor.getAttribute("href") || "";
 
-      if (site.googleReviewUrl && href === site.googleReviewUrl) {
+      if (site.googleWriteReviewUrl && href === site.googleWriteReviewUrl) {
+        track("google_review_click", { kind: "write" });
+      } else if (site.googleReviewUrl && href === site.googleReviewUrl) {
         track("google_review_click");
       } else if (href.startsWith("tel:")) {
         track("phone_click");
@@ -44,6 +46,10 @@ export function ClickTracking() {
         track("service_click", { dest: href });
       } else if (href.startsWith("/areas/")) {
         track("location_click", { dest: href });
+      } else if (/^\/projects\/[^/?#]+/.test(href)) {
+        // Case-study opens (not the /projects/ hub itself). track() already
+        // records the page clicked from.
+        track("project_click", { dest: href });
       } else if (/^https?:\/\//i.test(href)) {
         try {
           const u = new URL(href);

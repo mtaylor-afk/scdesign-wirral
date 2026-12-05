@@ -333,6 +333,32 @@ merge: `git revert -m 1 <merge>`, or Cloudflare dashboard → Deployments → Ro
   scdesignwirral.co.uk (CORS), so they don't work on a preview. Test them once on the real domain
   after merge.
 
+## Wallasey featured project + enquiry/review tweaks (Dec 2026, branch `wallasey-featured-extension`)
+Brief: help a homeowner landing on /areas/wallasey/ see a finished local extension and act. Merge to
+`main` only after owner approval. Title, description, canonical, robots, H1 and breadcrumbs unchanged.
+- **`Location.featured`** (`lib/locations.ts`, Wallasey only): replaces the town photo IN THE HERO with
+  a completed-project photo, and the hero buttons with "Discuss my project with Sean" (same
+  `/contact?source_type=area&area=…` link) + a crawlable link to the case study. The visualiser
+  becomes a text link under them. `featuredPhoto()` throws unless the image `kind` is `photo`, so a
+  render can never be presented as built. The /areas card keeps the town photo. The template ignores
+  `featured` if the case study no longer exists. Every other area renders exactly as before.
+- **Photo choice:** the brief named the garden view (`wvSideExtExternal`), but that file is only
+  320×240, so the hero uses the finished kitchen (`wvSideExtKitchen`, 884px). **Owner dependency:**
+  when Sean sends the full-size garden original, replace `external-finish.jpg` IN PLACE (same URL),
+  run `npm run images:variants`, and switch the featured id + caption/alt.
+- **Area FAQs can carry `read` links** (`AreaFaq`), shown under the answer, not in FAQ JSON-LD.
+  Wallasey leads with "Do I need an architect for my Wallasey extension?" → the architect vs
+  architectural designer guide.
+- **Photos:** the form has no upload field, so the general FAQ now says WhatsApp or email, and
+  `EnquiryForm` has a "Send photos by WhatsApp" link under the message box (new tab, not a button).
+- **`site.googleWriteReviewUrl`** (`NEXT_PUBLIC_GOOGLE_WRITE_REVIEW_URL`) is EMPTY until Sean supplies
+  his Business Profile review-request link. While empty, `ReviewCta` is unchanged. Once set, its
+  button reads "Write a Google review" and opens that link; rating/read links keep `googleReviewUrl`.
+  Never guess a place ID.
+- **Tracking:** `project_click {dest}` for case-study links (not the /projects/ hub), and `area` on
+  `contact_form_submitted` / `contact_form_success`. Only `mode: online` / `backup_email` successes
+  mean Sean was notified; `mailto_fallback` does not (the admin still counts it as an enquiry).
+
 ## ⭐ SEAN'S WEBSITE BRIEF — gap-closure (Sep 2026)
 Sean's brief (`Matt Website page.docx`, June 2026) was mostly built in June (see
 `WEBSITE-REDESIGN-PLAN.md`); this pass closed the remaining gaps. Approved plan:

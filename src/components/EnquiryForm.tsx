@@ -9,8 +9,12 @@ import { track } from "@/components/Analytics";
 import { backupEnquiry } from "@/lib/enquiry-backup";
 import { reportError } from "@/lib/error-report";
 import { withBase } from "@/lib/base";
-import { site } from "@/lib/site";
+import { site, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
+
+/** Prefilled text for the "Send photos by WhatsApp" link under the message box. */
+const PHOTO_WHATSAPP_MESSAGE =
+  "Hi Sean, I'd like to send you some photos of my home for my project.";
 
 /**
  * Single-page website enquiry form — "capture first, qualify second".
@@ -245,9 +249,15 @@ export function EnquiryForm({
     }
 
     setStatus("submitting");
+    // Which area page the enquiry started from (e.g. ?area=wallasey), so area
+    // CTAs can be measured through to a confirmed lead. Omitted when absent.
+    const areaProp: Record<string, string> = sourceRef.current.area
+      ? { area: sourceRef.current.area.slice(0, 60) }
+      : {};
     track("contact_form_submitted", {
       project_type: payload.projectType || "unspecified",
       form_location: sourceRef.current.source_type || "contact",
+      ...areaProp,
     });
 
     // Durable backup: stores in SQL AND emails Sean server-side (both addresses,
@@ -270,7 +280,7 @@ export function EnquiryForm({
     }
 
     if (primaryOk) {
-      track("contact_form_success", { mode: "online" });
+      track("contact_form_success", { mode: "online", ...areaProp });
       formRef.current?.reset();
       router.push("/contact/thank-you");
       return;
@@ -288,7 +298,7 @@ export function EnquiryForm({
     }
 
     if (backup.emailed) {
-      track("contact_form_success", { mode: "backup_email" });
+      track("contact_form_success", { mode: "backup_email", ...areaProp });
       formRef.current?.reset();
       router.push("/contact/thank-you");
       return;
@@ -302,7 +312,7 @@ export function EnquiryForm({
     // case, which was wrong and actively harmful: the backup usually DID store
     // the enquiry and only the email failed, so six real leads sat safely in the
     // database for months while the log said they were lost.
-    track("contact_form_success", { mode: "mailto_fallback" });
+    track("contact_form_success", { mode: "mailto_fallback", ...areaProp });
     reportError({
       type: "form_error",
       severity: "error",
@@ -499,14 +509,30 @@ export function EnquiryForm({
       </div>
       )}
 
-      <Field
-        label={compact ? "Brief description of your project" : "Anything you'd like to add?"}
-        htmlFor="message"
-        optional
-        hint="A sentence is plenty — you can send photos by WhatsApp or email afterwards."
-      >
-        <Textarea id="message" name="message" rows={5} aria-describedby="message-hint" />
-      </Field>
+      <div className="space-y-2">
+        <Field
+          label={compact ? "Brief description of your project" : "Anything you'd like to add?"}
+          htmlFor="message"
+          optional
+          hint="A sentence is plenty — you can send photos by WhatsApp or email afterwards."
+        >
+          <Textarea id="message" name="message" rows={5} aria-describedby="message-hint" />
+        </Field>
+        {/* The form has no upload field (photos are optional), so offer the
+            real route. A plain link, not a button: it can never submit the
+            form, and it opens in a new tab so the half-written enquiry stays
+            put. ClickTracking records it as whatsapp_click. */}
+        <p className="text-sm">
+          <a
+            href={whatsappLink(PHOTO_WHATSAPP_MESSAGE)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-accent-strong underline"
+          >
+            Send photos by WhatsApp
+          </a>
+        </p>
+      </div>
 
       <label className="flex items-start gap-3 text-sm text-muted">
         <input

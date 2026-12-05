@@ -133,6 +133,7 @@ function rangeLabel() {
 const EVENT_LABELS = {
   phone_click: "Phone click", email_click: "Email click", whatsapp_click: "WhatsApp click",
   cta_click: "CTA click", service_click: "Service click", location_click: "Area click",
+  project_click: "Case study click",
   google_review_click: "Review click", form_submit: "Form submit", outbound_link: "Outbound link",
   visualiser_start: "Visualiser start", visualiser_complete: "Visualiser complete",
   visualiser_refine: "Visualiser refine", visualiser_error: "Visualiser error",
@@ -2054,6 +2055,7 @@ const REF = [
       ["cta_click", "Browser", "{dest: contact|visualiser}", "CTA performance"],
       ["form_submit", "Browser", "{form: contact}", "Enquiry submissions"],
       ["service_click / location_click", "Browser", "{dest: /services/…}", "Interest by service/area"],
+      ["project_click", "Browser", "{dest: /projects/…}", "Case studies opened, by page"],
       ["outbound_link", "Browser", "{dest: host}", "Outbound clicks"],
       ["visualiser_start/complete/refine/error/download", "Browser", "{project_type, mode}", "Visualiser funnel"],
     ],

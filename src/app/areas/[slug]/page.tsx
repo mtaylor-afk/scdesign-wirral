@@ -10,7 +10,7 @@ import { services, getService } from "@/lib/services";
 import { guides } from "@/lib/guides";
 import { ReviewCta } from "@/components/ui/ReviewCta";
 import { RelatedProjects } from "@/components/ui/RelatedProjects";
-import { projectsForArea, type Project } from "@/lib/projects";
+import { projectsForArea, getProject, type Project } from "@/lib/projects";
 import { Picture, SIZES } from "@/components/ui/Picture";
 import { cta, site } from "@/lib/site";
 import { pageMeta, breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/seo";
@@ -52,6 +52,13 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const loc = getLocation(slug);
   if (!loc) notFound();
+
+  // A completed local project featured in the hero (Wallasey only, Dec 2026).
+  // Ignored if the case study no longer exists, so the hero falls back to the
+  // standard town photo + buttons rather than linking to a missing page.
+  const featured =
+    loc.featured && getProject(loc.featured.project) ? loc.featured : undefined;
+  const contactHref = `/contact?source_type=area&area=${slug}`;
 
   // Relevant services: explicit list if set, else all.
   const relevant = (loc.relevantServices?.map(getService).filter(Boolean) as typeof services) ?? services;
@@ -130,15 +137,69 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             Architectural design in {loc.name}
           </h1>
           <p className="mt-5 text-pretty text-lg text-muted">{loc.intro}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <LinkButton href={`/contact?source_type=area&area=${slug}`} track="area-cta">
-              {cta.primary.label}
-            </LinkButton>
-            <LinkButton href={cta.visualiser.href} variant="ghost">
-              {cta.visualiser.label}
-            </LinkButton>
-          </div>
-          {loc.image && (
+          {featured ? (
+            <>
+              {/* Two clear next steps: talk to Sean, or see the finished local
+                  project. Full-width and allowed to wrap on narrow phones. */}
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <LinkButton
+                  href={contactHref}
+                  track="area-cta"
+                  className="w-full !h-auto min-h-11 py-2.5 text-center sm:w-auto"
+                >
+                  {featured.ctaLabel ?? cta.primary.label}
+                </LinkButton>
+                <LinkButton
+                  href={`/projects/${featured.project}`}
+                  variant="ghost"
+                  className="w-full !h-auto min-h-11 py-2.5 text-center sm:w-auto"
+                >
+                  {featured.linkLabel}
+                </LinkButton>
+              </div>
+              <p className="mt-4 text-sm text-muted">
+                Want to picture an idea first?{" "}
+                <Link
+                  href={cta.visualiser.href}
+                  className="font-medium text-accent-strong underline"
+                >
+                  {cta.visualiser.label}
+                </Link>
+              </p>
+              <figure className="mt-10">
+                {/* A real completed-build photo (featuredPhoto() enforces it).
+                    Likely the largest thing on screen, so fetch it first. */}
+                <Picture
+                  src={featured.image.src}
+                  sizes={SIZES.column}
+                  alt={featured.image.alt}
+                  width={featured.image.width}
+                  height={featured.image.height}
+                  decoding="async"
+                  fetchPriority="high"
+                  className="aspect-[16/9] w-full rounded-[var(--radius)] object-cover"
+                  style={
+                    featured.image.objectPosition
+                      ? { objectPosition: featured.image.objectPosition }
+                      : undefined
+                  }
+                />
+                <figcaption className="mt-2 text-center text-sm text-muted">
+                  {featured.image.caption}
+                </figcaption>
+              </figure>
+            </>
+          ) : (
+            <div className="mt-7 flex flex-wrap gap-3">
+              <LinkButton href={contactHref} track="area-cta">
+                {cta.primary.label}
+              </LinkButton>
+              <LinkButton href={cta.visualiser.href} variant="ghost">
+                {cta.visualiser.label}
+              </LinkButton>
+            </div>
+          )}
+          {!featured && loc.image && (
             <figure className="mt-10">
               {/* Sean's own photo of the town (C2), captioned with the town name. */}
               <Picture
