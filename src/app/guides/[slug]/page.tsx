@@ -402,7 +402,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <RelatedProjects
         projects={projectsForGuide(guide)}
         heading="Examples from our projects"
-        intro="Real SC Design Wirral case studies of this kind of project — the brief, the design response and the drawings prepared."
+        intro="A few real SC Design Wirral case studies — the brief, the design response and the drawings prepared."
         tone="mist"
       />
 

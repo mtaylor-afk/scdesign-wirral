@@ -60,7 +60,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   // to a missing page.
   const featuredSlug = loc.featured?.project;
   const featured =
-    featuredSlug && publishedProjects.some((p) => p.slug === featuredSlug) ? loc.featured : undefined;
+    featuredSlug && publishedProjects.some((p) => p.slug === featuredSlug)
+      ? loc.featured
+      : undefined;
   const contactHref = `/contact?source_type=area&area=${slug}`;
 
   // Relevant services: explicit list if set, else all. Planning and
@@ -106,9 +108,10 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const projectsAreLocal = exactProjects.length > 0;
 
   // Nearby: explicit list if set, else first few other areas.
-  const nearby = (loc.nearby
-    ?.map((s) => locations.find((l) => l.slug === s))
-    .filter(Boolean) as typeof locations) ?? locations.filter((l) => l.slug !== slug).slice(0, 6);
+  const nearby =
+    (loc.nearby
+      ?.map((s) => locations.find((l) => l.slug === s))
+      .filter(Boolean) as typeof locations) ?? locations.filter((l) => l.slug !== slug).slice(0, 6);
 
   // Guides chosen by council (CL-12): the general guides everywhere, and the
   // Wirral Council guides only on pages for towns Wirral Council covers.
@@ -144,7 +147,12 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             { name: loc.name, path: `/areas/${slug}` },
           ],
           mainEntity: nodeId(`/areas/${slug}`, "service"),
-          ...(loc.image ? { image: `${siteUrl}${loc.image.src}` } : {}),
+          // The image the hero actually shows: the featured project's photo, else the town photo.
+          ...(featured
+            ? { image: `${siteUrl}${featured.image.src}` }
+            : loc.image
+              ? { image: `${siteUrl}${loc.image.src}` }
+              : {}),
           nodes: [
             serviceJsonLd(
               `Architectural design in ${loc.name}`,
@@ -259,7 +267,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           <p className="text-pretty text-lg text-muted">{loc.local}</p>
           <Prose heading={`Homes in ${loc.name}`} paras={loc.propertyContext} />
           <Prose heading="Local planning context" paras={loc.localPlanning} />
-          {loc.sections?.map((s) => <Prose key={s.heading} heading={s.heading} paras={s.body} />)}
+          {loc.sections?.map((s) => (
+            <Prose key={s.heading} heading={s.heading} paras={s.body} />
+          ))}
           <div>
             <h2 className="text-xl">How we help in {loc.name}</h2>
             <ul className="mt-4 space-y-2">
@@ -350,7 +360,11 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         projects={localProjects}
         more={projectsAreLocal ? moreLocalProjects : []}
         moreHeading={`More case studies in ${loc.name}`}
-        heading={projectsAreLocal ? `Projects in and around ${loc.name}` : `Our nearest projects to ${loc.name}`}
+        heading={
+          projectsAreLocal
+            ? `Projects in and around ${loc.name}`
+            : `Our nearest projects to ${loc.name}`
+        }
         intro={
           projectsAreLocal
             ? `Real SC Design Wirral case studies near ${loc.name} — the brief, the design response and the drawings prepared.`

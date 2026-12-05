@@ -350,29 +350,31 @@ export function projectsForService(serviceSlug: string, limit = 6): Project[] {
 }
 
 /**
- * Case studies to show as examples on a guide (CONT-09): projects of the kind
- * the guide is about, one per town first, rotated by the guide's slug so the
- * guides don't all link the same three.
+ * Case studies to show as examples on a guide (CONT-09). The guides are written
+ * for homeowners, so only home projects (extensions, lofts, garage conversions)
+ * are used, narrowed to the guide's subject where it has one; the conservation
+ * guides use the Port Sunlight survey. The list is rotated by the guide's slug
+ * BEFORE the one-per-town spread, so the picks come from different towns and
+ * still vary from guide to guide.
  */
 export function projectsForGuide(
   g: { slug: string; ctaService?: string; category?: string },
   limit = 3
 ): Project[] {
   const s = g.slug;
-  const pick = (fn: (p: Project) => boolean) => spreadByTown(publishedProjects.filter(fn));
-  let pool: Project[];
-  if (/conservation/.test(s)) pool = pick((p) => p.slug === "port-sunlight-measured-survey");
-  else if (/loft/.test(s)) pool = pick((p) => projectCategories(p).includes("loft-conversions"));
-  else if (/garage/.test(s)) pool = pick((p) => projectCategories(p).includes("garage-conversions"));
-  else {
-    const svc =
-      g.ctaService?.replace(/^\/services\//, "") ??
-      (g.category === "building-regs" ? "building-regulations-drawings-wirral" : "planning-drawings-wirral");
-    pool = pick((p) => Boolean(p.relatedServices?.includes(svc)));
-  }
-  if (pool.length <= limit) return pool;
-  const start = slugHash(s) % pool.length;
-  return [...pool.slice(start), ...pool.slice(0, start)].slice(0, limit);
+  const svc = g.ctaService?.replace(/^\/services\//, "");
+  const isHome = (p: Project) => projectCategories(p).some((c) => c !== "other");
+  let fits: (p: Project) => boolean;
+  if (/conservation/.test(s)) fits = (p) => p.slug === "port-sunlight-measured-survey";
+  else if (/loft/.test(s)) fits = (p) => projectCategories(p).includes("loft-conversions");
+  else if (/garage/.test(s)) fits = (p) => projectCategories(p).includes("garage-conversions");
+  else if (svc && !GENERIC_SERVICES.has(svc))
+    fits = (p) => isHome(p) && Boolean(p.relatedServices?.includes(svc));
+  else fits = isHome;
+  const all = publishedProjects.filter(fits);
+  if (all.length === 0) return [];
+  const start = slugHash(s) % all.length;
+  return spreadByTown([...all.slice(start), ...all.slice(0, start)], limit);
 }
 
 /** Case studies in a given area (Project.relatedAreas), in published order. */
@@ -381,7 +383,7 @@ export function projectsForArea(areaSlug: string, limit = 3): Project[] {
 }
 
 /** The two drawing services nearly every project carries — too generic to match on. */
-const GENERIC_SERVICES = new Set(["planning-drawings-wirral", "building-regulations-drawings-wirral"]);
+export const GENERIC_SERVICES = new Set(["planning-drawings-wirral", "building-regulations-drawings-wirral"]);
 
 /**
  * Other case studies to show at the foot of one (CONT-16, Dec 2026): the same

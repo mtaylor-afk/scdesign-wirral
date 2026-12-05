@@ -17,6 +17,8 @@ import {
   relatedCaseStudies,
   caseStudyTitle,
   stageLabel,
+  projectCategories,
+  GENERIC_SERVICES,
   type Project,
 } from "@/lib/projects";
 import type { WorkImage } from "@/lib/media";
@@ -183,14 +185,21 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   ];
   // "Read the guide" (CONT-09): guides linked from this project's services,
   // the specific services first and the two generic drawing services last.
-  const guideLinks = [
-    ...new Set(
-      [...(project.relatedServices ?? [])]
-        .sort((a, b) => Number(/drawings-wirral$/.test(a)) - Number(/drawings-wirral$/.test(b)))
-        .flatMap((s) => getService(s)?.relatedGuides ?? [])
-        .filter((h) => h.startsWith("/guides/"))
-    ),
-  ]
+  // Home projects only: the guides are written for homeowners, so they would
+  // misdescribe a commercial, community or survey job.
+  const homeProject = projectCategories(project).some((c) => c !== "other");
+  const guideLinks = (
+    homeProject
+      ? [
+          ...new Set(
+            [...(project.relatedServices ?? [])]
+              .sort((a, b) => Number(GENERIC_SERVICES.has(a)) - Number(GENERIC_SERVICES.has(b)))
+              .flatMap((s) => getService(s)?.relatedGuides ?? [])
+              .filter((h) => h.startsWith("/guides/"))
+          ),
+        ]
+      : []
+  )
     .map((h) => guides.find((g) => `/guides/${g.slug}` === h && !g.draft))
     .filter((g): g is NonNullable<typeof g> => Boolean(g))
     .slice(0, 3);
