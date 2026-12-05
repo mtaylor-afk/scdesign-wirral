@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Container, Section, SectionHeading, LinkButton } from "./index";
 import { ProjectCardGrid } from "./ProjectCard";
 import type { Project } from "@/lib/projects";
@@ -13,11 +14,16 @@ export function RelatedProjects({
   heading = "Projects like this",
   intro = "Real SC Design Wirral projects of this type — the brief, the design response and the drawings prepared.",
   tone = "mist",
+  more = [],
+  moreHeading = "More case studies",
 }: {
   projects: Project[];
   heading?: string;
   intro?: string;
   tone?: "paper" | "card" | "mist" | "fog";
+  /** Further case studies listed as plain links under the cards. */
+  more?: Project[];
+  moreHeading?: string;
 }) {
   if (projects.length === 0) return null;
   return (
@@ -27,6 +33,21 @@ export function RelatedProjects({
         <div data-reveal className="mt-10">
           <ProjectCardGrid projects={projects} />
         </div>
+        {more.length > 0 && (
+          <div className="mt-10">
+            <h3 className="text-lg">{moreHeading}</h3>
+            <ul className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+              {more.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/projects/${p.slug}`} className="text-accent-strong underline">
+                    {p.title}
+                  </Link>
+                  <span className="text-muted"> · {p.town}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="mt-8">
           <LinkButton href="/projects" variant="ghost">
             See all projects &amp; portfolio

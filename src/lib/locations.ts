@@ -53,6 +53,9 @@ export type Location = {
 
   /* ---- Optional rich fields (drive the v2 area-page template) ---- */
   tier?: "core" | "wider"; // core = Wirral, wider = surrounding (default core)
+  /** Other places this page covers (e.g. Meols on the Hoylake page), so a case
+   *  study filed under one of them links here. Only places the page names. */
+  alsoCovers?: string[];
   /**
    * Set true to drop this area from search (noindex) AND the sitemap. DEFAULT:
    * unset → indexed. This is the owner-decision switch for the WIDER areas
@@ -303,6 +306,7 @@ export const locations: Location[] = [
   },
   {
     slug: "hoylake",
+    alsoCovers: ["Meols"],
     name: "Hoylake",
     tier: "core",
     metaTitle: "Architectural Designer Hoylake | Coastal Extensions & Design",

@@ -146,6 +146,7 @@ export const services: Service[] = [
       "/guides/how-to-brief-architectural-designer-extension",
       "/guides/after-planning-permission-next-steps",
       "/guides/how-much-does-architectural-design-cost",
+      "/cost-estimate",
     ],
   },
   {
@@ -250,6 +251,7 @@ export const services: Service[] = [
       "/guides/loft-conversion-stairs-head-height-fire-safety",
       "/guides/do-i-need-planning-permission-for-an-extension",
       "/guides/how-much-does-architectural-design-cost",
+      "/cost-estimate",
     ],
   },
   {
@@ -610,6 +612,7 @@ export const services: Service[] = [
       "/guides/garage-conversion-planning-building-regulations-wirral",
       "/guides/do-i-need-building-regulations-approval",
       "/guides/permitted-development-rights-wirral",
+      "/cost-estimate",
     ],
   },
   {

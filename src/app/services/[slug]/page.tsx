@@ -302,7 +302,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                     const g = guides.find((gg) => `/guides/${gg.slug}` === href);
                     const label = g
                       ? (g.navLabel ?? g.title)
-                      : href.replace(/^\//, "").replace(/-/g, " ").replace(/\//g, " · ");
+                      : href === "/cost-estimate"
+                        ? "Extension & loft cost estimate"
+                        : href.replace(/^\//, "").replace(/-/g, " ").replace(/\//g, " · ");
                     return (
                       <li key={href}>
                         <Link

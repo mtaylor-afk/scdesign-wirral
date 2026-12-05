@@ -9,6 +9,8 @@ import { guides, getGuide } from "@/lib/guides";
 import { services } from "@/lib/services";
 import { locations } from "@/lib/locations";
 import { ReviewedBy } from "@/components/ui/ReviewedBy";
+import { RelatedProjects } from "@/components/ui/RelatedProjects";
+import { projectsForGuide } from "@/lib/projects";
 import { cta } from "@/lib/site";
 import { pageMeta, pageGraph, nodeId, ids, faqJsonLd, articleJsonLd, monthYearToIso } from "@/lib/seo";
 
@@ -48,6 +50,7 @@ function relatedLabel(href: string) {
     "/about": "About SC Design",
     "/contact": "Contact Sean",
     "/visualiser": "Extension Concept Visualiser",
+    "/cost-estimate": "Extension & loft cost estimate",
   };
   if (staticLabels[href]) return staticLabels[href];
   return href.replace(/^\//, "").replace(/-/g, " ").replace(/\//g, " · ");
@@ -374,6 +377,13 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           )}
         </Container>
       </Section>
+
+      <RelatedProjects
+        projects={projectsForGuide(guide)}
+        heading="Examples from our projects"
+        intro="Real SC Design Wirral case studies of this kind of project — the brief, the design response and the drawings prepared."
+        tone="mist"
+      />
 
       <CTASection track="guide-cta" />
     </>

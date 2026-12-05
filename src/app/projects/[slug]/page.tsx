@@ -29,6 +29,7 @@ import {
 } from "@/lib/seo";
 import { councilForTown, COUNCILS } from "@/lib/serviceAreas";
 import { getService } from "@/lib/services";
+import { guides } from "@/lib/guides";
 import { locations } from "@/lib/locations";
 import { slugHash } from "@/lib/projects";
 
@@ -39,7 +40,8 @@ import { slugHash } from "@/lib/projects";
 function areaFor(p: Project) {
   for (const slug of p.relatedAreas ?? []) {
     const loc = locations.find((l) => l.slug === slug);
-    if (loc && p.town.toLowerCase().includes(loc.name.toLowerCase())) return loc;
+    const names = [loc?.name, ...(loc?.alsoCovers ?? [])].filter(Boolean) as string[];
+    if (loc && names.some((n) => p.town.toLowerCase().includes(n.toLowerCase()))) return loc;
   }
   return undefined;
 }
@@ -149,6 +151,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     .filter((s): s is NonNullable<typeof s> => Boolean(s))
     .slice(0, 3);
   const area = areaFor(project);
+  // "Read the guide" (CONT-09): guides linked from this project's services,
+  // the specific services first and the two generic drawing services last.
+  const guideLinks = [
+    ...new Set(
+      [...(project.relatedServices ?? [])]
+        .sort((a, b) => Number(/drawings-wirral$/.test(a)) - Number(/drawings-wirral$/.test(b)))
+        .flatMap((s) => getService(s)?.relatedGuides ?? [])
+        .filter((h) => h.startsWith("/guides/"))
+    ),
+  ]
+    .map((h) => guides.find((g) => `/guides/${g.slug}` === h && !g.draft))
+    .filter((g): g is NonNullable<typeof g> => Boolean(g))
+    .slice(0, 3);
   const areaLine = area ? areaLines[slugHash(project.slug) % areaLines.length](area.name) : null;
 
   return (
@@ -301,6 +316,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                       className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
                     >
                       {s.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {guideLinks.length > 0 && (
+            <div>
+              <h2 className="text-xl">Guides for this kind of project</h2>
+              <ul className="mt-3 flex flex-wrap gap-2.5">
+                {guideLinks.map((g) => (
+                  <li key={g.slug}>
+                    <Link
+                      href={`/guides/${g.slug}`}
+                      className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
+                    >
+                      {g.navLabel ?? g.title}
                     </Link>
                   </li>
                 ))}

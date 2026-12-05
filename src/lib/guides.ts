@@ -209,7 +209,12 @@ export const guides: Guide[] = [
         a: "Even on smaller projects, considered design and accurate drawings usually pay for themselves — in better use of space and in builders being able to quote and build from clear information.",
       },
     ],
-    related: ["/services/residential-design", "/process", "/guides/what-drawings-do-builders-need"],
+    related: [
+      "/services/residential-design",
+      "/process",
+      "/guides/what-drawings-do-builders-need",
+      "/cost-estimate",
+    ],
     reviewed: "June 2026",
   },
   {

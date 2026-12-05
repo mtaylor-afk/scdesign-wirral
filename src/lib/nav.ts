@@ -37,9 +37,10 @@ export const primaryNav: NavNode[] = [
     label: "Local Areas",
     href: "/areas",
     children: [
+      // Every core Wirral town (TECH-01, Dec 2026: a .slice(0, 10) dropped five).
+      // The wider areas stay on /areas until Search Console data says otherwise.
       ...locations
         .filter((l) => l.tier !== "wider")
-        .slice(0, 10)
         .map((l) => ({ label: l.name, href: `/areas/${l.slug}` })),
       { label: "All areas", href: "/areas" },
     ],
@@ -92,6 +93,7 @@ export const exploreLinks: NavLink[] = [
   { label: "About", href: "/about" },
   { label: "FAQs", href: "/faqs" },
   { label: "Visualiser", href: "/visualiser" },
+  { label: "Cost estimate", href: "/cost-estimate" },
   { label: "Socials", href: "/socials" },
   { label: "Contact", href: "/contact" },
 ];

@@ -153,9 +153,12 @@ export function Nav() {
                 <div
                   id={panelId}
                   hidden={!isOpen}
-                  className="absolute left-0 top-full z-50 min-w-56 rounded-xl border border-line bg-paper p-2 shadow-card-hover"
+                  className={cn(
+                    "absolute left-0 top-full z-50 rounded-xl border border-line bg-paper p-2 shadow-card-hover",
+                    item.children.length > 12 ? "w-[28rem]" : "min-w-56"
+                  )}
                 >
-                  <ul>
+                  <ul className={item.children.length > 12 ? "grid grid-cols-2 gap-x-1" : undefined}>
                     {item.children.map((c) => (
                       <li key={c.href}>
                         <Link
