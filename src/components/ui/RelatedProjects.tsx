@@ -40,7 +40,7 @@ export function RelatedProjects({
               <ul className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
                 {more.map((p) => (
                   <li key={p.slug}>
-                    <Link href={`/projects/${p.slug}`} className="text-accent-strong underline">
+                    <Link prefetch={false} href={`/projects/${p.slug}`} className="text-accent-strong underline">
                       {p.title}
                     </Link>
                     <span className="text-muted"> · {p.town}</span>

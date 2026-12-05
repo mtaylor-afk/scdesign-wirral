@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: guide.metaTitle ?? guide.title,
     description: guide.description,
     path: `/guides/${slug}`,
+    ogType: "article",
     noindex: guide.draft, // incomplete drafts are noindex (and excluded from the sitemap)
   });
 }

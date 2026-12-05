@@ -39,6 +39,8 @@ type PageMetaInput = {
   path: string;
   noindex?: boolean;
   image?: ShareImage;
+  /** og:type — "article" for guides and case studies (TECH-12). */
+  ogType?: "website" | "article";
 };
 
 /**
@@ -94,7 +96,13 @@ function shortHash(s: string): string {
 }
 
 /** Build per-page metadata with canonical + Open Graph + Twitter. */
-export function pageMeta({ title, description, path, noindex, image }: PageMetaInput): Metadata {
+/**
+ * Robots for an indexable page. max-image-preview:large lets Google and Discover
+ * show the project photos at full size (TECH-13, Dec 2026).
+ */
+export const INDEXABLE_ROBOTS = { index: true, follow: true, "max-image-preview": "large" } as const;
+
+export function pageMeta({ title, description, path, noindex, image, ogType }: PageMetaInput): Metadata {
   const url = absUrl(path);
   const share = image ?? ogImage;
   const fullTitle = brandedTitle(title);
@@ -106,14 +114,14 @@ export function pageMeta({ title, description, path, noindex, image }: PageMetaI
     alternates: { canonical: url },
     // Explicit per-page robots so indexability never depends on metadata-merge
     // behaviour. NEXT_PUBLIC_NOINDEX forces noindex for preview/non-prod builds.
-    robots: noindex || NOINDEX ? { index: false, follow: false } : { index: true, follow: true },
+    robots: noindex || NOINDEX ? { index: false, follow: false } : INDEXABLE_ROBOTS,
     openGraph: {
       title: fullTitle,
       description,
       url,
       siteName: site.name,
       locale: "en_GB",
-      type: "website",
+      type: ogType ?? "website",
       // Explicit on every page: a nested openGraph object replaces the parent's
       // wholesale, so an inherited file-based image only ever reached "/".
       images: [

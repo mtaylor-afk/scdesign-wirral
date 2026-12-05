@@ -21,7 +21,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
                 </span>
               ) : (
                 <>
-                  <Link href={it.path} className="hover:text-accent-strong">
+                  <Link prefetch={false} href={it.path} className="hover:text-accent-strong">
                     {it.name}
                   </Link>
                   <span aria-hidden className="text-muted-soft">

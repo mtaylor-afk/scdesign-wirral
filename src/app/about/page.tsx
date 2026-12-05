@@ -82,7 +82,9 @@ export default function AboutPage() {
                 alt={portrait.alt}
                 width={portrait.width}
                 height={portrait.height}
-                loading="lazy"
+                // The page's main image, above the fold on phone and desktop (TECH-02).
+                loading="eager"
+                fetchPriority="high"
                 decoding="async"
                 className="w-full rounded-[var(--radius-xl)] border border-line object-cover shadow-tile"
               />

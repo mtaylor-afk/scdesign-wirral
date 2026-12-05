@@ -24,7 +24,7 @@ export function ProjectCard({
   const Heading = headingLevel;
   const drawing = p.cover?.kind === "drawing";
   return (
-    <Link href={`/projects/${p.slug}`} className="group block h-full">
+    <Link prefetch={false} href={`/projects/${p.slug}`} className="group block h-full">
       <div className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-paper-card shadow-tile transition-shadow hover:shadow-tile-hover">
         {p.cover && (
           <div className={"relative aspect-[3/2] w-full " + (drawing ? "bg-white" : "bg-paper")}>

@@ -108,6 +108,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/projects/${slug}`,
     // B5: the project's own share card (label baked in for non-photos).
     image: projectShareCard(project),
+    ogType: "article",
   });
 }
 

@@ -73,7 +73,9 @@ const state = {
 /* ---------------- formatting helpers ---------------- */
 const fmt = (n) => (n === null || n === undefined ? "–" : Number(n).toLocaleString("en-GB"));
 const pct = (n) => (n === null || n === undefined ? "–" : n + "%");
-const cap = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : s);
+// "ai" is the AI-assistant channel (chatgpt.com, perplexity.ai, claude.ai…).
+const cap = (s) =>
+  s === "ai" ? "AI assistants" : s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : s;
 function dur(s) {
   s = Math.round(s || 0);
   if (s < 60) return s + "s";
@@ -1996,7 +1998,7 @@ const REF = [
     desc: "Where each visit originated.",
     rows: [
       ["referrer_host", "Browser", "google.com", "Referrers report"],
-      ["channel", "Computed", "search / social / referral / direct / paid / email", "Channel mix"],
+      ["channel", "Computed", "search / social / ai (AI assistants) / referral / direct / paid / email", "Channel mix"],
     ],
   },
   {

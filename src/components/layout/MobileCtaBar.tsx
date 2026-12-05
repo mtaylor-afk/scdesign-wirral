@@ -44,7 +44,7 @@ export function MobileCtaBar() {
           </span>
           WhatsApp
         </a>
-        <Link
+        <Link prefetch={false}
           href="/contact"
           data-conversion="contact-cta"
           aria-label="Send Sean your project idea"

@@ -113,7 +113,7 @@ export function LinkButton({
     );
   }
   return (
-    <Link href={href} className={cls} data-conversion={track}>
+    <Link prefetch={false} href={href} className={cls} data-conversion={track}>
       {children}
     </Link>
   );
@@ -253,7 +253,7 @@ export function BentoTile({
   const revealProps = reveal ? { "data-reveal": true } : {};
   if (href) {
     return (
-      <Link href={href} data-conversion={track} className={base} {...revealProps}>
+      <Link prefetch={false} href={href} data-conversion={track} className={base} {...revealProps}>
         {children}
       </Link>
     );

@@ -339,12 +339,22 @@ function parseUA(ua) {
 // Referrer channel classification
 // ---------------------------------------------------------------------------
 
+// AI assistants (AI-15, Dec 2026). Checked before search, so Gemini is not
+// counted as Google search. Matched on the whole host or a subdomain of it.
+const AI_RE =
+  /(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|copilot\.microsoft\.com|gemini\.google\.com|bard\.google\.com|meta\.ai|chat\.mistral\.ai|you\.com|phind\.com|chat\.deepseek\.com|grok\.com)$/i;
 const SEARCH_RE = /google\.|bing\.|yahoo\.|duckduckgo\.|ecosia\.|baidu\.|yandex\.|ask\.com|qwant\./i;
+// t.co and x.com are anchored to the whole host: unanchored, "t\.co" matched
+// chatgpt.com and copilot.microsoft.com, and "x\.com" matched any host ending
+// in x.com, so those visits were counted as social.
 const SOCIAL_RE =
-  /facebook\.|fb\.com|instagram\.|t\.co|twitter\.|x\.com|linkedin\.|youtube\.|youtu\.be|pinterest\.|reddit\.|tiktok\.|wa\.me|whatsapp|messenger\.|nextdoor\./i;
+  /facebook\.|fb\.com|instagram\.|(^|\.)t\.co$|twitter\.|(^|\.)x\.com$|linkedin\.|youtube\.|youtu\.be|pinterest\.|reddit\.|tiktok\.|wa\.me|whatsapp|messenger\.|nextdoor\./i;
 
 function classifyChannel(referrerHost, utm) {
   const medium = (utm && utm.medium ? String(utm.medium) : "").toLowerCase();
+  const source = (utm && utm.source ? String(utm.source) : "").toLowerCase();
+  // ChatGPT adds utm_source=chatgpt.com to the links it shows (no medium).
+  if (AI_RE.test(source)) return "ai";
   if (medium) {
     if (/cpc|ppc|paid|ad|ads|adwords/.test(medium)) return "paid";
     if (/email|newsletter/.test(medium)) return "email";
@@ -353,6 +363,7 @@ function classifyChannel(referrerHost, utm) {
     if (/organic|search/.test(medium)) return "search";
   }
   if (!referrerHost) return "direct";
+  if (AI_RE.test(referrerHost)) return "ai";
   if (SEARCH_RE.test(referrerHost)) return "search";
   if (SOCIAL_RE.test(referrerHost)) return "social";
   return "referral";
