@@ -7,19 +7,20 @@ import { CTASection } from "@/components/ui/CTASection";
 import { FAQList } from "@/components/ui/FAQItem";
 import { JsonLd } from "@/components/JsonLd";
 import { generalFaqs } from "@/lib/faqs";
-import { pageMeta, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, faqJsonLd } from "@/lib/seo";
 
 // Planning / PD / building-regs / conservation FAQs (incl. the house-feature ones).
 const guideFaqs = generalFaqs.filter((f) =>
   ["planning", "permitted-development", "building-regs", "conservation"].includes(f.category)
 );
 
-export const metadata = pageMeta({
+const META = {
   title: "Homeowners Guide — Do I Need Planning Permission?",
   description:
     "An interactive guide for Wirral homeowners: click a porch, dormer, extension, garage or garden room to see if it usually needs planning permission (England).",
   path: "/homeowners-guide",
-});
+};
+export const metadata = pageMeta(META);
 
 // Permitted-development quick-reference (England, householder). Hedged guidance.
 const pdRows: { project: string; planning: string }[] = [
@@ -48,13 +49,11 @@ export default function HomeownersGuidePage() {
   return (
     <>
       <JsonLd
-        data={[
-          breadcrumbJsonLd([
-            { name: "Home", path: "/" },
-            { name: "Homeowners Guide", path: "/homeowners-guide" },
-          ]),
-          faqJsonLd(guideFaqs),
-        ]}
+        data={pageGraph({
+          ...META,
+          crumbs: [{ name: "Home", path: "/" }, { name: "Homeowners Guide", path: "/homeowners-guide" }],
+          nodes: [faqJsonLd(guideFaqs, "/homeowners-guide")],
+        })}
       />
 
       <Section tone="card" className="pt-16">

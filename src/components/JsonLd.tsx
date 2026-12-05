@@ -38,24 +38,30 @@ function escapeForScript(input: string): string {
 }
 
 /**
- * An array is written as one script per object, never as a top-level JSON
- * array. Google reads both forms identically, but scripts that read the page's
- * structured data (seen from a Safari add-on, Sep–Oct 2026) do
- * `block["@context"].toLowerCase()` on each block and crash on an array, which
- * has no "@context" of its own. One object per block gives every reader the
- * shape it expects; the objects themselves are unchanged.
+ * An array is written as ONE script holding a single object with "@context" and
+ * "@graph" (SD-06, Dec 2026): the page's nodes link to each other and to the
+ * site-wide nodes by @id. Each node's own "@context" is dropped inside the graph.
+ *
+ * It is never written as a top-level JSON array: Google reads both forms, but
+ * scripts that read the page's structured data (seen from a Safari add-on,
+ * Sep–Oct 2026) do `block["@context"].toLowerCase()` on each block and crash on
+ * an array, which has no "@context" of its own. A @graph object has one.
  */
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
-  const items = Array.isArray(data) ? data : [data];
+  const payload = Array.isArray(data)
+    ? {
+        "@context": "https://schema.org",
+        "@graph": data.map((node) => {
+          const rest = { ...node };
+          delete rest["@context"];
+          return rest;
+        }),
+      }
+    : data;
   return (
-    <>
-      {items.map((item, i) => (
-        <script
-          key={i}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: escapeForScript(JSON.stringify(item)) }}
-        />
-      ))}
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: escapeForScript(JSON.stringify(payload)) }}
+    />
   );
 }

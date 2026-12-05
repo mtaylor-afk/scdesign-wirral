@@ -10,14 +10,15 @@ import { getService } from "@/lib/services";
 import { serviceAreaRegions, townLink } from "@/lib/serviceAreas";
 import { Picture, SIZES } from "@/components/ui/Picture";
 import { site } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, itemListJsonLd, nodeId } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "Areas Covered — Wirral, Cheshire & Merseyside",
   description:
     "Architectural design for homes across Wirral, Liverpool, Cheshire, Warrington and North Wales — from Wallasey, Birkenhead and Heswall to Chester and Wrexham.",
   path: "/areas",
-});
+};
+export const metadata = pageMeta(META);
 
 /**
  * Area card — Sean's brief asks for a strong local image, the town name, a
@@ -118,10 +119,21 @@ export default function AreasPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Areas", path: "/areas" },
-        ])}
+        data={pageGraph({
+          ...META,
+          type: "CollectionPage",
+          crumbs: [{ name: "Home", path: "/" }, { name: "Areas", path: "/areas" }],
+          mainEntity: nodeId("/areas", "list"),
+          nodes: [
+            itemListJsonLd(
+              "/areas",
+              "Areas we cover",
+              [...coreLocations, ...widerLocations]
+                .filter((l) => !l.noindex)
+                .map((l) => ({ name: l.name, path: `/areas/${l.slug}` }))
+            ),
+          ],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

@@ -14,7 +14,7 @@ import { services, getService } from "@/lib/services";
 import { guides } from "@/lib/guides";
 import { locations } from "@/lib/locations";
 import { cta } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, nodeId, serviceJsonLd, faqJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -92,15 +92,21 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   return (
     <>
       <JsonLd
-        data={[
-          breadcrumbJsonLd([
+        data={pageGraph({
+          path: `/services/${slug}`,
+          title: service.title,
+          description: service.blurb,
+          crumbs: [
             { name: "Home", path: "/" },
             { name: "Services", path: "/services" },
             { name: service.title, path: `/services/${slug}` },
-          ]),
-          serviceJsonLd(service.title, service.blurb, `/services/${slug}`, service.serviceType),
-          faqJsonLd(service.faqs),
-        ]}
+          ],
+          mainEntity: nodeId(`/services/${slug}`, "service"),
+          nodes: [
+            serviceJsonLd(service.title, service.blurb, `/services/${slug}`, service.serviceType),
+            faqJsonLd(service.faqs, `/services/${slug}`),
+          ],
+        })}
       />
 
       <Section tone="card" className="pt-16">
@@ -296,7 +302,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                     const g = guides.find((gg) => `/guides/${gg.slug}` === href);
                     const label = g
                       ? (g.navLabel ?? g.title)
-                      : href.replace(/^\//, "").replace(/-/g, " ").replace(/\//g, " · ");
+                      : href === "/cost-estimate"
+                        ? "Extension & loft cost estimate"
+                        : href.replace(/^\//, "").replace(/-/g, " ").replace(/\//g, " · ");
                     return (
                       <li key={href}>
                         <Link

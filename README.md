@@ -84,8 +84,8 @@ private bucket → short-lived signed URL → result UI (before/after, download,
 
 ## Pre-launch checklist (outstanding client decisions)
 
-- [ ] Confirm ARB registration status (use of the bare title "architect").
-- [x] Address published: 20 Ripon Road, Wallasey, CH45 6TR (`addressIsPublic = true`). Registered office (Liverpool) differs — shown only in the footer/legal disclosure line.
+- [x] Title: Sean is a Chartered Architectural Technologist (MCIAT). Never use the protected title "architect" for him or the business.
+- [x] No street address published (service-area business). The Liverpool registered office is shown only in the footer/legal disclosure line.
 - [ ] Supply real project photos to replace clearly-marked placeholders.
 - [ ] Confirm Resend sender domain + verify it.
 - [ ] Confirm Plausible domain + Turnstile keys.

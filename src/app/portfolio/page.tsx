@@ -6,14 +6,15 @@ import { WorkGallery } from "@/components/ui/WorkGallery";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
 import { portfolioImages, wi, type WorkImage } from "@/lib/media";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "Design Visualisations & Concept Examples — Wirral",
   description:
     "Sean's design visualisations for extensions, garden rooms and conversions, plus illustrative AI before/after concepts — clearly labelled, not completed builds.",
   path: "/portfolio",
-});
+};
+export const metadata = pageMeta(META);
 
 // AI before/after example outputs — illustrative ONLY, never presented as SC's
 // own completed projects. Real project case studies live on /projects.
@@ -67,10 +68,11 @@ export default function PortfolioPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Design visualisations", path: "/portfolio" },
-        ])}
+        data={pageGraph({
+          ...META,
+          type: "CollectionPage",
+          crumbs: [{ name: "Home", path: "/" }, { name: "Design visualisations", path: "/portfolio" }],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

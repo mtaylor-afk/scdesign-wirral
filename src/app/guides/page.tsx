@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
 import { guides, guideCategories, type Guide } from "@/lib/guides";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, itemListJsonLd, nodeId } from "@/lib/seo";
 
 // Short badge labels per section (the full category labels are too long for a chip).
 const categoryBadge: Record<NonNullable<Guide["category"]>, string> = {
@@ -16,21 +16,33 @@ const categoryBadge: Record<NonNullable<Guide["category"]>, string> = {
   "local-buying": "Local & buying",
 };
 
-export const metadata = pageMeta({
+const META = {
   title: "Guides — Planning, Building Regs & Home Design in Wirral",
   description:
     "Plain-English guides for Wirral homeowners on planning permission, building regulations, design costs, conservation areas and choosing the right help.",
   path: "/guides",
-});
+};
+export const metadata = pageMeta(META);
 
 export default function GuidesPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Guides", path: "/guides" },
-        ])}
+        data={pageGraph({
+          ...META,
+          type: "CollectionPage",
+          crumbs: [{ name: "Home", path: "/" }, { name: "Guides", path: "/guides" }],
+          mainEntity: nodeId("/guides", "list"),
+          nodes: [
+            itemListJsonLd(
+              "/guides",
+              "Homeowner guides",
+              guides
+                .filter((g) => !g.draft)
+                .map((g) => ({ name: g.navLabel ?? g.title, path: `/guides/${g.slug}` }))
+            ),
+          ],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

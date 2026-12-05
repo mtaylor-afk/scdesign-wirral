@@ -27,38 +27,40 @@ export function CTASection({
   ctaHref?: string;
 }) {
   return (
-    <Section tone="ink">
-      <Container className="text-center">
-        <h2 className="mx-auto max-w-2xl text-balance text-3xl text-paper sm:text-4xl">
-          {heading}
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-pretty text-paper/70">{sub}</p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <LinkButton href={ctaHref} variant="primary" size="lg" track={track}>
-            {primaryLabel}
-          </LinkButton>
-          {/* Same size and same red as the primary, sitting alongside it —
+    <aside aria-label="Contact Sean">
+      <Section tone="ink">
+        <Container className="text-center">
+          <h2 className="mx-auto max-w-2xl text-balance text-3xl text-paper sm:text-4xl">
+            {heading}
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-pretty text-paper/70">{sub}</p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <LinkButton href={ctaHref} variant="primary" size="lg" track={track}>
+              {primaryLabel}
+            </LinkButton>
+            {/* Same size and same red as the primary, sitting alongside it —
               Sean's brief asks for this on every page. */}
-          <LinkButton
-            href={cta.visualiser.href}
-            variant="primary"
-            size="lg"
-            track="visualiser-start"
-          >
-            {cta.visualiser.label}
-          </LinkButton>
-          <LinkButton
-            href={whatsappLink(defaultWhatsAppMessage)}
-            variant="light"
-            size="lg"
-            external
-            track="whatsapp-click"
-          >
-            {cta.whatsapp.label}
-          </LinkButton>
-        </div>
-        <p className="mt-5 text-sm text-paper/60">{CTA_MICROCOPY}</p>
-      </Container>
-    </Section>
+            <LinkButton
+              href={cta.visualiser.href}
+              variant="primary"
+              size="lg"
+              track="visualiser-start"
+            >
+              {cta.visualiser.label}
+            </LinkButton>
+            <LinkButton
+              href={whatsappLink(defaultWhatsAppMessage)}
+              variant="light"
+              size="lg"
+              external
+              track="whatsapp-click"
+            >
+              {cta.whatsapp.label}
+            </LinkButton>
+          </div>
+          <p className="mt-5 text-sm text-paper/60">{CTA_MICROCOPY}</p>
+        </Container>
+      </Section>
+    </aside>
   );
 }

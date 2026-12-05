@@ -69,7 +69,7 @@ export function Nav() {
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6 lg:px-8"
         aria-label="Primary"
       >
-        <Link
+        <Link prefetch={false}
           href="/"
           className="flex items-center gap-2"
           aria-label="SC Design Wirral — home"
@@ -93,7 +93,7 @@ export function Nav() {
             if (!item.children) {
               return (
                 <li key={item.href}>
-                  <Link
+                  <Link prefetch={false}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
@@ -153,12 +153,15 @@ export function Nav() {
                 <div
                   id={panelId}
                   hidden={!isOpen}
-                  className="absolute left-0 top-full z-50 min-w-56 rounded-xl border border-line bg-paper p-2 shadow-card-hover"
+                  className={cn(
+                    "absolute left-0 top-full z-50 rounded-xl border border-line bg-paper p-2 shadow-card-hover",
+                    item.children.length > 12 ? "w-[28rem]" : "min-w-56"
+                  )}
                 >
-                  <ul>
+                  <ul className={item.children.length > 12 ? "grid grid-cols-2 gap-x-1" : undefined}>
                     {item.children.map((c) => (
                       <li key={c.href}>
-                        <Link
+                        <Link prefetch={false}
                           href={c.href}
                           aria-current={pathname === c.href ? "page" : undefined}
                           onClick={() => setMenu(null)}
@@ -176,7 +179,7 @@ export function Nav() {
         </ul>
 
         <div className="hidden lg:block">
-          <Link
+          <Link prefetch={false}
             href={cta.primary.href}
             className="inline-flex h-10 items-center rounded-full bg-accent-strong px-5 text-sm font-medium text-white transition-colors hover:bg-accent-deep min-[1152px]:whitespace-nowrap"
           >
@@ -213,7 +216,7 @@ export function Nav() {
             const active = isActive(item.href);
             return (
               <li key={item.href}>
-                <Link
+                <Link prefetch={false}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
@@ -232,7 +235,7 @@ export function Nav() {
                         const cActive = isActive(c.href);
                         return (
                           <li key={c.href}>
-                            <Link
+                            <Link prefetch={false}
                               href={c.href}
                               aria-current={cActive ? "page" : undefined}
                               className={cn(
@@ -252,7 +255,7 @@ export function Nav() {
             );
           })}
           <li>
-            <Link
+            <Link prefetch={false}
               href="/contact"
               aria-current={isActive("/contact") ? "page" : undefined}
               className={cn(
@@ -265,7 +268,7 @@ export function Nav() {
             </Link>
           </li>
           <li className="pt-2">
-            <Link
+            <Link prefetch={false}
               href={cta.primary.href}
               className="block rounded-full bg-accent-strong px-5 py-3 text-center text-base font-medium text-white transition-colors hover:bg-accent-deep"
               onClick={() => setOpen(false)}

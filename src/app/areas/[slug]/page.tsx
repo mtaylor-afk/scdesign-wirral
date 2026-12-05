@@ -10,10 +10,11 @@ import { services, getService } from "@/lib/services";
 import { guides } from "@/lib/guides";
 import { ReviewCta } from "@/components/ui/ReviewCta";
 import { RelatedProjects } from "@/components/ui/RelatedProjects";
-import { projectsForArea, publishedProjects, type Project } from "@/lib/projects";
+import { projectsForArea, publishedProjects, spreadByTown, type Project } from "@/lib/projects";
+import { councilForTown, COUNCILS } from "@/lib/serviceAreas";
 import { Picture, SIZES } from "@/components/ui/Picture";
 import { cta, site } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, nodeId, serviceJsonLd, faqJsonLd, siteUrl } from "@/lib/seo";
 
 export function generateStaticParams() {
   return locations.map((l) => ({ slug: l.slug }));
@@ -59,17 +60,34 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   // to a missing page.
   const featuredSlug = loc.featured?.project;
   const featured =
-    featuredSlug && publishedProjects.some((p) => p.slug === featuredSlug) ? loc.featured : undefined;
+    featuredSlug && publishedProjects.some((p) => p.slug === featuredSlug)
+      ? loc.featured
+      : undefined;
   const contactHref = `/contact?source_type=area&area=${slug}`;
 
-  // Relevant services: explicit list if set, else all.
-  const relevant = (loc.relevantServices?.map(getService).filter(Boolean) as typeof services) ?? services;
+  // Relevant services: explicit list if set, else all. Planning and
+  // building-regulations drawings apply everywhere, so they are always listed
+  // (CL-12, Dec 2026: several area pages promised them but never linked them).
+  const relevantSlugs = loc.relevantServices
+    ? [
+        ...loc.relevantServices,
+        ...["planning-drawings-wirral", "building-regulations-drawings-wirral"].filter(
+          (s) => !loc.relevantServices!.includes(s)
+        ),
+      ]
+    : undefined;
+  const relevant = (relevantSlugs?.map(getService).filter(Boolean) as typeof services) ?? services;
 
   // Genuine case studies in this area (from Project.relatedAreas). When there
   // are none, fall back to the nearest areas in loc.nearby order (G1, Dec 2026
   // review) — labelled honestly as "nearest", and each card shows its own town.
-  const exactProjects = projectsForArea(slug);
-  let localProjects: Project[] = exactProjects;
+  // Every local case study (CL-04): six cards, one per neighbourhood first, and
+  // the rest as links. The featured project is already in the hero.
+  const exactProjects = projectsForArea(slug, Number.POSITIVE_INFINITY).filter(
+    (p) => p.slug !== featured?.project
+  );
+  let localProjects: Project[] = spreadByTown(exactProjects, 6);
+  const moreLocalProjects = exactProjects.filter((p) => !localProjects.includes(p));
   if (exactProjects.length === 0) {
     // Round-robin across the nearby areas (one project from each in turn) so a
     // single busy neighbour does not fill every slot.
@@ -90,16 +108,27 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const projectsAreLocal = exactProjects.length > 0;
 
   // Nearby: explicit list if set, else first few other areas.
-  const nearby = (loc.nearby
-    ?.map((s) => locations.find((l) => l.slug === s))
-    .filter(Boolean) as typeof locations) ?? locations.filter((l) => l.slug !== slug).slice(0, 6);
+  const nearby =
+    (loc.nearby
+      ?.map((s) => locations.find((l) => l.slug === s))
+      .filter(Boolean) as typeof locations) ?? locations.filter((l) => l.slug !== slug).slice(0, 6);
 
-  // Cornerstone homeowner guides linked from every area page.
+  // Guides chosen by council (CL-12): the general guides everywhere, and the
+  // Wirral Council guides only on pages for towns Wirral Council covers.
+  const isWirralCouncil = councilForTown(loc.name) === COUNCILS.wirral;
   const guideSlugs = [
     "do-i-need-planning-permission-for-an-extension",
     "do-i-need-building-regulations-approval",
     "what-drawings-do-builders-need",
-    "conservation-area-extensions-wirral",
+    ...(isWirralCouncil
+      ? [
+          "conservation-area-extensions-wirral",
+          "check-wirral-conservation-area-map",
+          "wirral-pre-application-advice-home-extension",
+          "wirral-householder-planning-application-drawings-checklist",
+          "full-plans-vs-building-notice-wirral",
+        ]
+      : []),
   ];
   const helpfulGuides = guideSlugs
     .map((s) => guides.find((g) => g.slug === s))
@@ -108,21 +137,33 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       <JsonLd
-        data={[
-          breadcrumbJsonLd([
+        data={pageGraph({
+          path: `/areas/${slug}`,
+          title: `Architectural design in ${loc.name}`,
+          description: loc.intro,
+          crumbs: [
             { name: "Home", path: "/" },
             { name: "Areas", path: "/areas" },
             { name: loc.name, path: `/areas/${slug}` },
-          ]),
-          serviceJsonLd(
-            `Architectural design in ${loc.name}`,
-            loc.intro,
-            `/areas/${slug}`,
-            "Architectural design",
-            loc.name
-          ),
-          faqJsonLd(loc.faqs),
-        ]}
+          ],
+          mainEntity: nodeId(`/areas/${slug}`, "service"),
+          // The image the hero actually shows: the featured project's photo, else the town photo.
+          ...(featured
+            ? { image: `${siteUrl}${featured.image.src}` }
+            : loc.image
+              ? { image: `${siteUrl}${loc.image.src}` }
+              : {}),
+          nodes: [
+            serviceJsonLd(
+              `Architectural design in ${loc.name}`,
+              loc.intro,
+              `/areas/${slug}`,
+              "Architectural design",
+              loc.name
+            ),
+            faqJsonLd(loc.faqs, `/areas/${slug}`),
+          ],
+        })}
       />
 
       <Section tone="card" className="pt-16">
@@ -226,7 +267,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           <p className="text-pretty text-lg text-muted">{loc.local}</p>
           <Prose heading={`Homes in ${loc.name}`} paras={loc.propertyContext} />
           <Prose heading="Local planning context" paras={loc.localPlanning} />
-          {loc.sections?.map((s) => <Prose key={s.heading} heading={s.heading} paras={s.body} />)}
+          {loc.sections?.map((s) => (
+            <Prose key={s.heading} heading={s.heading} paras={s.body} />
+          ))}
           <div>
             <h2 className="text-xl">How we help in {loc.name}</h2>
             <ul className="mt-4 space-y-2">
@@ -315,7 +358,13 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           studies makes that possible for the first time. */}
       <RelatedProjects
         projects={localProjects}
-        heading={projectsAreLocal ? `Projects in and around ${loc.name}` : `Our nearest projects to ${loc.name}`}
+        more={projectsAreLocal ? moreLocalProjects : []}
+        moreHeading={`More case studies in ${loc.name}`}
+        heading={
+          projectsAreLocal
+            ? `Projects in and around ${loc.name}`
+            : `Our nearest projects to ${loc.name}`
+        }
         intro={
           projectsAreLocal
             ? `Real SC Design Wirral case studies near ${loc.name} — the brief, the design response and the drawings prepared.`

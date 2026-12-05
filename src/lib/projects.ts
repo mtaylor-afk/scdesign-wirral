@@ -305,43 +305,121 @@ export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
 }
 
-/**
- * Case studies to show on a service page — the "few clickable links from the
- * projects page" Sean's brief asks for on nearly every service. Reads
- * `relatedServices`, which was already on every project but had nothing using
- * it. Order follows the published order, so the strongest work comes first.
- */
-export function projectsForService(serviceSlug: string, limit = 3): Project[] {
-  return publishedProjects
-    .filter((p) => p.relatedServices?.includes(serviceSlug))
-    .slice(0, limit);
+/** "Liscard, Wallasey" → "liscard": the town a case study is filed under. */
+function townKey(p: Project): string {
+  return p.town.replace(/,.*$/, "").trim().toLowerCase();
 }
 
-/** Case studies in or near a given area — used at the foot of an area page. */
+/**
+ * Spread a list across towns — one project from each town in turn, keeping the
+ * published order within a town — so a busy town does not fill every slot
+ * (CL-04, Dec 2026: every money page used to show the same three Wallasey
+ * Village jobs).
+ */
+export function spreadByTown(list: Project[], limit = Number.POSITIVE_INFINITY): Project[] {
+  const groups = new Map<string, Project[]>();
+  for (const p of list) {
+    const k = townKey(p);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(p);
+  }
+  const out: Project[] = [];
+  for (let round = 0; out.length < limit; round++) {
+    let added = false;
+    for (const g of groups.values()) {
+      if (g[round] && out.length < limit) {
+        out.push(g[round]);
+        added = true;
+      }
+    }
+    if (!added) break;
+  }
+  return out;
+}
+
+/**
+ * Case studies to show on a service page — the "few clickable links from the
+ * projects page" Sean's brief asks for on nearly every service. Up to six, one
+ * per town first, so the page carries real local evidence from across the area.
+ */
+export function projectsForService(serviceSlug: string, limit = 6): Project[] {
+  return spreadByTown(
+    publishedProjects.filter((p) => p.relatedServices?.includes(serviceSlug)),
+    limit
+  );
+}
+
+/**
+ * Case studies to show as examples on a guide (CONT-09). The guides are written
+ * for homeowners, so only home projects (extensions, lofts, garage conversions)
+ * are used, narrowed to the guide's subject where it has one; the conservation
+ * guides use the Port Sunlight survey. The list is rotated by the guide's slug
+ * BEFORE the one-per-town spread, so the picks come from different towns and
+ * still vary from guide to guide.
+ */
+export function projectsForGuide(
+  g: { slug: string; ctaService?: string; category?: string },
+  limit = 3
+): Project[] {
+  const s = g.slug;
+  const svc = g.ctaService?.replace(/^\/services\//, "");
+  const isHome = (p: Project) => projectCategories(p).some((c) => c !== "other");
+  let fits: (p: Project) => boolean;
+  if (/conservation/.test(s)) fits = (p) => p.slug === "port-sunlight-measured-survey";
+  else if (/loft/.test(s)) fits = (p) => projectCategories(p).includes("loft-conversions");
+  else if (/garage/.test(s)) fits = (p) => projectCategories(p).includes("garage-conversions");
+  else if (svc && !GENERIC_SERVICES.has(svc))
+    fits = (p) => isHome(p) && Boolean(p.relatedServices?.includes(svc));
+  else fits = isHome;
+  const all = publishedProjects.filter(fits);
+  if (all.length === 0) return [];
+  const start = slugHash(s) % all.length;
+  return spreadByTown([...all.slice(start), ...all.slice(0, start)], limit);
+}
+
+/** Case studies in a given area (Project.relatedAreas), in published order. */
 export function projectsForArea(areaSlug: string, limit = 3): Project[] {
   return publishedProjects.filter((p) => p.relatedAreas?.includes(areaSlug)).slice(0, limit);
 }
 
+/** The two drawing services nearly every project carries — too generic to match on. */
+export const GENERIC_SERVICES = new Set(["planning-drawings-wirral", "building-regulations-drawings-wirral"]);
+
 /**
- * Other case studies to show at the foot of one — same service first, then the
- * same project type, so a visitor reading about a loft conversion is offered
- * more loft conversions rather than a random commercial fit-out.
+ * Other case studies to show at the foot of one (CONT-16, Dec 2026): the same
+ * kind of project first (extension / loft / garage / other), then a shared
+ * specific service (ignoring the two drawing services nearly every project
+ * has), then the same project type — so a loft conversion offers more loft
+ * conversions, not a social club. The generic services are only a last resort.
  */
 export function relatedCaseStudies(project: Project, limit = 3): Project[] {
   const others = publishedProjects.filter((p) => p.slug !== project.slug);
-  const sameService = others.filter((p) =>
-    p.relatedServices?.some((s) => project.relatedServices?.includes(s))
-  );
-  const sameType = others.filter(
-    (p) => p.projectType === project.projectType && !sameService.includes(p)
-  );
-  const pool = [...sameService, ...sameType];
-  if (pool.length <= limit) return pool;
+  const cats = projectCategories(project);
+  const specific = (project.relatedServices ?? []).filter((s) => !GENERIC_SERVICES.has(s));
+  const score = (p: Project) =>
+    (projectCategories(p).some((c) => cats.includes(c)) ? 4 : 0) +
+    (p.relatedServices?.some((s) => specific.includes(s)) ? 2 : 0) +
+    (p.projectType === project.projectType ? 1 : 0);
   // Rotate the start point deterministically by slug so every relevant case
   // study gets a fair share of "More projects like this" links (SEO audit 8.6),
   // instead of every page pointing at the same first three.
-  const start = slugHash(project.slug) % pool.length;
-  return [...pool.slice(start), ...pool.slice(0, start)].slice(0, limit);
+  const rotate = (list: Project[]) => {
+    if (list.length === 0) return list;
+    const start = slugHash(project.slug) % list.length;
+    return [...list.slice(start), ...list.slice(0, start)];
+  };
+  const sameKind = others.filter((p) => score(p) >= 4);
+  if (sameKind.length >= limit) return rotate(sameKind).slice(0, limit);
+  // Not enough of the same kind: keep them all, then the closest of the rest
+  // (a shared specific service or type, then a shared generic service).
+  const extra = others
+    .filter(
+      (p) =>
+        !sameKind.includes(p) &&
+        (score(p) > 0 || p.relatedServices?.some((s) => project.relatedServices?.includes(s)))
+    )
+    .sort((a, b) => score(b) - score(a));
+  return [...sameKind, ...extra].slice(0, limit);
 }
 
 /** Filter categories for the /projects hub (D1). A project can sit in several. */

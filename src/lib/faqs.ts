@@ -56,7 +56,7 @@ export const generalFaqs: Faq[] = [
   {
     category: "planning",
     q: "How long does planning permission take?",
-    a: "For a straightforward householder application the council's target is eight weeks from validation, and most Wirral decisions land in that window. Allow time before that for the measured survey, the design and preparing the application, and a little longer if the council asks for amendments or your property sits in a conservation area. We'll give you a realistic timeline for your project at the first conversation.",
+    a: "For a straightforward householder application the council's target is eight weeks from validation (the date the council accepts the application as complete). Allow time before that for the measured survey, the design and preparing the application, and a little longer if the council asks for amendments or your property sits in a conservation area. We'll give you a realistic timeline for your project at the first conversation.",
   },
 
   /* Permitted development */

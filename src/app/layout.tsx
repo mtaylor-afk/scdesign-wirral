@@ -10,7 +10,7 @@ import { ClickTracking } from "@/components/ClickTracking";
 import { ErrorTracking } from "@/components/ErrorTracking";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { JsonLd } from "@/components/JsonLd";
-import { localBusinessJsonLd, webSiteJsonLd, siteUrl } from "@/lib/seo";
+import { siteJsonLd, siteUrl, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { NOINDEX } from "@/lib/base";
 
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   authors: [{ name: site.name }],
   // Indexing is controlled explicitly via NEXT_PUBLIC_NOINDEX (set only for
   // preview / non-production builds). The live own-domain deploy is indexable.
-  robots: NOINDEX ? { index: false, follow: false } : { index: true, follow: true },
+  robots: NOINDEX ? { index: false, follow: false } : INDEXABLE_ROBOTS,
   // Favicon set lives in public/ (favicon.ico — the correct SC logo, 7 sizes —
   // plus apple-touch-icon.png at 180×180). Emits exactly:
   //   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" className={`${playfair.variable} ${inter.variable}`}>
       <body>
-        <JsonLd data={[localBusinessJsonLd(), webSiteJsonLd()]} />
+        <JsonLd data={siteJsonLd()} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"

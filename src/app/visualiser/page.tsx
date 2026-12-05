@@ -3,25 +3,26 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { VisualiserApp } from "@/components/visualiser/VisualiserApp";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph } from "@/lib/seo";
 import { withBase } from "@/lib/base";
 import { cta } from "@/lib/site";
 
-export const metadata = pageMeta({
+const META = {
   title: "Extension Concept Visualiser — Wirral",
   description:
     "Upload a photo of your home and create an AI concept to explore ideas before speaking to Sean. Concept only — not an architectural drawing or planning advice.",
   path: "/visualiser",
-});
+};
+export const metadata = pageMeta(META);
 
 export default function VisualiserPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Visualiser", path: "/visualiser" },
-        ])}
+        data={pageGraph({
+          ...META,
+          crumbs: [{ name: "Home", path: "/" }, { name: "Visualiser", path: "/visualiser" }],
+        })}
       />
       <Section tone="card" className="pt-8">
         <Container className="max-w-3xl">

@@ -8,16 +8,18 @@ import {
   publishedProjects as projects,
   projectCategories,
   projectCategoryLabels,
+  caseStudyTitle,
   type ProjectCategory,
 } from "@/lib/projects";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, itemListJsonLd, nodeId } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "Projects & Portfolio — Architectural Design Wirral",
   description:
     "Architectural design case studies across Wirral and Merseyside: extensions, loft and garage conversions and garden rooms, with the brief, design and drawings.",
   path: "/projects",
-});
+};
+export const metadata = pageMeta(META);
 
 export default function ProjectsPage() {
   const cats = new Map(projects.map((p) => [p.slug, projectCategories(p)]));
@@ -33,10 +35,19 @@ export default function ProjectsPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Projects & Portfolio", path: "/projects" },
-        ])}
+        data={pageGraph({
+          ...META,
+          type: "CollectionPage",
+          crumbs: [{ name: "Home", path: "/" }, { name: "Projects & Portfolio", path: "/projects" }],
+          mainEntity: nodeId("/projects", "list"),
+          nodes: [
+            itemListJsonLd(
+              "/projects",
+              "Case studies",
+              projects.map((p) => ({ name: caseStudyTitle(p), path: `/projects/${p.slug}` }))
+            ),
+          ],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">
@@ -49,8 +60,8 @@ export default function ProjectsPage() {
           <h1 className="text-balance text-4xl sm:text-5xl">Projects and Portfolio</h1>
           <p className="mt-5 text-pretty text-lg text-muted">
             Explore our portfolio of architectural design projects across Wirral and Merseyside.
-            From loft conversions, house extensions and bespoke garden rooms to garage conversions
-            and feasibility studies. Each case study demonstrates our approach to considered design,
+            From house extensions, loft conversions and garage conversions to changes of use, a
+            listed-building survey and new community and commercial buildings. Each case study demonstrates our approach to considered design,
             detailed architectural drawings and creating practical, well-designed spaces tailored to
             our clients&apos; homes.
           </p>

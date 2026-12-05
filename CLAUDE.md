@@ -360,6 +360,61 @@ the Cloudflare dashboard). Title, description, canonical, robots, H1 and breadcr
   `contact_form_submitted` / `contact_form_success`. Only `mode: online` / `backup_email` successes
   mean Sean was notified; `mailto_fallback` does not (the admin still counts it as an enquiry).
 
+## SEO + AI-findability phase 1 (Dec 2026, branch `seo-ai-phase1`, PREVIEW — merge only on owner approval)
+From the Dec 2026 full-site audit (plan: `SC-Design-Wirral-SEO-and-AI-plan-Dec-2026.md`, kept outside the repo).
+Only the items that need no owner input and can't hurt current rankings: **titles, meta descriptions,
+canonicals and share images are unchanged on every indexable page.** Roll back with `git revert -m 1 <merge>`
+or the Cloudflare dashboard.
+- **Structured data is one linked graph.** `JsonLd` renders an ARRAY as one script `{ "@context", "@graph" }`
+  (never a top-level array: a Safari add-on crashes on that). The layout defines `siteJsonLd()`: WebSite
+  `#website`, the business `#business` (legalName, alternateName "SC Design Wirral", Companies House
+  identifier + register page in sameAs, foundingDate 2018-08-10, contactPoint, a design-only
+  `disambiguatingDescription`, logo ImageObject, offer catalog generated from `services.ts`), a compact
+  Sean (`/about/#sean-corser`, honorificSuffix MCIAT, memberOf CIAT) and CIAT `#ciat`. Every page uses
+  `pageGraph({ ...META, crumbs, nodes })`: a WebPage `#webpage` linked to its `#breadcrumb` and main
+  entity (`#service`, `#article`, `#faq`, `#list`). Hubs are CollectionPages with an ItemList.
+  `name` stays the legal name (= the Google Business Profile name). Never Review/AggregateRating or an address.
+- **Councils:** `serviceAreas.ts` regions carry `council` + `councilOverrides`; `councilForTown()` /
+  `servedCouncils()` drive areaServed (business: the 9 authorities; area pages and case studies: the
+  town inside its council). Neston, Parkgate, Little Neston, Willaston and "South Wirral" are Cheshire West
+  and Chester. Add a town → check its council.
+- **`npm run seo:check`** also fails on: unparseable JSON-LD, review/rating or address markup, "architect"
+  in Person/business text, no `#business`, FAQ text not visible on the page, a breadcrumb not ending at the
+  canonical, non-ISO dates, non-https sameAs, unresolved site-wide `@id`s, an "N+ years" figure other than
+  `site.yearsExperience`, and a broken or missing link in `llms.txt`.
+- **`/llms.txt` is GENERATED** (`src/app/llms.txt/route.ts`, static) from site/services/locations/guides/
+  projects: every guide and case study (by town). Never recreate `public/llms.txt` (it would collide).
+  Bump its `UPDATED` constant when you change the hand-written wording. `public/llms.html` (/llms) is still
+  hand-kept: keep its rating wording and date in step.
+- **FAQs are native `<details>/<summary>`** (`FAQItem`, a server component). Answers are in the page
+  without `hidden`, so AI tools, find-in-page and screen readers reach them. Don't go back to a
+  `hidden` div.
+- **Internal links:** the Local Areas menu lists all 15 core towns (two columns on desktop); service
+  pages show up to 6 case studies, one per town first (`spreadByTown`); area pages show 6 cards plus
+  every other local case study as links; Wirral Council guides only on Wirral-council towns; guides show
+  "Examples from our projects" (`projectsForGuide`: home projects only, one per town), and HOME case
+  studies show "Guides for this kind of project" (not commercial/community/survey jobs: the guides are
+  written for homeowners);
+  "More projects like this" matches the kind of project first (ignores the two generic drawing services).
+  `Location.alsoCovers` (Hoylake → Meols) lets a case study link the page that covers its town.
+- **Case studies:** the town is in the H1 where it is a real place; a "Project facts" `<dl>` states the
+  design-only role on every stage.
+- **Technical:** `prefetch={false}` on nav/footer/breadcrumb/card/button links (no background RSC
+  fetches); `/_next/static/*` cached a year (immutable); `max-image-preview:large` on indexable pages
+  (`INDEXABLE_ROBOTS`); og:type `article` on guides/case studies; footer column titles are `<p>`, not H2;
+  the About portrait loads eagerly; 404 has a "Page not found" title and only noindex.
+- **Analytics:** new channel `ai` ("AI assistants" in the admin) for chatgpt.com, perplexity.ai,
+  claude.ai, copilot.microsoft.com, gemini.google.com etc. or `utm_source=chatgpt.com`, checked before
+  search. `t.co` / `x.com` are matched on the whole host (they used to catch chatgpt.com and
+  copilot.microsoft.com as social).
+- **Repo docs:** the superseded published street address, "architect approved" and the ARB open item were
+  removed from CLAUDE.md, README.md, LOCAL_SEO_CHECKLIST.md and the planning docs (they are still in git
+  history while the repo is public).
+- **Deliberately not done (owner input or Search Console first):** home definition sentence, retitles/merges,
+  fees and timescales content, the TailoredQuote footer link's rel, portfolio clean-up, swapping "Socials"
+  for "Reviews" in the menu (Sean's order), town photos as area share images (Sean wanted the brand card),
+  sitemap lastmod, more prominence for the 5 wider areas.
+
 ## ⭐ SEAN'S WEBSITE BRIEF — gap-closure (Sep 2026)
 Sean's brief (`Matt Website page.docx`, June 2026) was mostly built in June (see
 `WEBSITE-REDESIGN-PLAN.md`); this pass closed the remaining gaps. Approved plan:
@@ -434,7 +489,7 @@ mobile bar keep "Send Sean your idea"); improve the flat house drawing (no 3D re
 
 **Project:** Premium website for **SC Design & Construction Ltd** (Sean Corser, Wallasey/Wirral) + an AI "Extension Concept Visualiser" lead magnet.
 
-> **Legal entity (confirmed June 2026):** Registered company **SC Design & Construction Ltd** — England & Wales, **company no. 11511225**, incorporated 10 Aug 2018, status **Active** (verified on the Companies House public register). `site.name` is the full legal name (footer copyright / legal pages / JSON-LD / OG siteName); `site.shortName` = "SC Design & Construction" is the display brand (nav logo + page-title suffixes, deliberately no "Ltd"). The **registered office** on the public register is in Liverpool (Seymour Chambers, 92 London Road, Liverpool, L3 5NW); the **published trading/contact address** is 20 Ripon Road, Wallasey, Wirral, CH45 6TR. (This REVERSES the earlier "sole trader, no Ltd" note that was previously here.) **Owner explicitly confirmed (June 2026) that the earlier "sole trader" description was their own mistake — the Ltd entity is SETTLED: do not re-question or revert it.**
+> **Legal entity (confirmed June 2026):** Registered company **SC Design & Construction Ltd** — England & Wales, **company no. 11511225**, incorporated 10 Aug 2018, status **Active** (verified on the Companies House public register). `site.name` is the full legal name (footer copyright / legal pages / JSON-LD / OG siteName); `site.shortName` = "SC Design Wirral" is the display brand (nav logo + page-title suffixes, deliberately no "Ltd"). The **registered office** on the public register is in Liverpool (Seymour Chambers, 92 London Road, Liverpool, L3 5NW). **No trading street address is published** (service-area business; see the redesign block below). (This REVERSES the earlier "sole trader, no Ltd" note that was previously here.) **Owner explicitly confirmed (June 2026) that the earlier "sole trader" description was their own mistake — the Ltd entity is SETTLED: do not re-question or revert it.**
 
 ### ⭐ FULL REDESIGN (June 2026) — branch `redesign`, SUPERSEDES the older notes below
 A complete, conversion-led redesign was built on the **`redesign`** branch (Cloudflare **preview** deploys; cut over to `main` only on owner go/no-go). Where this conflicts with older notes, **this wins**:
@@ -562,15 +617,14 @@ Q1→`town` (general area only, NEVER a street address) · Q2→`propertyType` (
 
 ### Confirmed client decisions (PRE-REDESIGN — see the redesign block above for current overrides)
 - **Service stance: DESIGN-ONLY** (architectural design + planning drawings). The business does **NOT** carry out construction — never make build/construction claims.
-- **Wording: "architect / architectural design" IS approved** by the client. Lead with "architectural design / architectural drawings".
-  - ⚠️ **LEGAL FLAG (Architects Act 1997):** the bare title *"architect"* is protected — only an **ARB-registered** person may use it. "Architectural design / designer / drawings" is the safe form. **Confirm Sean's ARB registration before launch** if the bare title is used anywhere.
+- **Wording (REVOKED, see "ARB-safety is now STRICT" above):** never the bare title "architect" for Sean or SC. Sean is a Chartered Architectural Technologist (MCIAT), not ARB-registered. Lead with "architectural design / architectural drawings".
 
 ### Stack (verified June 2026)
 - Next.js **16.x** (App Router, TS, Tailwind **v4**, ESLint) · Vercel · Supabase (DB/Storage/rate-limit/leads — service-role key **server-only**) · Resend (email, abstracted) · Plausible (consent-gated) · Cloudflare Turnstile · Visualiser API on **Node runtime** + **Sharp 0.34** · AI = `gemini-2.5-flash-image` (Replicate fallback deferred).
 
 ### Hard rules (carried from the brief)
 - No fake testimonials / no invented certifications.
-- Address IS published (`site.addressIsPublic = true`): trading address 20 Ripon Road, Wallasey, CH45 6TR (distinct from the Liverpool registered office).
+- Address is PRIVATE (service-area business): no street address in visible copy or JSON-LD. Only the Liverpool registered office appears, in the footer/legal disclosure line.
 - **Registered LTD company** — use "SC Design & Construction Ltd" + company no. 11511225 in formal placements (footer / legal pages / JSON-LD). Keep the display brand "SC Design & Construction" (no "Ltd") in the nav logo + page titles.
 - No thin/duplicate location pages — each of the 12 must be unique.
 - Visualiser output is a **concept only**, never presented as buildable/planning-ready.
@@ -661,7 +715,7 @@ A focused pass on the already-mature site (no rebuild). What it added/changed:
 - **Linking:** service→priority-area links; area→guides + honest per-area "case studies coming soon" + ReviewCta. **`Location.noindex`** flag is the owner switch for the 5 wider areas (liverpool/chester/crosby/ellesmere-port/neston) — default unset → indexed.
 - **Forms:** contact funnel events `contact_form_submit | _success | _error` (replaced `contact_submit`).
 - **Config knobs:** `NEXT_PUBLIC_GOOGLE_REVIEW_URL` (blank→placeholder) and `NEXT_PUBLIC_NOINDEX` (documented in `.env.example` / `.env.production`).
-- **Owner TODOs (never invent):** GBP + Google review URL · Sean's quals/memberships/insurance · confirm "18+ years" · profile photo · real projects/images/permission · real reviews · keep wider areas indexed? · analytics provider + consent. (See also `LOCAL_SEO_CHECKLIST.md`.)
+- **Owner TODOs (never invent):** GBP + Google review URL · Sean's quals/memberships/insurance · ~~confirm "18+ years"~~ (resolved Dec 2026: 15+, from `site.yearsExperience`) · profile photo · real projects/images/permission · real reviews · keep wider areas indexed? · analytics provider + consent. (See also `LOCAL_SEO_CHECKLIST.md`.)
 
 #### Domain go-live polish (June 2026 — links, form routing, TailoredQuote attribution; all live)
 Small targeted pass after `scdesignwirral.co.uk` went live. In-repo changes (built, pushed to `main`, verified live):
@@ -694,12 +748,14 @@ Added a researched, people-first guide cluster (not a Blog; no thin service×tow
 - **Verified:** `tsc`+ESLint+build clean (79 pages); 15/15 in sitemap with production canonicals; **0** Review/AggregateRating schema; 0 broken internal `/guides`+`/services` links (34 checked); ARB "architect" mentions only in the existing architect-vs-designer explainer; /process+/contact numbering still correct.
 - **Draft mechanism** built but unused (all 15 complete + indexable). To unpublish a future guide: set `draft: true` → noindex + out of sitemap/hub/nav.
 
-#### Ltd entity adopted + address published (June 2026 — all live)
-Owner confirmed the business is the registered company **SC Design & Construction Ltd (no. 11511225)** and asked to publish a physical address — **reversing** the earlier sole-trader pass. Verified the number on Companies House (Active, incorporated 10 Aug 2018).
-- **`site.ts`:** `name` → full legal name; re-added `companiesHouseNumber: "11511225"` + `registeredOffice` (Liverpool); `address.street` → "20 Ripon Road" (owner wrote "Rippon" — corrected to the real spelling via postcode lookup) + `addressDisplay`; `addressIsPublic: true`. `shortName` unchanged (display brand).
-- **Display:** footer shows the Ltd copyright + a registered-details disclosure line (name · no. 11511225 · Liverpool registered office) + the Wallasey trading address; the visible NAP/contact address is **Wallasey** (contact "Our office" card, footer); legal pages + About show the registered details. `localBusinessJsonLd` now emits the Wallasey `PostalAddress` (via `addressIsPublic`).
-- **Owner decisions:** Wallasey shown as the contact address, Liverpool registered office only in the small legal line; "Ltd" in formal placements only (nav logo + page titles keep "SC Design & Construction"). **Design-only positioning preserved** (the company's registered SIC codes include construction — flagged to the owner, not changed). Confirm the house number "20" is correct.
-- Verified: build clean; JSON-LD `PostalAddress` = 20 Ripon Road/Wallasey/CH45 6TR; "…Ltd" + no. 11511225 render in footer/legal/About/contact; **0** remaining "sole trader" assertions repo-wide.
+#### Ltd entity adopted (June 2026 — all live; the address part was later reversed)
+> The street address published in this pass was **removed again in the June 2026 redesign** (service-area business; see "Address is now PRIVATE" above). The address details below are struck out so they are not copied back.
+
+Owner confirmed the business is the registered company **SC Design & Construction Ltd (no. 11511225)**, **reversing** the earlier sole-trader pass. Verified the number on Companies House (Active, incorporated 10 Aug 2018).
+- **`site.ts`:** `name` → full legal name; re-added `companiesHouseNumber: "11511225"` + `registeredOffice` (Liverpool); ~~a published trading street address (`addressIsPublic: true`)~~ (since removed). `shortName` unchanged (display brand).
+- **Display:** footer shows the Ltd copyright + a registered-details disclosure line (name · no. 11511225 · Liverpool registered office) ; legal pages + About show the registered details. ~~A trading address and `PostalAddress` JSON-LD~~ (both since removed).
+- **Owner decisions:** Liverpool registered office only in the small legal line; "Ltd" in formal placements only (nav logo + page titles keep "SC Design & Construction"). **Design-only positioning preserved** (the company's registered SIC codes include construction — flagged to the owner, not changed).
+- Verified: build clean; "…Ltd" + no. 11511225 render in footer/legal/About/contact; **0** remaining "sole trader" assertions repo-wide.
 
 #### 32-phase audit gap-closure (June 2026 — all live)
 Owner supplied a 32-phase "full live-site audit + implementation" brief (ARB-safe, design-only, no fabricated proof, data-conversion hooks, placeholder removal). A three-front codebase audit found the site **already satisfied ~90% of it** — so this was a surgical 5-commit gap-closure (`ee0fdf3`→`2a40f21`), NOT a rebuild. Owner-approved scope decisions: **lean nav kept** (Contact stays a CTA button; Process/FAQs in footer — brief's fuller top-level nav rejected); **"Extension Concept Visualiser"** and **"Projects & case studies"** names kept; only the primary CTA label adopted from the brief.
@@ -736,4 +792,4 @@ Owner supplied a 32-phase "full live-site audit + implementation" brief (ARB-saf
 - **Data-driven content rule:** services/areas/guides are authored in `src/lib/*.ts` arrays (rich optional fields) and rendered by one template each. To add a page, add a data entry — the template, nav dropdown and sitemap pick it up automatically. Keep planning/conservation claims hedged ("often/may", "confirm with Wirral Council/your local authority"); never invent projects/reviews/quals; never use "architect" as the business title.
 
 ### Outstanding client decisions (block full launch)
-Own domain + Vercel deploy · ARB registration status · publish CH45 6TR vs service-area-only · real project photos + permissioned reviews · Google Business Profile + real Facebook URL · analytics (Plausible) domain + Turnstile/Resend/Gemini/Supabase keys.
+Own domain + Vercel deploy · ~~ARB registration status~~ (not ARB-registered: MCIAT) · ~~publish a street address~~ (no: service-area only) · real project photos + permissioned reviews · Google Business Profile + real Facebook URL · analytics (Plausible) domain + Turnstile/Resend/Gemini/Supabase keys.

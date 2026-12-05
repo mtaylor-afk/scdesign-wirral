@@ -13,11 +13,14 @@ import {
 function LinkCol({ heading, links }: { heading: string; links: NavLink[] }) {
   return (
     <nav aria-label={heading}>
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-paper/50">{heading}</h2>
+      {/* Not a heading (TECH-16): the page's outline should be its own content. */}
+      <p className="font-display text-sm font-semibold uppercase tracking-wide text-paper/50">
+        {heading}
+      </p>
       <ul className="mt-4 space-y-2 text-sm">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="text-paper/80 hover:text-white">
+            <Link prefetch={false} href={l.href} className="text-paper/80 hover:text-white">
               {l.label}
             </Link>
           </li>
@@ -63,7 +66,7 @@ export function Footer() {
                   {s.label}
                 </a>
               ))}
-            <Link href="/socials" className="text-paper/80 hover:text-white">
+            <Link prefetch={false} href="/socials" className="text-paper/80 hover:text-white">
               All socials
             </Link>
           </div>
@@ -95,9 +98,9 @@ export function Footer() {
         <LinkCol heading="Explore" links={exploreLinks} />
 
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-paper/50">
+          <p className="font-display text-sm font-semibold uppercase tracking-wide text-paper/50">
             Get in touch
-          </h2>
+          </p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
               <a
@@ -142,7 +145,7 @@ export function Footer() {
             <ul className="flex flex-wrap gap-4">
               {footerLegalLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="hover:text-white">
+                  <Link prefetch={false} href={l.href} className="hover:text-white">
                     {l.label}
                   </Link>
                 </li>
