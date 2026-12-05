@@ -10,7 +10,7 @@ import { services, getService } from "@/lib/services";
 import { guides } from "@/lib/guides";
 import { ReviewCta } from "@/components/ui/ReviewCta";
 import { RelatedProjects } from "@/components/ui/RelatedProjects";
-import { projectsForArea, getProject, type Project } from "@/lib/projects";
+import { projectsForArea, publishedProjects, type Project } from "@/lib/projects";
 import { Picture, SIZES } from "@/components/ui/Picture";
 import { cta, site } from "@/lib/site";
 import { pageMeta, breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/seo";
@@ -54,10 +54,12 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   if (!loc) notFound();
 
   // A completed local project featured in the hero (Wallasey only, Dec 2026).
-  // Ignored if the case study no longer exists, so the hero falls back to the
-  // standard town photo + buttons rather than linking to a missing page.
+  // Ignored unless the case study is published (drafts get no page), so the
+  // hero falls back to the standard town photo + buttons rather than linking
+  // to a missing page.
+  const featuredSlug = loc.featured?.project;
   const featured =
-    loc.featured && getProject(loc.featured.project) ? loc.featured : undefined;
+    featuredSlug && publishedProjects.some((p) => p.slug === featuredSlug) ? loc.featured : undefined;
   const contactHref = `/contact?source_type=area&area=${slug}`;
 
   // Relevant services: explicit list if set, else all.
@@ -161,7 +163,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 Want to picture an idea first?{" "}
                 <Link
                   href={cta.visualiser.href}
-                  className="font-medium text-accent-strong underline"
+                  className="whitespace-nowrap font-medium text-accent-strong underline"
                 >
                   {cta.visualiser.label}
                 </Link>

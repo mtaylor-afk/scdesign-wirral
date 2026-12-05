@@ -341,7 +341,7 @@ Brief: help a homeowner landing on /areas/wallasey/ see a finished local extensi
   `/contact?source_type=area&area=…` link) + a crawlable link to the case study. The visualiser
   becomes a text link under them. `featuredPhoto()` throws unless the image `kind` is `photo`, so a
   render can never be presented as built. The /areas card keeps the town photo. The template ignores
-  `featured` if the case study no longer exists. Every other area renders exactly as before.
+  `featured` unless the case study is published. Every other area renders exactly as before.
 - **Photo choice:** the brief named the garden view (`wvSideExtExternal`), but that file is only
   320×240, so the hero uses the finished kitchen (`wvSideExtKitchen`, 884px). **Owner dependency:**
   when Sean sends the full-size garden original, replace `external-finish.jpg` IN PLACE (same URL),
