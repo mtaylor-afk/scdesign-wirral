@@ -27,33 +27,35 @@ export function RelatedProjects({
 }) {
   if (projects.length === 0) return null;
   return (
-    <Section tone={tone}>
-      <Container>
-        <SectionHeading eyebrow="Case studies" title={heading} intro={intro} />
-        <div data-reveal className="mt-10">
-          <ProjectCardGrid projects={projects} />
-        </div>
-        {more.length > 0 && (
-          <div className="mt-10">
-            <h3 className="text-lg">{moreHeading}</h3>
-            <ul className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-              {more.map((p) => (
-                <li key={p.slug}>
-                  <Link href={`/projects/${p.slug}`} className="text-accent-strong underline">
-                    {p.title}
-                  </Link>
-                  <span className="text-muted"> · {p.town}</span>
-                </li>
-              ))}
-            </ul>
+    <aside aria-label={heading}>
+      <Section tone={tone}>
+        <Container>
+          <SectionHeading eyebrow="Case studies" title={heading} intro={intro} />
+          <div data-reveal className="mt-10">
+            <ProjectCardGrid projects={projects} />
           </div>
-        )}
-        <div className="mt-8">
-          <LinkButton href="/projects" variant="ghost">
-            See all projects &amp; portfolio
-          </LinkButton>
-        </div>
-      </Container>
-    </Section>
+          {more.length > 0 && (
+            <div className="mt-10">
+              <h3 className="text-lg">{moreHeading}</h3>
+              <ul className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+                {more.map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/projects/${p.slug}`} className="text-accent-strong underline">
+                      {p.title}
+                    </Link>
+                    <span className="text-muted"> · {p.town}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="mt-8">
+            <LinkButton href="/projects" variant="ghost">
+              See all projects &amp; portfolio
+            </LinkButton>
+          </div>
+        </Container>
+      </Section>
+    </aside>
   );
 }

@@ -28,7 +28,10 @@ export const reviewSummary = {
   countLabel: "30+",
   source: "Google",
   url: site.googleReviewUrl,
+  /** When the quoted reviews below were copied from Google. */
   capturedOn: "2026-06-22",
+  /** When Sean last confirmed `count` and `rating` (Dec 2026 review, F1). */
+  countConfirmedOn: "2026-12-04",
 } as const;
 
 export type Review = {

@@ -177,6 +177,24 @@ if (fs.existsSync(sitemap)) {
   }
 }
 
+// AI-05: every link in the generated llms.txt resolves, and it lists every
+// indexable case study and guide.
+const llms = path.join(out, "llms.txt");
+if (fs.existsSync(llms)) {
+  const txt = fs.readFileSync(llms, "utf8");
+  const urls = new Set([...txt.matchAll(/\(?(https:\/\/scdesignwirral\.co\.uk[^\s)]*)/g)].map((m) => m[1]));
+  for (const u of urls) {
+    const p = u.replace(SITE, "") || "/";
+    if (!exists(p) && !exists(p + ".html")) errors.push(`llms.txt  ${u} has no built page`);
+  }
+  for (const file of walk(out)) {
+    const rel = "/" + path.relative(out, path.dirname(file)).split(path.sep).join("/") + "/";
+    if (!/^\/(projects|guides)\/[^/]+\/$/.test(rel)) continue;
+    if (/noindex/i.test(fs.readFileSync(file, "utf8").match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? "")) continue;
+    if (!urls.has(`${SITE}${rel}`)) errors.push(`llms.txt  does not list ${rel}`);
+  }
+} else errors.push("llms.txt  missing from out/");
+
 const redirects = path.join(root, "public", "_redirects");
 if (fs.existsSync(redirects)) {
   for (const line of fs.readFileSync(redirects, "utf8").split("\n")) {
