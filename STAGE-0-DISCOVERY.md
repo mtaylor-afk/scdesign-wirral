@@ -28,8 +28,8 @@ These are **blockers** — most affect copy, legal exposure, or NAP and cannot b
 
 1. **Domain name** (and who controls DNS).
 2. **Repo + branch** — currently building under `/sc/` on branch `claude/sc-clause-file-9bP8D`. Confirm if a standalone repo is wanted later.
-3. **Companies House number** — **[RESOLVED June 2026: registered company SC Design & Construction Ltd, company no. 11511225 (Active, incorporated 10 Aug 2018, verified on the public register). The registered office is the Liverpool address (Seymour Chambers, 92 London Road, L3 5NW); the published trading address is 20 Ripon Road, Wallasey. An earlier note mis-stated this as a sole trader — corrected.]**
-4. **CH45 6TR address** — publish full address, or present **service-area only**? (Affects NAP, schema, map, GBP alignment.)
+3. **Companies House number** — **[RESOLVED June 2026: registered company SC Design & Construction Ltd, company no. 11511225 (Active, incorporated 10 Aug 2018, verified on the public register). The registered office is the Liverpool address (Seymour Chambers, 92 London Road, L3 5NW); no trading street address is published (service-area business). An earlier note mis-stated this as a sole trader — corrected.]**
+4. **Trading address** — publish a street address, or present **service-area only**? [RESOLVED: service-area only.] (Affects NAP, schema, map, GBP alignment.)
 5. **"Architect" / "architectural design" wording** — "architect" is a **legally protected title (UK Architects Act 1997)**. May Sean use "architectural design / architectural drawings", or must we use "design / design drawings / building design"? **Default to the safe wording unless confirmed.**
 6. **Service stance** — design-only, construction-only, or **design-and-build**? This rewrites the positioning and every services page. (The brief's headline assumes design-and-build.)
 7. **Testimonials/reviews** — may we reuse Facebook/Google reviews, and do we have permission + names?
@@ -190,8 +190,8 @@ Each implementation stage ends with the required validation report (build/lint/t
 
 - Sean offers **design-and-build support** (drives Option-A positioning). If not, positioning + service pages get revised.
 - We may **not** use the word "architect"/"RIBA" → defaulting to "design / design drawings" wording.
-- CH45 6TR treated as **service-area-only** until told otherwise (no public address/map by default).
-- No verified testimonials/accreditations until supplied → trust band uses only safe facts (18+ years, Wirral focus, social links).
+- The trading address treated as **service-area-only** until told otherwise (no public address/map by default).
+- No verified testimonials/accreditations until supplied → trust band uses only safe facts (15+ years, Wirral focus, social links).
 - Real project photos **not yet available** → premium, clearly-labelled replaceable placeholders, never shown as real projects.
 - Email recipient = the gmail on file unless a dedicated inbox is given.
 - Visualiser retention default = delete source immediately, results expire 7 days.
@@ -204,7 +204,7 @@ Each implementation stage ends with the required validation report (build/lint/t
 2. Standalone repo wanted, or keep building under `/sc/` on this branch?
 3. **Design-only, construction-only, or design-and-build?**
 4. ~~Correct **Companies House number**?~~ [RESOLVED: SC Design & Construction Ltd, no. 11511225.]
-5. Publish CH45 6TR address, or **service-area only**?
+5. Publish a street address, or **service-area only**? [RESOLVED: service-area only.]
 6. May we use **"architectural design / drawings"**, or stick to **"design / building design"**?
 7. Testimonials/reviews — usable? With names/permission?
 8. Any accreditations / insurance / memberships to cite (or none)?

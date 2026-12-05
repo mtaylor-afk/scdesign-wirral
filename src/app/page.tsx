@@ -83,8 +83,8 @@ const processSteps: { title: string; body: string }[] = [
     body: "The technical package — structure, insulation, fire safety, drainage and ventilation — for building control and your builder.",
   },
   {
-    title: "Construction support",
-    body: "We coordinate with a structural engineer for the calculations and answer builders' queries as the job progresses.",
+    title: "Support while it's built",
+    body: "We coordinate with a structural engineer for the calculations and answer your builder's queries as the job progresses. Your own builder carries out the work.",
   },
   {
     title: "Builder quotes",

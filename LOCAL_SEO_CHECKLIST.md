@@ -19,17 +19,17 @@ problems.
 - **Phone:** 07749 456528 (display) / +447749456528 (tel:)
 - **Email:** scdesignandconstruction1@gmail.com
 - **Service area:** Wirral and the surrounding areas (Wallasey base)
-  - **Trading address (published):** 20 Ripon Road, Wallasey, Wirral, CH45 6TR
-    (`site.addressIsPublic = true`). NOTE the Companies House **registered office** is
-    different (Seymour Chambers, 92 London Road, Liverpool, L3 5NW) — keep the GBP / NAP
-    on the Wallasey trading address, consistently across all citations.
+  - **No street address is published** (service-area business; decided June 2026).
+    Hide the street address in the GBP and leave it off citations. The Companies House
+    **registered office** (Seymour Chambers, 92 London Road, Liverpool, L3 5NW) is shown
+    only in the footer/legal disclosure line, as the law requires.
 
 ## Google Business Profile (GBP)
 
 - [ ] Create / claim the GBP for the real business name (no keyword stuffing).
 - [ ] **Primary category:** choose the closest legitimate option — likely
-      *Architectural designer* or *Architectural design firm* (avoid "Architect"
-      as a category if it implies ARB registration that isn't confirmed).
+      *Architectural designer* or *Architectural design firm*. Never "Architect":
+      Sean is a Chartered Architectural Technologist (MCIAT), not ARB-registered.
 - [ ] Add relevant secondary categories only where genuinely accurate.
 - [ ] Set the service area to the Wirral towns served (match the site's areas).
 - [ ] If running service-area-only, hide the street address in GBP.
@@ -86,8 +86,8 @@ problems.
 
 ## Compliance reminders
 
-- Never use "architect / architects / architectural practice" as the business
-  title unless ARB registration is confirmed.
+- Never use "architect / architects" as a title for Sean or the business: the title is
+  protected (Architects Act 1997) and Sean is a Chartered Architectural Technologist (MCIAT).
 - No fake reviews, projects, awards, qualifications, ARB/RIBA membership or
   insurance claims.
 - No guaranteed planning approval / permitted development claims.

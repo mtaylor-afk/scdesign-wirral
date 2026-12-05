@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import { Container, Section, LinkButton } from "@/components/ui";
 import { NotFoundBeacon } from "@/components/NotFoundBeacon";
+
+// A real title and a single robots directive (the layout's "index, follow"
+// would otherwise sit beside Next's own noindex on the 404 page).
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

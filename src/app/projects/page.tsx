@@ -49,8 +49,8 @@ export default function ProjectsPage() {
           <h1 className="text-balance text-4xl sm:text-5xl">Projects and Portfolio</h1>
           <p className="mt-5 text-pretty text-lg text-muted">
             Explore our portfolio of architectural design projects across Wirral and Merseyside.
-            From loft conversions, house extensions and bespoke garden rooms to garage conversions
-            and feasibility studies. Each case study demonstrates our approach to considered design,
+            From house extensions, loft conversions and garage conversions to changes of use, a
+            listed-building survey and new community and commercial buildings. Each case study demonstrates our approach to considered design,
             detailed architectural drawings and creating practical, well-designed spaces tailored to
             our clients&apos; homes.
           </p>

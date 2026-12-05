@@ -5,6 +5,8 @@
  * Planning/building-regs statements are hedged — confirm with the local authority.
  */
 
+import { site } from "./site";
+
 export type Guide = {
   slug: string;
   title: string; // page <h1> / <title>
@@ -60,7 +62,7 @@ export const guides: Guide[] = [
         heading: "When you're more likely to need planning permission",
         body: [
           "You're more likely to need a full planning application if your extension is large or two-storey, sits forward of the principal elevation, is close to a boundary, or significantly changes the roof.",
-          "Where your home sits matters too: conservation areas, Article 4 directions, listed buildings and Areas of Outstanding Natural Beauty all reduce or remove permitted development rights, and the design needs to be handled sensitively.",
+          "Where your home sits matters too: conservation areas, Article 4 directions, listed buildings and National Landscapes (formerly Areas of Outstanding Natural Beauty) all reduce or remove permitted development rights, and the design needs to be handled sensitively.",
         ],
       },
       {
@@ -249,7 +251,7 @@ export const guides: Guide[] = [
       {
         heading: "How we describe ourselves",
         body: [
-          "We provide architectural design and drawings for Wirral homeowners — concept design, planning drawings and building-regulations drawings — with 18+ years of experience. We focus purely on design, so our advice stays centred on getting it right for you.",
+          `We provide architectural design and drawings for Wirral homeowners — concept design, planning drawings and building-regulations drawings — with ${site.yearsExperience}+ years of experience. We focus purely on design, so our advice stays centred on getting it right for you.`,
           "We describe ourselves as an architectural design studio. We are not registered architects; Sean is a Chartered Architectural Technologist (MCIAT).",
         ],
       },

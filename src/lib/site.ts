@@ -3,10 +3,10 @@
  * ARCHITECTURAL DESIGN business (design-only): SC Design & Construction provides
  * architectural design and planning drawings. It does NOT carry out construction.
  *
- * LEGAL FLAG (Architects Act 1997): the protected TITLE "architect" may only be
- * used by an ARB-registered person. "Architectural design / architectural drawings
- * / architectural designer" is used here as the safe primary wording. Confirm
- * Sean's ARB registration before relying on the bare title "architect".
+ * LEGAL RULE (Architects Act 1997): the protected TITLE "architect" may only be
+ * used by an ARB-registered person. Sean is a Chartered Architectural Technologist
+ * (MCIAT), not ARB-registered, so the title is NEVER used for him or the business.
+ * "Architectural design / architectural drawings / architectural designer" only.
  */
 
 export const site = {
