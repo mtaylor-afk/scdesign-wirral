@@ -360,7 +360,7 @@ the Cloudflare dashboard). Title, description, canonical, robots, H1 and breadcr
   `contact_form_submitted` / `contact_form_success`. Only `mode: online` / `backup_email` successes
   mean Sean was notified; `mailto_fallback` does not (the admin still counts it as an enquiry).
 
-## SEO + AI-findability phase 1 (Dec 2026, branch `seo-ai-phase1`, PREVIEW — merge only on owner approval)
+## SEO + AI-findability phase 1 (Dec 2026, LIVE — merged 5 Dec 2026, PR #5)
 From the Dec 2026 full-site audit (plan: `SC-Design-Wirral-SEO-and-AI-plan-Dec-2026.md`, kept outside the repo).
 Only the items that need no owner input and can't hurt current rankings: **titles, meta descriptions,
 canonicals and share images are unchanged on every indexable page.** Roll back with `git revert -m 1 <merge>`
