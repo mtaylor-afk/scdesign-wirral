@@ -24,7 +24,29 @@ function slugify(name: string): string {
 }
 
 export type AreaTier = "main" | "secondary";
-export type AreaRegion = { region: string; tier: AreaTier; note?: string; towns: string[] };
+export type AreaRegion = {
+  region: string;
+  tier: AreaTier;
+  note?: string;
+  towns: string[];
+  /** The local planning authority for most of the region's towns. */
+  council: string;
+  /** Towns in a different authority from the region's default. */
+  councilOverrides?: Record<string, string>;
+};
+
+/** Local planning authority names, as used in structured data (areaServed). */
+export const COUNCILS = {
+  wirral: "Metropolitan Borough of Wirral",
+  cwac: "Cheshire West and Chester",
+  halton: "Borough of Halton",
+  warrington: "Borough of Warrington",
+  flintshire: "Flintshire",
+  wrexham: "Wrexham County Borough",
+  liverpool: "Liverpool",
+  sefton: "Metropolitan Borough of Sefton",
+  knowsley: "Metropolitan Borough of Knowsley",
+} as const;
 
 export const serviceAreaRegions: AreaRegion[] = [
   {
@@ -36,6 +58,15 @@ export const serviceAreaRegions: AreaRegion[] = [
       "Irby", "Pensby", "Heswall", "Bromborough", "Eastham", "Parkgate", "Neston",
       "Little Neston", "Willaston", "South Wirral",
     ],
+    council: COUNCILS.wirral,
+    // The southern end of the peninsula is in Cheshire West and Chester.
+    councilOverrides: {
+      Parkgate: COUNCILS.cwac,
+      Neston: COUNCILS.cwac,
+      "Little Neston": COUNCILS.cwac,
+      Willaston: COUNCILS.cwac,
+      "South Wirral": COUNCILS.cwac,
+    },
   },
   {
     region: "Cheshire & Warrington",
@@ -45,12 +76,16 @@ export const serviceAreaRegions: AreaRegion[] = [
       "Ellesmere Port", "Little Sutton", "Great Sutton", "Whitby", "Frodsham", "Chester",
       "Hoole", "Blacon", "Christleton", "Northwich", "Runcorn", "Warrington",
     ],
+    council: COUNCILS.cwac,
+    councilOverrides: { Runcorn: COUNCILS.halton, Warrington: COUNCILS.warrington },
   },
   {
     region: "North Wales",
     tier: "main",
     note: "Permitted-development rules differ in Wales — we account for the right local authority in your drawings.",
     towns: ["Saltney", "Connah Quay", "Buckley", "Mold", "Wrexham"],
+    council: COUNCILS.flintshire,
+    councilOverrides: { Wrexham: COUNCILS.wrexham },
   },
   {
     region: "Liverpool & Merseyside",
@@ -61,6 +96,18 @@ export const serviceAreaRegions: AreaRegion[] = [
       "Mossley Hill", "Woolton", "Wavertree", "Aigburth", "Childwall", "Belle Vale", "Huyton",
       "Prescot", "Kirkdale",
     ],
+    council: COUNCILS.liverpool,
+    councilOverrides: {
+      Crosby: COUNCILS.sefton,
+      Waterloo: COUNCILS.sefton,
+      Bootle: COUNCILS.sefton,
+      Southport: COUNCILS.sefton,
+      Aintree: COUNCILS.sefton,
+      Kirkby: COUNCILS.knowsley,
+      Knowsley: COUNCILS.knowsley,
+      Huyton: COUNCILS.knowsley,
+      Prescot: COUNCILS.knowsley,
+    },
   },
 ];
 
@@ -68,4 +115,29 @@ export const serviceAreaRegions: AreaRegion[] = [
 export function townLink(name: string): string | null {
   const s = slugify(name);
   return pageSlugs.has(s) ? `/areas/${s}` : null;
+}
+
+/**
+ * The local planning authority for a town on the coverage list, or undefined
+ * when the town is not listed (e.g. a neighbourhood such as Liscard: callers
+ * can fall back to the area page it belongs to).
+ */
+export function councilForTown(town: string): string | undefined {
+  const t = town.trim().toLowerCase();
+  for (const r of serviceAreaRegions) {
+    const hit = r.towns.find((x) => x.toLowerCase() === t);
+    if (hit) return r.councilOverrides?.[hit] ?? r.council;
+  }
+  return undefined;
+}
+
+/** Every local planning authority the practice covers, in list order (one source). */
+export function servedCouncils(): string[] {
+  const out: string[] = [];
+  for (const r of serviceAreaRegions)
+    for (const t of r.towns) {
+      const c = r.councilOverrides?.[t] ?? r.council;
+      if (!out.includes(c)) out.push(c);
+    }
+  return out;
 }

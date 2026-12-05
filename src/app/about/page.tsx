@@ -6,14 +6,15 @@ import { JsonLd } from "@/components/JsonLd";
 import { Picture } from "@/components/ui/Picture";
 import { wi } from "@/lib/media";
 import { site } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd, personJsonLd, profilePageJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, ids, personJsonLd } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "About — Sean Corser MCIAT, Architectural Designer",
   description:
     "Sean Corser MCIAT, Chartered Architectural Technologist with 15+ years designing Wirral homes. Design only: clear drawings builders can price like for like.",
   path: "/about",
-});
+};
+export const metadata = pageMeta(META);
 
 /** Sean's portrait, supplied with his Sep 2026 brief. */
 const portrait = wi("seanPortrait");
@@ -32,7 +33,7 @@ const trustPoints = [
     body: "Our drawings let builders quote accurately against the same information, so you compare like with like and the build matches what you agreed.",
   },
   {
-    title: "15+ years of experience",
+    title: `${site.yearsExperience}+ years of experience`,
     body: "From simple rear extensions to whole-home reconfigurations, we bring practical knowledge and a genuine eye for design.",
   },
 ];
@@ -41,14 +42,13 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd
-        data={[
-          breadcrumbJsonLd([
-            { name: "Home", path: "/" },
-            { name: "About", path: "/about" },
-          ]),
-          personJsonLd(),
-          profilePageJsonLd(),
-        ]}
+        data={pageGraph({
+          ...META,
+          type: "ProfilePage",
+          crumbs: [{ name: "Home", path: "/" }, { name: "About", path: "/about" }],
+          mainEntity: ids.person,
+          nodes: [personJsonLd()],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

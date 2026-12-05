@@ -4,14 +4,15 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
 import { cta } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "Our Architectural Design Process",
   description:
     "How we work — from your first idea to planning drawings, building-regulations drawings and a builder handover. A clear, homeowner-friendly process for Wirral.",
   path: "/process",
-});
+};
+export const metadata = pageMeta(META);
 
 const stages: { title: string; you: string; us: string; output: string }[] = [
   {
@@ -88,10 +89,10 @@ export default function ProcessPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Process", path: "/process" },
-        ])}
+        data={pageGraph({
+          ...META,
+          crumbs: [{ name: "Home", path: "/" }, { name: "Process", path: "/process" }],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

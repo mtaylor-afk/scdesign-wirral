@@ -5,26 +5,26 @@ import { FAQList } from "@/components/ui/FAQItem";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
 import { generalFaqs, faqCategories } from "@/lib/faqs";
-import { pageMeta, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, nodeId, faqJsonLd } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "Frequently Asked Questions — Architectural Design Wirral",
   description:
     "Answers to common questions about planning permission, permitted development, building regulations, drawings, costs, conservation areas and the visualiser.",
   path: "/faqs",
-});
+};
+export const metadata = pageMeta(META);
 
 export default function FaqsPage() {
   return (
     <>
       <JsonLd
-        data={[
-          breadcrumbJsonLd([
-            { name: "Home", path: "/" },
-            { name: "FAQs", path: "/faqs" },
-          ]),
-          faqJsonLd(generalFaqs),
-        ]}
+        data={pageGraph({
+          ...META,
+          crumbs: [{ name: "Home", path: "/" }, { name: "FAQs", path: "/faqs" }],
+          mainEntity: nodeId("/faqs", "faq"),
+          nodes: [faqJsonLd(generalFaqs, "/faqs")],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

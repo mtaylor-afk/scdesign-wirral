@@ -3,14 +3,15 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
 import { site } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "Follow Us on Facebook & Instagram",
   description:
     "Follow SC Design Wirral on Facebook and Instagram for new extension, loft and garage conversion designs, drawings in progress and photos from site.",
   path: "/socials",
-});
+};
+export const metadata = pageMeta(META);
 
 /**
  * Sean's public profiles, with an honest line on what each one actually shows.
@@ -42,10 +43,10 @@ export default function SocialsPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Socials", path: "/socials" },
-        ])}
+        data={pageGraph({
+          ...META,
+          crumbs: [{ name: "Home", path: "/" }, { name: "Socials", path: "/socials" }],
+        })}
       />
 
       <Section tone="card" className="pt-16">

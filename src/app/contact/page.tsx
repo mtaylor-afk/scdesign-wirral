@@ -6,23 +6,26 @@ import { ReviewCta } from "@/components/ui/ReviewCta";
 import { GoogleRatingLine } from "@/components/ui/Testimonials";
 import { JsonLd } from "@/components/JsonLd";
 import { site, whatsappLink, defaultWhatsAppMessage } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, ids } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "Contact Sean",
   description:
     "Send Sean your project idea, photos and postcode for an honest first view on your extension, loft conversion or planning drawings, across Wirral and beyond.",
   path: "/contact",
-});
+};
+export const metadata = pageMeta(META);
 
 export default function ContactPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Contact", path: "/contact" },
-        ])}
+        data={pageGraph({
+          ...META,
+          type: "ContactPage",
+          crumbs: [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }],
+          about: ids.business,
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

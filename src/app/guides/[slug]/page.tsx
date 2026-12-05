@@ -10,7 +10,7 @@ import { services } from "@/lib/services";
 import { locations } from "@/lib/locations";
 import { ReviewedBy } from "@/components/ui/ReviewedBy";
 import { cta } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd, faqJsonLd, articleJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, nodeId, ids, faqJsonLd, articleJsonLd, monthYearToIso } from "@/lib/seo";
 
 export function generateStaticParams() {
   return guides.map((g) => ({ slug: g.slug }));
@@ -122,20 +122,32 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   return (
     <>
       <JsonLd
-        data={[
-          breadcrumbJsonLd([
+        data={pageGraph({
+          path: `/guides/${slug}`,
+          title: guide.title,
+          description: guide.description,
+          // SD-11: the same short label the visible breadcrumb shows.
+          crumbs: [
             { name: "Home", path: "/" },
             { name: "Guides", path: "/guides" },
-            { name: guide.title, path: `/guides/${slug}` },
-          ]),
-          articleJsonLd({
-            title: guide.title,
-            description: guide.description,
-            path: `/guides/${slug}`,
-            reviewed: guide.reviewed,
-          }),
-          faqJsonLd(guide.faqs),
-        ]}
+            { name: guide.navLabel ?? guide.title, path: `/guides/${slug}` },
+          ],
+          mainEntity: nodeId(`/guides/${slug}`, "article"),
+          // Mirrors the visible "Reviewed by … / Last reviewed …" (SD-07).
+          extra: {
+            reviewedBy: { "@id": ids.person },
+            ...(monthYearToIso(guide.reviewed) ? { lastReviewed: monthYearToIso(guide.reviewed) } : {}),
+          },
+          nodes: [
+            articleJsonLd({
+              title: guide.title,
+              description: guide.description,
+              path: `/guides/${slug}`,
+              reviewed: guide.reviewed,
+            }),
+            faqJsonLd(guide.faqs, `/guides/${slug}`),
+          ],
+        })}
       />
 
       <Section tone="card" className="pt-16">

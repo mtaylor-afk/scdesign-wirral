@@ -4,24 +4,26 @@ import { CTASection } from "@/components/ui/CTASection";
 import { ReviewCta } from "@/components/ui/ReviewCta";
 import { ReviewsSummary, Testimonials } from "@/components/ui/Testimonials";
 import { JsonLd } from "@/components/JsonLd";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, ids } from "@/lib/seo";
 import { reviewSummary } from "@/lib/reviews";
 
-export const metadata = pageMeta({
+const META = {
   title: "Reviews — Architectural Design Wirral",
   description:
     "Rated 5.0 from 30+ genuine Google reviews. Read what Wirral homeowners and builders say about Sean's extension, loft conversion and planning drawing work.",
   path: "/reviews",
-});
+};
+export const metadata = pageMeta(META);
 
 export default function ReviewsPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Reviews", path: "/reviews" },
-        ])}
+        data={pageGraph({
+          ...META,
+          crumbs: [{ name: "Home", path: "/" }, { name: "Reviews", path: "/reviews" }],
+          about: ids.business,
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

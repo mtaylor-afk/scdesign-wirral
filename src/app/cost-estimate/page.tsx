@@ -4,23 +4,24 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CostEstimator } from "@/components/ui/CostEstimator";
 import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   title: "Extension & Loft Cost Estimate — Wirral",
   description:
     "A quick, honest guide to the likely build cost of an extension, loft or garage conversion or garden room across Wirral, Cheshire and Merseyside. Estimate only.",
   path: "/cost-estimate",
-});
+};
+export const metadata = pageMeta(META);
 
 export default function CostEstimatePage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Cost estimate", path: "/cost-estimate" },
-        ])}
+        data={pageGraph({
+          ...META,
+          crumbs: [{ name: "Home", path: "/" }, { name: "Cost estimate", path: "/cost-estimate" }],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

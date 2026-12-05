@@ -10,7 +10,7 @@ import { ClickTracking } from "@/components/ClickTracking";
 import { ErrorTracking } from "@/components/ErrorTracking";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { JsonLd } from "@/components/JsonLd";
-import { localBusinessJsonLd, webSiteJsonLd, siteUrl } from "@/lib/seo";
+import { siteJsonLd, siteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { NOINDEX } from "@/lib/base";
 
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" className={`${playfair.variable} ${inter.variable}`}>
       <body>
-        <JsonLd data={[localBusinessJsonLd(), webSiteJsonLd()]} />
+        <JsonLd data={siteJsonLd()} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"

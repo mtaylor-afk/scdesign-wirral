@@ -18,7 +18,16 @@ import {
   type Project,
 } from "@/lib/projects";
 import type { WorkImage } from "@/lib/media";
-import { pageMeta, breadcrumbJsonLd, articleJsonLd, projectShareCard } from "@/lib/seo";
+import {
+  pageMeta,
+  pageGraph,
+  nodeId,
+  articleJsonLd,
+  projectShareCard,
+  placeJsonLd,
+  siteUrl,
+} from "@/lib/seo";
+import { councilForTown, COUNCILS } from "@/lib/serviceAreas";
 import { getService } from "@/lib/services";
 import { locations } from "@/lib/locations";
 import { slugHash } from "@/lib/projects";
@@ -33,6 +42,33 @@ function areaFor(p: Project) {
     if (loc && p.town.toLowerCase().includes(loc.name.toLowerCase())) return loc;
   }
   return undefined;
+}
+
+/** Where the work is, for the Article markup: the town only, never a street. */
+function projectLocation(p: Project) {
+  const town = p.town.trim();
+  if (/^(north west|merseyside)$/i.test(town)) return undefined;
+  if (/^wirral$/i.test(town)) return { "@type": "AdministrativeArea", name: COUNCILS.wirral };
+  const area = areaFor(p) ?? locations.find((l) => (p.relatedAreas ?? []).includes(l.slug));
+  const council = councilForTown(town.replace(/,.*$/, "")) ?? (area ? councilForTown(area.name) : undefined);
+  return placeJsonLd(town, council);
+}
+
+/** The cover as an ImageObject whose caption says what kind of image it is. */
+function coverImageObject(img: WorkImage) {
+  const caption =
+    img.kind === "photo"
+      ? `Photograph: ${img.alt}.`
+      : img.kind === "drawing"
+        ? `Drawing by SC Design Wirral: ${img.alt}.`
+        : `Design visualisation, not a photograph of a completed build: ${img.alt}.`;
+  return {
+    "@type": "ImageObject",
+    url: `${siteUrl}${img.src}`,
+    width: img.width,
+    height: img.height,
+    caption,
+  };
 }
 
 // Varied, plain wording so the same sentence is not repeated on every page.
@@ -118,20 +154,29 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <JsonLd
-        data={[
-          breadcrumbJsonLd([
+        data={pageGraph({
+          path: `/projects/${slug}`,
+          title: caseStudyTitle(project),
+          description: project.metaDescription ?? project.summary ?? project.brief,
+          crumbs: [
             { name: "Home", path: "/" },
             { name: "Projects & Portfolio", path: "/projects" },
             { name: project.title, path: `/projects/${slug}` },
-          ]),
-          articleJsonLd({
-            title: caseStudyTitle(project),
-            description: project.metaDescription ?? project.summary ?? project.brief,
-            path: `/projects/${slug}`,
-            reviewed: project.reviewed,
-            image: projectShareCard(project).path,
-          }),
-        ]}
+          ],
+          mainEntity: nodeId(`/projects/${slug}`, "article"),
+          nodes: [
+            articleJsonLd({
+              title: caseStudyTitle(project),
+              description: project.metaDescription ?? project.summary ?? project.brief,
+              path: `/projects/${slug}`,
+              reviewed: project.reviewed,
+              images: project.cover ? [coverImageObject(project.cover)] : [],
+              image: projectShareCard(project).path,
+              about: (project.relatedServices ?? []).map((s) => nodeId(`/services/${s}`, "service")),
+              contentLocation: projectLocation(project),
+            }),
+          ],
+        })}
       />
 
       <Section tone="card" className="pt-16">

@@ -6,15 +6,16 @@ import { CTASection } from "@/components/ui/CTASection";
 import { JsonLd } from "@/components/JsonLd";
 import { services, serviceCategories } from "@/lib/services";
 import { getServiceMedia } from "@/lib/media";
-import { pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, itemListJsonLd, nodeId } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   // B3: hub intent, so the title no longer competes with the home page.
   title: "Extension, Loft & Planning Drawing Services in Wirral",
   description:
     "Extension, loft and garage conversion design, planning drawings, building-regulations drawings and measured surveys for homes across Wirral and beyond.",
   path: "/services",
-});
+};
+export const metadata = pageMeta(META);
 
 // Situation → recommended service (plain-English "which do I need?" table).
 const situations: { when: string; service: string; href: string }[] = [
@@ -64,10 +65,19 @@ export default function ServicesPage() {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Services", path: "/services" },
-        ])}
+        data={pageGraph({
+          ...META,
+          type: "CollectionPage",
+          crumbs: [{ name: "Home", path: "/" }, { name: "Services", path: "/services" }],
+          mainEntity: nodeId("/services", "list"),
+          nodes: [
+            itemListJsonLd(
+              "/services",
+              "Architectural design services",
+              services.map((s) => ({ name: s.title, path: `/services/${s.slug}` }))
+            ),
+          ],
+        })}
       />
       <Section tone="card" className="pt-16">
         <Container className="max-w-3xl">

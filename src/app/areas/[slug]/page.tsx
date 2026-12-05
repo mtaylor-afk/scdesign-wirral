@@ -13,7 +13,7 @@ import { RelatedProjects } from "@/components/ui/RelatedProjects";
 import { projectsForArea, publishedProjects, type Project } from "@/lib/projects";
 import { Picture, SIZES } from "@/components/ui/Picture";
 import { cta, site } from "@/lib/site";
-import { pageMeta, breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/seo";
+import { pageMeta, pageGraph, nodeId, serviceJsonLd, faqJsonLd, siteUrl } from "@/lib/seo";
 
 export function generateStaticParams() {
   return locations.map((l) => ({ slug: l.slug }));
@@ -108,21 +108,28 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       <JsonLd
-        data={[
-          breadcrumbJsonLd([
+        data={pageGraph({
+          path: `/areas/${slug}`,
+          title: `Architectural design in ${loc.name}`,
+          description: loc.intro,
+          crumbs: [
             { name: "Home", path: "/" },
             { name: "Areas", path: "/areas" },
             { name: loc.name, path: `/areas/${slug}` },
-          ]),
-          serviceJsonLd(
-            `Architectural design in ${loc.name}`,
-            loc.intro,
-            `/areas/${slug}`,
-            "Architectural design",
-            loc.name
-          ),
-          faqJsonLd(loc.faqs),
-        ]}
+          ],
+          mainEntity: nodeId(`/areas/${slug}`, "service"),
+          ...(loc.image ? { image: `${siteUrl}${loc.image.src}` } : {}),
+          nodes: [
+            serviceJsonLd(
+              `Architectural design in ${loc.name}`,
+              loc.intro,
+              `/areas/${slug}`,
+              "Architectural design",
+              loc.name
+            ),
+            faqJsonLd(loc.faqs, `/areas/${slug}`),
+          ],
+        })}
       />
 
       <Section tone="card" className="pt-16">

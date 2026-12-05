@@ -14,6 +14,14 @@
  *   - the bare title "architect(s)" in a title or description (ARB rule) —
  *     except the guide that explains the difference
  *   - a sitemap URL or a public/_redirects target with no built page
+ *   - structured data (SD-12, Dec 2026): a JSON-LD block that doesn't parse;
+ *     any Review / AggregateRating / rating (never self-review markup); any
+ *     address (service-area business); "architect" in a Person/business
+ *     jobTitle or description; no #business node; a FAQ question or answer that
+ *     isn't in the visible page; a breadcrumb whose last item isn't the
+ *     canonical; an Article date that isn't ISO; a non-https sameAs; a
+ *     reference to a site-wide @id that the page doesn't define
+ *   - an "N+ years" figure that differs from site.yearsExperience (AI-03)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -28,6 +36,71 @@ if (!fs.existsSync(out)) {
 const SKIP = /^\/(MTCW|WVROOFING|samantha|admin|components-preview|_next)(\/|$)/i;
 const ARB_OK = new Set(["/guides/architect-vs-architectural-designer/"]);
 const SITE = "https://scdesignwirral.co.uk";
+const YEARS = Number(
+  fs.readFileSync(path.join(root, "src", "lib", "site.ts"), "utf8").match(/yearsExperience:\s*(\d+)/)?.[1]
+);
+const SITE_IDS = ["#website", "#business", "#sean-corser", "#ciat", "#logo"];
+const norm = (t) => decode(String(t)).replace(/\s+/g, " ").trim();
+
+/** Every node in a parsed JSON-LD value (objects, nested), depth-first. */
+function* nodes(v) {
+  if (Array.isArray(v)) for (const x of v) yield* nodes(x);
+  else if (v && typeof v === "object") {
+    yield v;
+    for (const x of Object.values(v)) yield* nodes(x);
+  }
+}
+const types = (n) => [].concat(n["@type"] ?? []);
+
+function checkJsonLd(html, url, canonical, err) {
+  const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const parsed = [];
+  for (const raw of scripts) {
+    try {
+      parsed.push(JSON.parse(raw));
+    } catch (e) {
+      err(`JSON-LD does not parse: ${e.message}`);
+    }
+  }
+  const all = [...nodes(parsed)];
+  const defined = new Set(all.filter((n) => n["@id"] && Object.keys(n).length > 1).map((n) => n["@id"]));
+  if (![...defined].some((id) => id.endsWith("/#business"))) err("JSON-LD has no #business node");
+  // Visible text only: drop scripts, styles and tags.
+  const visible = norm(
+    html
+      .replace(/<script[\s\S]*?<\/script>/g, " ")
+      .replace(/<style[\s\S]*?<\/style>/g, " ")
+      .replace(/<[^>]+>/g, " ")
+  );
+  for (const n of all) {
+    const t = types(n);
+    if (t.some((x) => /^(Review|AggregateRating|Rating)$/.test(x)) || "aggregateRating" in n || "review" in n || "ratingValue" in n)
+      err(`JSON-LD contains review/rating markup (${t.join(",") || Object.keys(n).join(",")})`);
+    if ("address" in n || t.includes("PostalAddress")) err("JSON-LD contains an address");
+    if (t.some((x) => /^(Person|ProfessionalService|LocalBusiness|Organization)$/.test(x)))
+      for (const k of ["jobTitle", "description", "disambiguatingDescription"])
+        if (typeof n[k] === "string" && /\barchitects?\b/i.test(n[k])) err(`JSON-LD ${t[0]}.${k} uses "architect"`);
+    if (t.includes("Question")) {
+      const q = norm(n.name ?? "");
+      const a = norm(n.acceptedAnswer?.text ?? "");
+      if (!visible.includes(q)) err(`FAQ question not visible on the page: ${q}`);
+      if (!visible.includes(a)) err(`FAQ answer not visible on the page: ${a.slice(0, 60)}…`);
+    }
+    if (t.includes("BreadcrumbList")) {
+      const last = n.itemListElement?.[n.itemListElement.length - 1]?.item;
+      if (last !== canonical) err(`breadcrumb ends at ${last}, not the canonical ${canonical}`);
+    }
+    for (const k of ["dateModified", "datePublished", "lastReviewed"])
+      if (k in n && !/^\d{4}-\d{2}(-\d{2}(T[\d:.+-Z]+)?)?$/.test(n[k])) err(`JSON-LD ${k} is not an ISO date: ${n[k]}`);
+    for (const sa of [].concat(n.sameAs ?? [])) if (!/^https:\/\//.test(sa)) err(`sameAs is not https: ${sa}`);
+    // A bare {"@id": …} reference to a site-wide entity must resolve on this page.
+    if (n["@id"] && Object.keys(n).length === 1 && SITE_IDS.some((s) => n["@id"].endsWith(s)) && !defined.has(n["@id"]))
+      err(`JSON-LD references ${n["@id"]} but the page doesn't define it`);
+  }
+  // AI-03: one experience figure everywhere (the 6 years as a builder is "6 years", no "+").
+  for (const m of visible.matchAll(/(\d+)\+\s*years/gi))
+    if (Number(m[1]) !== YEARS) err(`"${m[0]}" differs from site.yearsExperience (${YEARS}+)`);
+}
 
 const decode = (s) =>
   s
@@ -76,6 +149,7 @@ for (const file of walk(out)) {
   if (h1At >= 0 && footAt >= 0 && h1At > footAt) err("<h1> appears after the <footer>");
   if (!/^https:\/\//.test(og)) err(`og:image missing or not absolute: ${og || "(none)"}`);
   if (canonical !== `${SITE}${url}`) err(`canonical ${canonical || "(none)"} is not ${SITE}${url}`);
+  checkJsonLd(html, url, canonical, err);
   if (!ARB_OK.has(url) && (/\barchitects?\b/i.test(title) || /\barchitects?\b/i.test(desc)))
     err(`uses the protected title "architect": ${title} / ${desc}`);
 
@@ -119,4 +193,4 @@ if (errors.length) {
   for (const e of errors) console.error("  " + e);
   process.exit(1);
 }
-console.log(`seo-check: ${pages} indexable pages OK (titles ≤60, descriptions 100-160, one unique H1, og, canonical, sitemap, redirects)`);
+console.log(`seo-check: ${pages} indexable pages OK (titles ≤60, descriptions 100-160, one unique H1, og, canonical, JSON-LD, sitemap, redirects)`);

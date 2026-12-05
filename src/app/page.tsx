@@ -25,15 +25,16 @@ import { KindTag } from "@/components/ui/WorkGallery";
 import { getService } from "@/lib/services";
 import { getServiceMedia, wi, type WorkImage } from "@/lib/media";
 import { site, cta, whatsappLink, defaultWhatsAppMessage } from "@/lib/site";
-import { faqJsonLd, pageMeta } from "@/lib/seo";
+import { pageMeta, pageGraph, ids, faqJsonLd } from "@/lib/seo";
 
-export const metadata = pageMeta({
+const META = {
   // B1 (Dec 2026): within 60 chars, keeping the established leading phrase.
   title: "Architectural Designer Wirral | Extensions, Lofts & Planning",
   description:
     "Wirral architectural designer led by Sean Corser MCIAT: house extension, loft conversion, planning and building-regulations drawings for Wirral homes.",
   path: "/",
-});
+};
+export const metadata = pageMeta(META);
 
 // Sean's main services (brief: "modified to the main service I offer") — each a
 // photo tile that opens the full service breakdown.
@@ -237,7 +238,13 @@ function ImageTile({
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={faqJsonLd(homeFaqs)} />
+      <JsonLd
+        data={pageGraph({
+          ...META,
+          about: ids.business,
+          nodes: [faqJsonLd(homeFaqs, "/")],
+        })}
+      />
 
       {/* HERO — larger, more breathing room; the before/after is the LCP media. */}
       <Section tone="card" className="relative overflow-hidden pt-16 pb-24 sm:pt-24">
