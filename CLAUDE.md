@@ -333,9 +333,10 @@ merge: `git revert -m 1 <merge>`, or Cloudflare dashboard → Deployments → Ro
   scdesignwirral.co.uk (CORS), so they don't work on a preview. Test them once on the real domain
   after merge.
 
-## Wallasey featured project + enquiry/review tweaks (Dec 2026, branch `wallasey-featured-extension`)
-Brief: help a homeowner landing on /areas/wallasey/ see a finished local extension and act. Merge to
-`main` only after owner approval. Title, description, canonical, robots, H1 and breadcrumbs unchanged.
+## Wallasey featured project + enquiry/review tweaks (Dec 2026, LIVE — merged 5 Dec 2026, PR #4)
+Brief: help a homeowner landing on /areas/wallasey/ see a finished local extension and act. Owner-approved
+and merged (merge `Merge PR #4…`; main before it was `a097b1c`; roll back with `git revert -m 1 <merge>` or
+the Cloudflare dashboard). Title, description, canonical, robots, H1 and breadcrumbs unchanged.
 - **`Location.featured`** (`lib/locations.ts`, Wallasey only): replaces the town photo IN THE HERO with
   a completed-project photo, and the hero buttons with "Discuss my project with Sean" (same
   `/contact?source_type=area&area=…` link) + a crawlable link to the case study. The visualiser
