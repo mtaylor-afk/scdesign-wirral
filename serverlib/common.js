@@ -633,6 +633,36 @@ function enquiryContactKeys(row) {
  * an exact count so the caller knows whether it saw everything.
  * @returns {Promise<{ rows: object[], total: number|null, complete: boolean }>}
  */
+/*
+ * Enquiries the admin chose to keep (for example, a client's), so the 90-day
+ * clean-up leaves them alone. A small file in the private bucket rather than a
+ * database column: it needs no schema change. One admin at a time is assumed
+ * (read-merge-write), the same as the Projects editor.
+ */
+const ENQUIRY_KEEP_KEY = "_cms/enquiry-keep.json";
+const ENQUIRY_KEEP_MAX = 5000;
+
+/** The kept enquiry ids. Missing file = none kept. Any other read error THROWS. */
+async function readEnquiryKeeps() {
+  const j = await sbJsonRead(ENQUIRY_KEEP_KEY);
+  const ids = j && Array.isArray(j.ids) ? j.ids : [];
+  return new Set(ids.map(Number).filter((n) => Number.isSafeInteger(n) && n > 0));
+}
+
+/** Keep (or stop keeping) one enquiry. Returns the new set of kept ids. */
+async function setEnquiryKeep(id, keep) {
+  const n = Number(id);
+  if (!Number.isSafeInteger(n) || n <= 0) throw new Error("bad_id");
+  const ids = await readEnquiryKeeps();
+  if (keep) ids.add(n);
+  else ids.delete(n);
+  if (ids.size > ENQUIRY_KEEP_MAX) throw new Error("too_many");
+  const list = Array.from(ids).sort((a, b) => a - b);
+  const w = await sbJsonWrite(ENQUIRY_KEEP_KEY, { ids: list, updatedAt: new Date().toISOString() });
+  if (!w || !w.ok) throw new Error("keep_write_failed");
+  return new Set(list);
+}
+
 async function enquiryRowsWhere(filter, select, cap) {
   const pageSize = 1000;
   const rows = [];
@@ -657,8 +687,9 @@ async function enquiryRowsWhere(filter, select, cap) {
 }
 
 /**
- * Delete the saved enquiries whose person has sent no enquiry for `days` days.
- * Returns counts only: nothing personal leaves this function.
+ * Delete the saved enquiries whose person has sent no enquiry for `days` days,
+ * apart from any the admin chose to keep. Returns counts only: nothing personal
+ * leaves this function.
  *
  * Safe by default: it deletes only when called with `dryRun: false`; anything
  * else just counts. If the recent enquiries can't all be read, it deletes nothing
@@ -687,11 +718,15 @@ async function sbPurgeOldEnquiries(opts) {
   const recentKeys = new Set();
   for (const r of recent.rows) for (const k of enquiryContactKeys(r)) recentKeys.add(k);
 
+  // Read before anything is deleted: a keep list that can't be read stops the run.
+  const keeps = await readEnquiryKeeps();
   const old = await enquiryRowsWhere(`&created_at=lt.${c}`, "id,email,phone", cap);
   const doomed = [];
   let kept = 0;
+  let keptByYou = 0;
   for (const r of old.rows) {
-    if (enquiryContactKeys(r).some((k) => recentKeys.has(k))) kept += 1;
+    if (keeps.has(Number(r.id))) keptByYou += 1;
+    else if (enquiryContactKeys(r).some((k) => recentKeys.has(k))) kept += 1;
     else if (Number.isSafeInteger(Number(r.id))) doomed.push(Number(r.id));
   }
 
@@ -723,6 +758,7 @@ async function sbPurgeOldEnquiries(opts) {
     eligible: doomed.length,
     deleted,
     keptForLaterContact: kept,
+    keptByYou,
     more: !old.complete,
   };
 }
@@ -1792,6 +1828,8 @@ module.exports = {
   enquiryContactKeys,
   ENQUIRY_RETENTION_DAYS,
   ENQUIRY_RETENTION_LIVE_FROM,
+  readEnquiryKeeps,
+  setEnquiryKeep,
   sbInsertError,
   isBlockedOutsideScript,
   sbSelectErrors,

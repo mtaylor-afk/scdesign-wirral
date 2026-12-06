@@ -81,7 +81,7 @@ export default function PrivacyPolicyPage() {
         <li>
           <strong>Our enquiry database</strong> (access is restricted to us) deletes them automatically.
           Each night it removes an enquiry once 90 days have passed since that person&apos;s most recent
-          enquiry through the website.
+          enquiry through the website, unless we have kept it because you went on to work with us.
         </li>
         <li>
           <strong>Emails the website sends</strong> — the enquiry and visualiser emails to us, and any
@@ -95,8 +95,8 @@ export default function PrivacyPolicyPage() {
         </li>
         <li>
           <strong>If you go on to work with us</strong>, we keep what we need to carry out your project
-          in our own project records, and the records the law requires us to keep (for example,
-          accounting records for six years).
+          (which can include your original enquiry), and the records the law requires us to keep (for
+          example, accounting records for six years).
         </li>
         <li>
           <strong>Backups:</strong> deleted details can stay for a limited time in backup copies, until

@@ -428,6 +428,8 @@ table.tbl tr:hover td { background: #faf6ef; }
 .enqf dd { margin: 0; color: var(--ink); font-size: 13px; white-space: pre-wrap; word-break: break-word; }
 .enqactions { display: flex; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .enqact { padding: 6px 14px; font-size: 12.5px; }
+.enqkeep { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.enqkeepnote { font-size: 12.5px; color: var(--muted); flex: 1 1 260px; }
 
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .pager .btn { padding: 7px 14px; font-size: 13px; }

@@ -455,9 +455,14 @@ terms say so. If Sean's Word-document answer differs, change all four together:
     lives in that file because the project is at the 12-function cap.
   - The clock runs from the person's **latest website enquiry**, matched by email (lower-cased) or phone
     (national digits). An old enquiry stays while the same email or phone has a newer one inside 90 days.
-    Calls and emails with Sean aren't seen, so a client's website enquiry also goes 90 days after their
-    last one (the policy says so; Sean's project records are separate). An admin "keep" option was not
-    built (offered to the owner).
+    Calls and emails with Sean aren't seen, so the admin can **Keep** an enquiry instead (below).
+  - **Keep (client)** (owner-approved, Dec 2026): Enquiries → open an enquiry → "Keep (client)". Kept
+    ids live in `_cms/enquiry-keep.json` (private bucket; a file, so no schema change), via
+    `readEnquiryKeeps`/`setEnquiryKeep`. The job never deletes a kept id, and if the keep list can't be
+    read it deletes nothing. The action is `POST /api/sc-admin-enquiries {action:"keep", id, keep}`:
+    signed-in admin AND an allowed Origin (403 otherwise, as for the other admin writes). List rows
+    carry `kept`; if the keep file can't be read the list still loads (`keepsAvailable:false`, no
+    button). Health shows "Kept by you: N". The policy says a client's original enquiry can be kept.
   - **Safe by default:** `sbPurgeOldEnquiries` deletes only when called with `dryRun: false`. If the
     recent enquiries can't all be read (it pages by rows returned and checks an exact count), the run
     deletes nothing and is recorded as failed, so it can't delete someone who is still in touch.

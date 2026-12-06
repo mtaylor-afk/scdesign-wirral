@@ -1189,7 +1189,19 @@ const ENQ_FIELD_LABELS = {
 const enqFieldLabel = (k) => ENQ_FIELD_LABELS[k] || cap(String(k).replace(/_/g, " "));
 const ENQ_FIELD_ORDER = ["name", "email", "phone", "contact", "postcode", "area", "projectType", "projectStage", "hasBuilder", "timescale", "budget", "preferredContact", "message", "notes", "resultId", "resultUrl", "consent"];
 
-function enquiryDetail(r) {
+/* The keep control (Enquiries list only): a kept enquiry is left alone by the
+   nightly 90-day clean-up, for example a client's. */
+function enquiryKeepControl(r, i) {
+  const d = state.enquiries;
+  if (!d || d.keepsAvailable === false || !r.id) return "";
+  const kept = !!r.kept;
+  const note = kept
+    ? "Kept: the 90-day clean-up won't delete this enquiry. Stop keeping it when you no longer need it; it is then deleted at the next nightly clean-up if it is past its 90 days."
+    : "This enquiry is deleted 90 days after this person's latest enquiry. Keep it if they become a client.";
+  return `<div class="enqkeep"><button type="button" class="btn ${kept ? "btn-ghost" : ""} enqact" data-enqkeep="${esc(String(r.id))}" data-keep="${kept ? "0" : "1"}" data-enqidx="${i}">${kept ? "Stop keeping" : "Keep (client)"}</button><span class="enqkeepnote">${esc(note)}</span></div>`;
+}
+
+function enquiryDetail(r, keepIdx) {
   const f = r.fields || {};
   const has = (k) => f[k] !== null && f[k] !== undefined && f[k] !== "";
   const keys = [
@@ -1228,6 +1240,7 @@ function enquiryDetail(r) {
       <div class="enqblock"><h4>Context</h4><dl class="enqdl">${ctxHtml}</dl></div>
     </div>
     ${actions.length ? `<div class="enqactions">${actions.join("")}</div>` : ""}
+    ${keepIdx === undefined ? "" : enquiryKeepControl(r, keepIdx)}
   </div>`;
 }
 
@@ -1238,12 +1251,12 @@ function enquiryRow(r, i) {
   const formL = ENQ_FORM_LABELS[r.form] || cap(r.form || "");
   return `<tr class="enqrow" data-enqtoggle="${i}">
       <td class="enqdate">${esc(fmtDateTime(r.created_at))}</td>
-      <td>${esc(r.name || "—")}</td>
+      <td>${esc(r.name || "—")}${r.kept ? ' <span class="pill green">Kept</span>' : ""}</td>
       <td class="enqcontact" title="${esc(contact)}">${esc(contact)}</td>
       <td>${esc(proj)}</td>
       <td class="enqformcell"><span class="pill grey">${esc(formL)}</span><span class="enqchev" aria-hidden="true">▾</span></td>
     </tr>
-    <tr class="enqdetailrow" id="enqd-${i}" hidden><td colspan="5">${enquiryDetail(r)}</td></tr>`;
+    <tr class="enqdetailrow" id="enqd-${i}" hidden><td colspan="5">${enquiryDetail(r, i)}</td></tr>`;
 }
 
 function enqPager(d) {
@@ -1266,7 +1279,7 @@ function viewEnquiries() {
     : '<tr><td colspan="5" class="empty">No enquiries saved yet. New website form submissions will appear here automatically.</td></tr>';
   return `
     ${unnotifiedBanner()}
-    <div class="callout"><strong>Every website enquiry is saved here</strong>, whether or not a notification email got through — so the contact details survive even when nobody was told at the time. Newest first; <strong>click a row</strong> to see every field captured.</div>
+    <div class="callout"><strong>Every website enquiry is saved here</strong>, whether or not a notification email got through — so the contact details survive even when nobody was told at the time. Newest first; <strong>click a row</strong> to see every field captured. Each enquiry is deleted 90 days after that person's latest enquiry, as the privacy policy says; open one and press <strong>Keep (client)</strong> to stop that.</div>
     <div class="grid kpis">
       ${kpi("Total enquiries", fmt(d.total), "saved all-time")}
       ${kpi("Showing", fmt(rows.length), `page ${d.page} of ${d.totalPages}`)}
@@ -2385,6 +2398,7 @@ function retentionGroup(h) {
     rows.push(healthRow("Kept for later contact", "ok", r.keptForLaterContact
       ? `${fmt(r.keptForLaterContact)} older ${r.keptForLaterContact === 1 ? "enquiry" : "enquiries"} kept: the same person has sent another since`
       : "none"));
+    if (r.keptByYou) rows.push(healthRow("Kept by you", "ok", `${fmt(r.keptByYou)} older ${r.keptByYou === 1 ? "enquiry" : "enquiries"} you chose to keep (Enquiries → Keep)`));
     if (r.more) rows.push(healthRow("Still to do", "warn", "more old enquiries than one run takes: the next nights carry on"));
     if (practice) rows.push(healthRow("Real deletions start", "warn", esc(startDay)));
   } else if (ran && Number.isFinite(r.deleted) && r.deleted > 0) {
@@ -3301,6 +3315,32 @@ async function loadHealth() {
   }
 }
 
+async function toggleEnquiryKeep(btn) {
+  const id = Number(btn.getAttribute("data-enqkeep"));
+  const keep = btn.getAttribute("data-keep") === "1";
+  const idx = btn.getAttribute("data-enqidx");
+  btn.disabled = true;
+  try {
+    const r = await apiPost(ENQUIRIES, { action: "keep", id, keep });
+    if (r.status === 401) { showLogin(); return; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || "keep " + r.status);
+    const row = state.enquiries && (state.enquiries.rows || []).find((x) => Number(x.id) === id);
+    if (row) row.kept = !!j.kept;
+    if (state.view === "enquiries") {
+      document.getElementById("view").innerHTML = viewEnquiries();
+      // Re-open the enquiry that was being looked at.
+      const det = document.getElementById("enqd-" + idx);
+      const head = document.querySelector(`[data-enqtoggle="${idx}"]`);
+      if (det) det.hidden = false;
+      if (head) head.classList.add("open");
+    }
+  } catch (e) {
+    btn.disabled = false;
+    showToast("Couldn't save that. Try again in a moment.");
+  }
+}
+
 async function loadEnquiries(page) {
   state.enqPage = page || state.enqPage || 1;
   try {
@@ -3537,6 +3577,11 @@ function wire() {
     if (ep) {
       const p = parseInt(ep.getAttribute("data-enqpage"), 10);
       if (Number.isFinite(p)) { loadEnquiries(p); window.scrollTo(0, 0); }
+      return;
+    }
+    const ek = e.target.closest("[data-enqkeep]");
+    if (ek) {
+      toggleEnquiryKeep(ek);
       return;
     }
     const et = e.target.closest("[data-enqtoggle]");
