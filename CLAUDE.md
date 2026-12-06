@@ -424,12 +424,10 @@ or the Cloudflare dashboard.
     Wirral" with Reply-To Sean and the company number + registered office, and has no
     List-Unsubscribe. Sean's notice no longer includes the visitor IP. Tests (no network):
     `node api/__tests__/sc-enquiry.test.js` in QCbuild1 (43 cases).
-  - **Still for the owner to decide:**
-    1. **Duplicate notices (M6).** Each enquiry now emails twice. Primary → icloud + outlook; backup →
-       gmail + cc icloud, with different subjects.
-    2. **Copies in TailoredQuote's database.** The shared mailer logs every send, body included, to
-       TailoredQuote's `sent_emails` table with no deletion, while the SC privacy policy says enquiries
-       are kept 24 months. Options: skip logging for `sc_*` emails, or prune them after 24 months.
+  - **Owner decisions (6 Dec 2026):** the live acknowledgement test landed in the inbox, not junk.
+    **Keep both notice routes as they are**: primary → icloud + outlook, backup → gmail + cc icloud,
+    with different subjects. That duplication is deliberate redundancy, so don't "fix" it.
+    **Keep the copies** the shared mailer logs to TailoredQuote's `sent_emails`.
 - **Analytics:** new channel `ai` ("AI assistants" in the admin) for chatgpt.com, perplexity.ai,
   claude.ai, copilot.microsoft.com, gemini.google.com etc. or `utm_source=chatgpt.com`, checked before
   search. `t.co` / `x.com` are matched on the whole host (they used to catch chatgpt.com and
