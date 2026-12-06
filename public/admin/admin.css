@@ -763,6 +763,29 @@ table.tbl tr:hover td { background: #faf6ef; }
 .linkbtn { background: none; border: none; padding: 0; font: inherit; color: var(--accent-deep); text-decoration: underline; }
 .linkbtn:hover { color: var(--accent-strong); }
 
+/* A quiet "see more" link at the foot of a card (Overview → AI assistants). */
+.cardlink { display: inline-block; margin-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--accent-deep); }
+.cardlink:hover { color: var(--accent-strong); text-decoration: underline; }
+
+/* "The admin has been updated" — shown instead of reloading while something is
+   open that a reload would lose (a project in the editor, a download). */
+.updatebar {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 120;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+  /* left:50% would otherwise cap its width at half the screen and wrap the button. */
+  width: max-content; max-width: calc(100vw - 32px); background: var(--ink); color: #f3ede3;
+  font-size: 13px; font-weight: 600; padding: 10px 12px 10px 18px;
+  border-radius: 999px; box-shadow: var(--shadow-hover);
+}
+
+/* Desktop: show every tab. The strip scrolls sideways, but its scrollbar is
+   hidden and a mouse cannot swipe, so on a narrower window the last tabs were
+   simply out of sight. Wrapping keeps them all on screen; phones keep the
+   swipeable single row. */
+@media (min-width: 861px) {
+  .tabbar { flex-wrap: wrap; overflow-x: visible; row-gap: 0; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform 0.2s; z-index: 50; box-shadow: var(--shadow-hover); }

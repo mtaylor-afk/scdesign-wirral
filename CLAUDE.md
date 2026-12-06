@@ -583,6 +583,20 @@ Site-wide client **error capture** + an admin **Error logs** view, an admin sign
 - **Server:** `applyCors()` sets `Cache-Control: no-store` on every API response.
 - **Assets:** **`public/_headers`** serves `/admin/*` as `no-store` (Cloudflare Pages) so the app shell/JS/CSS are always the latest.
 - A **"Live · updated HH:MM:SS"** stamp (`#lastUpdated` / `markFresh()`) makes freshness visible.
+- **An open tab moves onto a new admin by itself (Dec 2026).** The admin is one page that never reloads, so a tab left open kept running old code: a new report never appeared in it, which looked like a stale cache. `watchAdminVersion()` in `admin.js` takes the ETags of `VERSION_FILES` (admin.js/css, projects.js, image-prep.js, error-capture.js) when the page opens. It checks them again when the tab regains focus, on navigation (at most once a minute), and every 10 minutes while the tab is visible.
+  - A change has to be seen twice, 5 seconds apart, before anything happens. The admin then reloads itself, at most once every 2 minutes.
+  - While `SCProjects.isBusy()` (a project open in the editor, a save or an upload) or an error-log download is in progress, it shows a "Reload now" bar instead of reloading.
+  - The HTML page is deliberately left out of the fingerprint: Cloudflare injects its analytics tag into it and can change that tag on its own.
+  - A back/forward-cache restore (`pageshow` persisted) refetches the data.
+  - **Add any new admin script or stylesheet to `VERSION_FILES`.**
+- **Desktop tab strip wraps** (`@media (min-width: 861px)`). The strip's scrollbar is hidden and a mouse can't swipe, so on a narrower window the last tabs were simply out of sight. Phones keep the single swipeable row, and the open tab is scrolled into view.
+
+**AI assistants page (Dec 2026): Visitors → "AI assistants" tab (`#/visitors/ai`).** It shows the people who clicked through from ChatGPT, Perplexity, Claude, Copilot, Gemini and the other assistants, broken down by assistant and by landing page. The headline figures are visitors, the previous period, enquiries and calls/emails. The page is always shown, with an honest empty state, and Overview → Top sources links to it.
+- **Assistant names:** `AI_ASSISTANTS` in `serverlib/common.js` is the single list. It builds `AI_RE` (identical to the previous hard-coded regex) and gives the names (`aiAssistantName`).
+- **Older visits are re-labelled when read.** A visit's channel is stored once, when it is recorded, and before 5 Dec 2026 there was no AI channel: chatgpt.com/copilot were "social" (the t.co bug), Gemini was "search", and Perplexity/Claude were "referral". `sbSelectEvents` and both enquiry readers pass rows through `channelWithAi()`, which only ever moves a row INTO "ai", using today's `classifyChannel()`. Every report agrees: the Channels table, Overview, Journeys and Enquiries.
+- **Stats bundle:** `bundle.ai` = `{ visitors, allVisitors, prevVisitors, assistants, landing }`, with the same per-visitor rules as `channelPerf`.
+- **Click-through:** the drill-down kinds `ai:<Assistant>` and `aientry:<path>` (in `srcMatches`) open the per-visit list on the Sources tab. `state.srcFrom` makes its back button return to the AI tab.
+- **What it cannot see:** AI crawlers (GPTBot, ClaudeBot, PerplexityBot…) never run the tracker. They are visible only in the Cloudflare dashboard → scdesignwirral.co.uk → **AI Crawl Control**; the page says so. AI apps that send no referrer show as Direct.
 
 **Debugging tip:** Playwright IS installed (`@playwright/test`) — drive the LIVE site headless to reproduce client behaviour. `sendBeacon` bodies are NOT exposed by `request.postData()`; wrap `navigator.sendBeacon` in an `addInitScript` to capture them.
 
