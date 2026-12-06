@@ -403,6 +403,24 @@ or the Cloudflare dashboard.
   fetches); `/_next/static/*` cached a year (immutable); `max-image-preview:large` on indexable pages
   (`INDEXABLE_ROBOTS`); og:type `article` on guides/case studies; footer column titles are `<p>`, not H2;
   the About portrait loads eagerly; 404 has a "Page not found" title and only noindex.
+- **Post-launch fixes (6 Dec 2026, PR #6, commit `ecb5cd3`), found by the live checks:**
+  - **EVERY `<Link>` has `prefetch={false}`. eslint fails on one without a prefetch prop**
+    (`no-restricted-syntax` in `eslint.config.mjs`). PR #5 only covered the chrome, cards and
+    buttons; 46 in-content links still prefetched. A prefetch of a dynamic page asks for a file
+    with `$` in its name (`__next.guides.$d$slug.__PAGE__.txt`), and on Cloudflare Chrome follows a
+    307 redirect loop of about 20 requests. A click without prefetch loads one clean `index.txt`.
+  - **`wrangler.jsonc` → `"not_found_handling": "404-page"`.** Without it, a missing URL returned an
+    empty 404 (a blank page), and `out/404.html` was never served.
+  - Nav dropdown ids are slugified (`menu-local-areas`, `menu-projects-portfolio`). A space in an
+    id breaks `aria-controls`.
+  - **Open issue, not fixed (needs a QCbuild1 decision):** the main enquiry endpoint
+    (`q-cbuild1.vercel.app/api/sc-enquiry`) answers EVERY enquiry with `422 captcha_failed`.
+    `TURNSTILE_SECRET_KEY` is set on that Vercel project (shared with the TailoredQuote demo), and
+    this site renders no Turnstile widget (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` is unset). Leads are
+    NOT lost: `sc-enquiry-backup` stores each one and emails Sean (test enquiry 6 Dec 2026:
+    `stored:true, emailed:true`). But visitors get no auto-acknowledgement, and analytics records
+    `mode: backup_email`. Fix: make `sc-enquiry.js` read an SC-only secret, or add
+    scdesignwirral.co.uk to a Turnstile widget and set the site key at build.
 - **Analytics:** new channel `ai` ("AI assistants" in the admin) for chatgpt.com, perplexity.ai,
   claude.ai, copilot.microsoft.com, gemini.google.com etc. or `utm_source=chatgpt.com`, checked before
   search. `t.co` / `x.com` are matched on the whole host (they used to catch chatgpt.com and
