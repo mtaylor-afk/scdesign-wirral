@@ -20,7 +20,7 @@
  * at load time.
  *
  * Shape of the contract with admin.js:
- *   window.SCProjects = { title, view(), load(), onClick(e), onChange(e), reset() }
+ *   window.SCProjects = { title, view(), load(), onClick(e), onChange(e), reset(), isBusy() }
  * onClick/onChange return true when they handled the event.
  */
 (function () {
@@ -2168,6 +2168,17 @@
     reset: function () {
       state.projects = null;
       S.loadError = null;
+    },
+
+    /**
+     * True while a reload would cost Sean something: a project open in the
+     * editor (its typing is mirrored to localStorage, but files staged for
+     * upload are not), or a save/publish/upload in flight. admin.js asks this
+     * before reloading itself onto a newer version, and shows a Reload button
+     * instead when the answer is yes.
+     */
+    isBusy: function () {
+      return !!(S.editing || S.busy || (S.pending && S.pending.length));
     },
   };
 })();

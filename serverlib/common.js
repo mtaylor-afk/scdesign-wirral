@@ -341,8 +341,29 @@ function parseUA(ua) {
 
 // AI assistants (AI-15, Dec 2026). Checked before search, so Gemini is not
 // counted as Google search. Matched on the whole host or a subdomain of it.
-const AI_RE =
-  /(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|copilot\.microsoft\.com|gemini\.google\.com|bard\.google\.com|meta\.ai|chat\.mistral\.ai|you\.com|phind\.com|chat\.deepseek\.com|grok\.com)$/i;
+// The name is what the admin's "AI assistants" page shows. Add a host here and
+// both the channel and that page pick it up.
+const AI_ASSISTANTS = [
+  ["chatgpt.com", "ChatGPT"],
+  ["chat.openai.com", "ChatGPT"],
+  ["perplexity.ai", "Perplexity"],
+  ["claude.ai", "Claude"],
+  ["copilot.microsoft.com", "Microsoft Copilot"],
+  ["gemini.google.com", "Google Gemini"],
+  ["bard.google.com", "Google Gemini"],
+  ["meta.ai", "Meta AI"],
+  ["chat.mistral.ai", "Mistral Le Chat"],
+  ["you.com", "You.com"],
+  ["phind.com", "Phind"],
+  ["chat.deepseek.com", "DeepSeek"],
+  ["grok.com", "Grok"],
+];
+const AI_RE = new RegExp(
+  "(^|\\.)(" + AI_ASSISTANTS.map(([host]) => host.replace(/\./g, "\\.")).join("|") + ")$",
+  "i"
+);
+// The bucket for a visit that counts as AI but names no assistant we list.
+const AI_OTHER = "Other AI assistant";
 const SEARCH_RE = /google\.|bing\.|yahoo\.|duckduckgo\.|ecosia\.|baidu\.|yandex\.|ask\.com|qwant\./i;
 // t.co and x.com are anchored to the whole host: unanchored, "t\.co" matched
 // chatgpt.com and copilot.microsoft.com, and "x\.com" matched any host ending
@@ -367,6 +388,41 @@ function classifyChannel(referrerHost, utm) {
   if (SEARCH_RE.test(referrerHost)) return "search";
   if (SOCIAL_RE.test(referrerHost)) return "social";
   return "referral";
+}
+
+/**
+ * Which AI assistant sent a visit, as the name the admin shows ("ChatGPT"), or
+ * "" when it was not an AI assistant. utm_source first, as in classifyChannel:
+ * ChatGPT tags its links utm_source=chatgpt.com, and its apps often send no
+ * referrer at all.
+ */
+function aiAssistantName(referrerHost, utm) {
+  const candidates = [utm && utm.source ? String(utm.source) : "", referrerHost || ""];
+  for (const c of candidates) {
+    const v = c.trim().toLowerCase();
+    if (!v || !AI_RE.test(v)) continue;
+    for (const [host, name] of AI_ASSISTANTS) {
+      if (v === host || v.endsWith("." + host)) return name;
+    }
+  }
+  return "";
+}
+
+/**
+ * Bring a stored row's channel up to today's AI rule.
+ *
+ * A visit's channel is worked out once, when it is recorded, so a row keeps the
+ * rules of its day. Before 5 Dec 2026 there was no AI channel: perplexity.ai and
+ * claude.ai were "referral", gemini.google.com was "search", and chatgpt.com and
+ * copilot.microsoft.com were even "social" (an unanchored t.co match). Every
+ * report reads rows through here, so an AI visit counts as AI whenever it came.
+ *
+ * It only ever moves a row INTO "ai", by the same classifyChannel() the
+ * collector uses today. Nothing else is re-derived. Returns the channel to use.
+ */
+function channelWithAi(stored, referrerHost, utm) {
+  if (stored === "ai") return stored;
+  return classifyChannel(referrerHost || "", utm || null) === "ai" ? "ai" : stored;
 }
 
 function hostOf(url) {
@@ -439,7 +495,25 @@ async function sbSelectEvents(sinceIso, cap) {
     if (rows.length < pageSize || all.length >= cap) break;
     offset += pageSize;
   }
+  // Older AI visits were stored under another channel: see channelWithAi().
+  for (const r of all) {
+    const p = r.props;
+    if (!p || typeof p !== "object") continue;
+    const ch = channelWithAi(p.channel, r.referrer_host, p.utm);
+    if (ch !== p.channel) p.channel = ch;
+  }
   return all;
+}
+
+/** Same AI upgrade for saved enquiries, which store their own channel. */
+function enquiryChannelsWithAi(rows) {
+  for (const r of rows || []) {
+    if (!r || typeof r !== "object") continue;
+    const utm = r.meta && typeof r.meta === "object" ? r.meta.utm : null;
+    const ch = channelWithAi(r.channel, r.referrer_host, utm);
+    if (ch !== r.channel) r.channel = ch;
+  }
+  return rows;
 }
 
 /** Insert one row into sc_enquiries (the form-submission backup). Returns {ok, status, error}. */
@@ -474,7 +548,7 @@ async function sbSelectEnquiries(limit, offset) {
     const error = await res.text().catch(() => "");
     throw new Error(`Supabase enquiries select failed (${res.status}): ${error}`);
   }
-  const rows = await res.json();
+  const rows = enquiryChannelsWithAi(await res.json());
   // Content-Range looks like "0-9/123"; the part after "/" is the total.
   let total = rows.length;
   const cr = res.headers.get("content-range");
@@ -515,7 +589,7 @@ async function sbSelectEnquiriesSince(sinceIso, cap) {
     if (rows.length < pageSize || all.length >= cap) break;
     offset += pageSize;
   }
-  return all;
+  return enquiryChannelsWithAi(all);
 }
 
 /**
@@ -1536,6 +1610,8 @@ module.exports = {
   sanitizeProps,
   parseUA,
   classifyChannel,
+  aiAssistantName,
+  AI_OTHER,
   hostOf,
   sbInsert,
   sbSelectEvents,

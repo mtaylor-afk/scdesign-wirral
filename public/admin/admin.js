@@ -42,6 +42,9 @@ const state = {
   // every client error, and a referrer or campaign name in a route would be written
   // into sc_errors on the next unrelated fault.
   srcSel: null,
+  // The panel a source drill-down was opened from: "sources", or "ai" for the
+  // AI assistants tab, whose rows open the same per-visit list.
+  srcFrom: null,
   srcJourneys: null,
   srcOrder: "asc", // chronological by default, as asked for
   delivery: null,
@@ -261,7 +264,7 @@ function viewOverview() {
     <div class="card" style="margin-bottom:16px"><h3>Visitors &amp; page views</h3><div class="csub">${rangeLabel()} · by ${d.meta.range === "24h" ? "hour" : "day"}</div>${lineChart(d.timeseries, "pageviews")}</div>
     <div class="grid cols-2">
       <div class="card"><h3>Top pages</h3><div class="csub">Most-viewed pages</div>${barList(d.pages.map((p) => ({ key: p.path, count: p.views })), { limit: 7, empty: "No page views yet." })}</div>
-      <div class="card"><h3>Top sources</h3><div class="csub">Where visitors come from</div>${barList(d.sources.channels, { limit: 7, fmt: cap })}</div>
+      <div class="card"><h3>Top sources</h3><div class="csub">Where visitors come from</div>${barList(d.sources.channels, { limit: 7, fmt: cap })}<a class="cardlink" href="#/visitors/ai">Visitors from AI assistants →</a></div>
       <div class="card"><h3>Top locations</h3><div class="csub">By country</div>${barList(d.locations.countries, { limit: 7, fmt: (k) => flag(k) + " " + countryName(k) })}</div>
       <div class="card"><h3>Conversions</h3><div class="csub">Key actions taken</div>${barList(convItems(d), { limit: 7, fmt: eventLabel, empty: "No conversions yet." })}</div>
     </div>`;
@@ -379,7 +382,63 @@ function viewSources() {
     </div>`;
 }
 
-const SRC_KIND_LABELS = { channel: "Channel", referrer: "Referrer", campaign: "Campaign", entry: "Landing page", all: "All traffic" };
+/**
+ * Visitors who clicked through from an AI assistant (ChatGPT, Perplexity…).
+ *
+ * Its own tab because "is anyone finding us through ChatGPT?" is a question in
+ * its own right. As one row of the Channels table it only appeared once the
+ * answer was yes, so "none yet" looked like a missing feature. This page is
+ * always there and says plainly when the answer is none.
+ *
+ * Rows drill into the same per-visit list as the Sources page (kinds "ai" and
+ * "aientry"), and its back button returns here.
+ */
+function viewAi() {
+  const d = state.data;
+  if (!d) return loader();
+  const a = d.ai;
+  // A bundle fetched before this tab existed (an old tab mid-deploy).
+  if (!a) return '<div class="card"><div class="empty">This page needs the latest data. Press Refresh.</div></div>';
+  const total = (k) => (a.assistants || []).reduce((n, r) => n + (r[k] || 0), 0);
+  const share = a.allVisitors ? Math.round((a.visitors / a.allVisitors) * 1000) / 10 : 0;
+  return `
+    <div class="callout">
+      <strong>People who clicked through to the website from an AI assistant</strong> — ChatGPT, Perplexity, Claude,
+      Microsoft Copilot, Google Gemini and others. <strong>Click any row</strong> to see each of those visits in order.
+      <div class="callout-sub">Visits from before 5 December 2026, when this channel was added, are counted here too:
+      at the time they were filed under Social, Search or Referral.</div>
+    </div>
+    <div class="grid kpis">
+      ${kpi("Visitors from AI", fmt(a.visitors), `${share}% of ${fmt(a.allVisitors)} visitors · ${rangeLabel()}`)}
+      ${kpi("Previous period", fmt(a.prevVisitors), "the same length of time before")}
+      ${kpi("Enquiries", fmt(total("enquiries")), "from these visitors")}
+      ${kpi("Calls / emails", fmt(total("intents")), "from these visitors")}
+    </div>
+    <div class="card" style="margin-bottom:16px"><h3>Which AI assistant</h3><div class="csub">${rangeLabel()}</div>
+      ${perfTable(a.assistants, {
+        kind: "ai",
+        label: "AI assistant",
+        empty: "No visits from AI assistants in this period yet. Try a longer range at the top (90d), and see the notes below for what this page cannot see.",
+      })}
+    </div>
+    <div class="card" style="margin-bottom:16px"><h3>Pages they landed on</h3><div class="csub">The first page each of these visitors saw</div>
+      ${perfTable(a.landing, { kind: "aientry", label: "Page", empty: "None yet." })}
+    </div>
+    <div class="card">
+      <h3>What this page can and cannot see</h3>
+      <div class="csub" style="margin-bottom:10px">So that "none yet" is not read as more than it is.</div>
+      <ul class="hnotes">
+        <li><strong>Counted here:</strong> a person who clicks a link to the website inside an AI assistant.</li>
+        <li><strong>Counted as Direct instead:</strong> some AI apps open links without saying where they came from, so a few AI visits look like someone typing the address in.</li>
+        <li><strong>Not counted anywhere in this admin:</strong> the AI companies' own robots (GPTBot, ClaudeBot, PerplexityBot and others) that read the website so the assistants can answer questions. They never run the website's visitor counter, so no website analytics can see them. Cloudflare can: in your Cloudflare dashboard, open <strong>scdesignwirral.co.uk</strong> and choose <strong>AI Crawl Control</strong>. Its Overview and Crawlers tabs show which AI robots visited and how often.</li>
+      </ul>
+    </div>`;
+}
+
+const SRC_KIND_LABELS = {
+  channel: "Channel", referrer: "Referrer", campaign: "Campaign", entry: "Landing page", all: "All traffic",
+  ai: "AI assistant", aientry: "Landed from an AI assistant",
+};
 
 function srcTitle(sel) {
   const kind = SRC_KIND_LABELS[sel.kind] || cap(sel.kind);
@@ -495,7 +554,7 @@ const ENQ_ACT = new Set(["contact_form_success", "contact_form_submitted", "visu
 
 function viewSourceDetail() {
   const sel = state.srcSel;
-  const back = `<button class="btn btn-ghost srcback" data-srcback="1" type="button">← All sources</button>`;
+  const back = `<button class="btn btn-ghost srcback" data-srcback="1" type="button">← ${state.srcFrom === "ai" ? "AI assistants" : "All sources"}</button>`;
   const d = state.srcJourneys;
   if (!d) return `<div class="srcheadrow">${back}<h3 class="srchead">${esc(srcTitle(sel))}</h3></div>${loader()}`;
   if (d.failed)
@@ -2491,7 +2550,7 @@ function viewProjectsSection() {
 
 const VIEWS = {
   today: viewToday,
-  overview: viewOverview, enquiries: viewEnquiries, projects: viewProjectsSection, trends: viewTrends, pages: viewPages, journeys: viewJourneys, flow: viewFlow, sources: viewSources,
+  overview: viewOverview, enquiries: viewEnquiries, projects: viewProjectsSection, trends: viewTrends, pages: viewPages, journeys: viewJourneys, flow: viewFlow, sources: viewSources, ai: viewAi,
   locations: viewLocations, devices: viewDevices, engagement: viewEngagement,
   realtime: viewRealtime, events: viewEvents, visualiser: viewVisualiser, errors: viewErrors, logins: viewLogins,
   health: viewHealth, data: viewDataAvailable,
@@ -2503,7 +2562,7 @@ const TITLES = {
   today: "Today",
   overview: "Overview", enquiries: "Customer enquiries",
   projects: (window.SCProjects && window.SCProjects.title) || "Projects & portfolio",
-  trends: "Trends", pages: "Pages", journeys: "Journeys", flow: "Path flow", sources: "Sources",
+  trends: "Trends", pages: "Pages", journeys: "Journeys", flow: "Path flow", sources: "Sources", ai: "AI assistants",
   locations: "Locations", devices: "Devices", engagement: "Engagement",
   realtime: "Live", events: "Events", visualiser: "Visualiser", errors: "Error logs", logins: "Sign-ins",
   // Matches its sidebar label. The page's own callout explains what it catalogues,
@@ -2540,7 +2599,7 @@ const DEST = [
 
   { group: "Audience" },
   { id: "visitors", label: "Visitors", icon: "chart", range: true, bots: true,
-    panels: ["overview", "trends", "pages", "content", "sources", "locations", "devices", "engagement"] },
+    panels: ["overview", "trends", "pages", "content", "sources", "ai", "locations", "devices", "engagement"] },
   { id: "journeys", label: "Journeys", icon: "route", range: true, bots: true, panels: ["journeys", "flow"] },
   { id: "live", label: "Live", icon: "live", bots: true, panels: ["realtime"] },
 
@@ -2646,6 +2705,15 @@ function renderTabs() {
   el.innerHTML = d.panels
     .map((p) => `<button class="tab${p === state.view ? " active" : ""}" data-panel="${p}"${p === state.view ? ' aria-current="true"' : ""}>${esc(TITLES[p] || p)}</button>`)
     .join("");
+  // On a phone the strip is one sideways-scrolling row. Bring the open tab into
+  // view, or a deep link to a later tab shows a strip with nothing selected.
+  // (Scrolls the strip only, never the page.)
+  const act = el.querySelector(".tab.active");
+  if (act && el.scrollWidth > el.clientWidth) {
+    const er = el.getBoundingClientRect();
+    const ar = act.getBoundingClientRect();
+    if (ar.left < er.left || ar.right > er.right) el.scrollLeft += ar.left - er.left - (er.width - ar.width) / 2;
+  }
 }
 
 /**
@@ -2860,10 +2928,17 @@ function syncHash(panel) {
 function setView(id, opts) {
   if (!VIEWS[id]) id = "today";
   const prev = state.view;
+  // A drill-down opened from the AI assistants tab belongs to that trip only.
+  // (One opened on Sources itself stays put, as it always has.)
+  if (state.srcFrom && state.srcFrom !== "sources" && id !== "sources") {
+    state.srcSel = null;
+    state.srcFrom = null;
+  }
   // Moving between two reports that read the same bundle: keep it.
   const sameBundle =
     prev !== id && STATS_VIEWS.indexOf(prev) !== -1 && STATS_VIEWS.indexOf(id) !== -1 && !!state.data;
   state.view = id;
+  checkAdminVersion(); // at most once a minute; see "staying on the latest admin"
   // Remember the tab within its destination, so returning to Visitors brings you
   // back to the report you were reading.
   const d = destOf(id);
@@ -2914,7 +2989,7 @@ function markFresh() {
 }
 
 // Views that all read from the shared stats bundle (state.data).
-const STATS_VIEWS = ["overview", "trends", "pages", "content", "sources", "locations", "devices", "engagement", "events", "visualiser", "speed"];
+const STATS_VIEWS = ["overview", "trends", "pages", "content", "sources", "ai", "locations", "devices", "engagement", "events", "visualiser", "speed"];
 
 async function loadStats() {
   const url = `${STATS}?range=${state.range}&bots=${state.bots ? "include" : "exclude"}`;
@@ -3337,14 +3412,27 @@ function wire() {
       const ci = raw.indexOf(":");
       state.srcSel = { kind: ci === -1 ? raw : raw.slice(0, ci), value: ci === -1 ? "" : raw.slice(ci + 1) };
       state.srcJourneys = null;
+      state.srcFrom = state.view;
+      // The per-visit list lives on the Sources tab. From the AI assistants tab,
+      // go there; renderView() sees srcSel and loads just that list.
+      if (state.view !== "sources") {
+        setView("sources");
+        return;
+      }
       document.getElementById("view").innerHTML = viewSources();
       loadSourceJourneys();
       window.scrollTo(0, 0);
       return;
     }
     if (e.target.closest("[data-srcback]")) {
+      const from = state.srcFrom;
       state.srcSel = null;
       state.srcJourneys = null;
+      state.srcFrom = null;
+      if (from && from !== "sources" && VIEWS[from]) {
+        setView(from);
+        return;
+      }
       // The bundle was never fetched while drilled in, so ask for it now rather
       // than painting an empty page.
       if (state.data) document.getElementById("view").innerHTML = viewSources();
@@ -3495,8 +3583,135 @@ async function loadBadges() {
   if (!document.getElementById("app").classList.contains("hidden")) renderSidebar();
 }
 
+/* ---------------- staying on the latest admin ---------------- */
+/*
+ * The admin's files are served with Cache-Control: no-store (public/_headers),
+ * and every data request is no-store with a cache-buster. That covers what a
+ * page LOADS. It cannot cover a page that never loads again: this is one page
+ * that never reloads itself, so a tab left open keeps running the code it was
+ * opened with, possibly from days ago. A new report or tab simply never appears
+ * in it, which looks exactly like a stale cache.
+ *
+ * So the admin fingerprints its own script and style files (their ETags) when it
+ * opens, and again whenever the
+ * tab comes back into view, on navigation, every ten minutes while visible, and
+ * when the browser restores it from its back/forward cache. When the website
+ * has been updated since, it reloads itself — after confirming the change twice,
+ * so a deploy that is still spreading can't bounce it, and never more than once
+ * every two minutes. If you are in the middle of something (a project open in
+ * the editor, an error-log download) it asks instead, with a Reload button.
+ */
+const VERSION_FILES = ["./admin.js", "./admin.css", "./projects.js", "./image-prep.js", "./error-capture.js"];
+const VERSION_GAP_MS = 60 * 1000; // at most one check a minute
+const VERSION_POLL_MS = 10 * 60 * 1000;
+const VERSION_RELOAD_KEY = "sc_admin_version_reload";
+const versionState = { base: null, checkedAt: 0, checking: false, announced: false };
+
+/**
+ * One string that changes whenever any of the admin's files does, or null if
+ * unknown. Each file's ETag is a hash of its contents, so it only changes when
+ * the file does. The page itself is left out on purpose: Cloudflare adds its own
+ * analytics tag to it and can change that tag on its own, which would read as an
+ * update that never happened. Any real change to the admin touches these files.
+ */
+async function adminFingerprint() {
+  const q = "?_v=" + Date.now();
+  try {
+    const parts = await Promise.all(
+      VERSION_FILES.map((f) =>
+        fetch(f + q, { method: "HEAD", cache: "no-store", credentials: "same-origin" }).then((r) =>
+          // Compressed responses mark the same ETag weak (W/"…"); compare the hash itself.
+          r.ok ? (r.headers.get("etag") || r.headers.get("last-modified") || "").replace(/^W\//, "") : ""
+        )
+      )
+    );
+    return parts.every(Boolean) ? parts.join("|") : null;
+  } catch (e) {
+    return null; // offline, or a blip: try again next time
+  }
+}
+
+/** Is a reload right now going to cost anyone their work? */
+function adminBusy() {
+  if (state.errExporting) return true;
+  return !!(window.SCProjects && typeof window.SCProjects.isBusy === "function" && window.SCProjects.isBusy());
+}
+
+function showUpdateBanner() {
+  if (document.getElementById("updatebar")) return;
+  const bar = document.createElement("div");
+  bar.id = "updatebar";
+  bar.className = "updatebar";
+  bar.setAttribute("role", "status");
+  bar.innerHTML =
+    '<span>The admin has been updated. Reload when you are ready to get the latest version.</span>' +
+    '<button class="btn btn-sm" type="button" id="updateReload">Reload now</button>';
+  document.body.appendChild(bar);
+  document.getElementById("updateReload").addEventListener("click", () => location.reload());
+}
+
+function reloadForNewVersion() {
+  let last = 0;
+  try { last = Number(sessionStorage.getItem(VERSION_RELOAD_KEY) || 0); } catch (e) { /* private mode */ }
+  // Just reloaded for this reason and still seeing a difference: don't loop.
+  // Say so instead, and let a person decide.
+  if (adminBusy() || Date.now() - last < 2 * 60 * 1000) {
+    showUpdateBanner();
+    return;
+  }
+  try { sessionStorage.setItem(VERSION_RELOAD_KEY, String(Date.now())); } catch (e) { /* fine */ }
+  showToast("Updating to the latest version of the admin…");
+  setTimeout(() => location.reload(), 600);
+}
+
+async function checkAdminVersion(force) {
+  const now = Date.now();
+  if (versionState.checking || versionState.announced) return;
+  if (!force && now - versionState.checkedAt < VERSION_GAP_MS) return;
+  versionState.checking = true;
+  versionState.checkedAt = now;
+  try {
+    const v = await adminFingerprint();
+    if (!v) return;
+    if (!versionState.base) {
+      versionState.base = v;
+      return;
+    }
+    if (v === versionState.base) return;
+    // Seen once: look again shortly before acting, in case the deploy is still spreading.
+    await new Promise((r) => setTimeout(r, 5000));
+    const again = await adminFingerprint();
+    if (!again || again === versionState.base) return;
+    versionState.announced = true;
+    reloadForNewVersion();
+  } catch (e) {
+    /* a version check must never surface as an error of its own */
+  } finally {
+    versionState.checking = false;
+  }
+}
+
+function watchAdminVersion() {
+  checkAdminVersion(true); // the baseline: the files this page opened with
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkAdminVersion();
+  });
+  window.addEventListener("focus", () => checkAdminVersion());
+  setInterval(() => {
+    if (document.visibilityState === "visible") checkAdminVersion(true);
+  }, VERSION_POLL_MS);
+  // Back/forward cache: the browser can put this page back exactly as it was,
+  // old figures included, without loading anything. Fetch it fresh instead.
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    checkAdminVersion(true);
+    if (!document.getElementById("app").classList.contains("hidden")) refresh();
+  });
+}
+
 async function boot() {
   wire();
+  watchAdminVersion();
   renderRangeSeg();
   // Parse the route BEFORE anything else, so a deep link survives the session
   // check and the sign-in round trip below.

@@ -19,6 +19,8 @@ const {
   sbJsonRead,
   cmsQueueAll,
   sbLastTimestamp,
+  aiAssistantName,
+  AI_OTHER,
 } = require("../serverlib/common");
 const github = require("../serverlib/github");
 
@@ -835,9 +837,18 @@ function journeySummary(journeys) {
 
 // ---- tying journeys to saved enquiries ------------------------------------
 
+/** The AI-assistant bucket a visit belongs to, or null if it did not come from one. */
+function aiBucket(channel, referrerHost, utm) {
+  if (channel !== "ai") return null;
+  return aiAssistantName(referrerHost, utm) || AI_OTHER;
+}
+
 function srcMatches(j, kind, value) {
   if (kind === "all") return true;
   if (kind === "channel") return (j.channel || "direct") === value;
+  // From the "AI assistants" page: one assistant, or one landing page of AI visits.
+  if (kind === "ai") return aiBucket(j.channel, j.referrerHost, j.utm) === value;
+  if (kind === "aientry") return j.channel === "ai" && (j.entry || "") === value;
   if (kind === "referrer") return (j.referrerHost || "") === value;
   if (kind === "campaign") return campaignKey(j.utm) === value;
   if (kind === "entry") return (j.entry || "") === value;
@@ -1389,7 +1400,7 @@ module.exports = async (req, res) => {
       const ci = raw.indexOf(":");
       const kind = ci === -1 ? raw : raw.slice(0, ci);
       const value = ci === -1 ? "" : raw.slice(ci + 1);
-      if (["all", "channel", "referrer", "campaign", "entry"].indexOf(kind) === -1) {
+      if (["all", "channel", "referrer", "campaign", "entry", "ai", "aientry"].indexOf(kind) === -1) {
         res.statusCode = 400;
         return res.end(JSON.stringify({ ok: false, error: "bad_source" }));
       }
@@ -1580,6 +1591,18 @@ module.exports = async (req, res) => {
         referrerPerf: perf((a) => a.referrerHost, 25),
         campaignPerf: perf((a) => a.campaign, 25),
         entryPerf: perf((a) => a.entry, 25),
+      },
+      // Visitors who clicked through from an AI assistant (ChatGPT, Perplexity…),
+      // by assistant and by the page they landed on. Same per-visitor rules as
+      // channelPerf, so the totals agree with the "AI assistants" channel row.
+      ai: {
+        visitors: [...attrib.values()].filter((a) => a.channel === "ai").length,
+        allVisitors: attrib.size,
+        prevVisitors: [...attribution(prev.filter((r) => r.type === "pageview")).values()].filter(
+          (a) => a.channel === "ai"
+        ).length,
+        assistants: perf((a) => aiBucket(a.channel, a.referrerHost, a.utm), 20),
+        landing: perf((a) => (a.channel === "ai" ? a.entry : null), 20),
       },
       locations: {
         countries: countBy(curPv, (r) => r.country, 50),
