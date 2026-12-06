@@ -16,13 +16,17 @@ const {
   requireSession,
   sbSelectEnquiries,
   runEnquiryRetention,
+  lastEnquiryRetention,
 } = require("../serverlib/common");
 
 /**
- * Only Vercel's scheduler may start the clean-up: the Bearer CRON_SECRET that
- * Vercel sends when that variable is set, else its "vercel-cron" user agent
- * (the same rule as the other daily jobs). Even a forged call could only delete
- * what the policy already says must go, and runs are spaced out below.
+ * Only Vercel's scheduler should start the clean-up: the Bearer CRON_SECRET that
+ * Vercel sends when that variable is set, else its "vercel-cron" user agent (the
+ * same rule as the other daily jobs). CRON_SECRET is not set on this project, and
+ * setting it would also switch WV Roofing's daily job into its write mode, so the
+ * user agent is what applies today. Anyone can send that header, which is why the
+ * job reads no input, tells the caller nothing, and runs at most once an hour: a
+ * forged call can only do, a little early, what the nightly run would do anyway.
  */
 function cronAllowed(req) {
   const secret = process.env.CRON_SECRET || "";
@@ -34,37 +38,44 @@ function cronAllowed(req) {
   return /^vercel-cron\//i.test(String(req.headers["user-agent"] || ""));
 }
 
+const JOB = "enquiry-retention";
 let lastRetentionRun = 0;
 
 async function retentionTask(req, res) {
-  if (req.method !== "GET" && req.method !== "POST") {
-    res.statusCode = 405;
-    return res.end(JSON.stringify({ ok: false, error: "method_not_allowed" }));
-  }
-  if (!cronAllowed(req)) {
-    res.statusCode = 401;
-    return res.end(JSON.stringify({ ok: false, error: "unauthorized" }));
-  }
+  const reply = (status, body) => {
+    res.statusCode = status;
+    return res.end(JSON.stringify(Object.assign({ job: JOB }, body)));
+  };
+  if (req.method !== "GET" && req.method !== "POST") return reply(405, { ok: false, error: "method_not_allowed" });
+  if (!cronAllowed(req)) return reply(401, { ok: false, error: "unauthorized" });
   if (!process.env.SC_SUPABASE_URL || !process.env.SC_SUPABASE_SERVICE_ROLE_KEY) {
-    res.statusCode = 500;
-    return res.end(JSON.stringify({ ok: false, error: "Supabase not configured." }));
+    return reply(500, { ok: false, error: "not_configured" });
   }
-  // Once a day is the schedule; anything closer together is not Vercel's.
-  if (Date.now() - lastRetentionRun < 10 * 60 * 1000) {
-    res.statusCode = 429;
-    return res.end(JSON.stringify({ ok: false, error: "ran_recently" }));
+  // Once a day is the schedule. The stored record of the last run spaces out runs
+  // across every instance (an hour after a good run, 5 minutes after a failed one).
+  if (Date.now() - lastRetentionRun < 5 * 60 * 1000) return reply(429, { ok: false, error: "ran_recently" });
+  const last = await lastEnquiryRetention();
+  const lastAt = last && last.at ? Date.parse(last.at) : NaN;
+  if (Number.isFinite(lastAt) && Date.now() - lastAt < (last.ok ? 60 : 5) * 60 * 1000) {
+    return reply(429, { ok: false, error: "ran_recently" });
   }
   lastRetentionRun = Date.now();
   const result = await runEnquiryRetention();
+  // Counts go to the log and the admin's Health page, never back to the caller.
   console.log("sc-enquiry-retention", JSON.stringify(result));
-  if (!result.ok) res.statusCode = 502;
-  return res.end(JSON.stringify(result));
+  return result.ok ? reply(200, { ok: true }) : reply(502, { ok: false, error: "run_failed" });
+}
+
+function isRetentionCall(req) {
+  const u = new URL(req.url || "/", "http://x");
+  // Reached through the vercel.json rewrite: whichever URL the function is
+  // shown, the original path or the rewritten one with ?task=retention.
+  return u.searchParams.get("task") === "retention" || /^\/api\/sc-enquiry-retention\/?$/.test(u.pathname);
 }
 
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json");
-  const task = new URL(req.url, "http://x").searchParams.get("task");
-  if (task === "retention") return retentionTask(req, res);
+  if (isRetentionCall(req)) return retentionTask(req, res);
 
   if (applyCors(req, res)) return;
 

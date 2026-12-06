@@ -80,7 +80,8 @@ export default function PrivacyPolicyPage() {
       <ul>
         <li>
           <strong>Our enquiry database</strong> (access is restricted to us) deletes them automatically.
-          Each night it removes the enquiries of anyone who has not been in touch for 90 days.
+          Each night it removes an enquiry once 90 days have passed since that person&apos;s most recent
+          enquiry through the website.
         </li>
         <li>
           <strong>Emails the website sends</strong> — the enquiry and visualiser emails to us, and any
@@ -93,8 +94,13 @@ export default function PrivacyPolicyPage() {
           replies — are deleted on the same basis: 90 days after our last contact with you.
         </li>
         <li>
-          <strong>If you go on to work with us</strong>, we keep what we need to carry out your project,
-          and the records the law requires us to keep (for example, accounting records for six years).
+          <strong>If you go on to work with us</strong>, we keep what we need to carry out your project
+          in our own project records, and the records the law requires us to keep (for example,
+          accounting records for six years).
+        </li>
+        <li>
+          <strong>Backups:</strong> deleted details can stay for a limited time in backup copies, until
+          those copies are overwritten.
         </li>
         <li>
           <strong>Visualiser:</strong> your photo is sent to our image-generation provider to create the

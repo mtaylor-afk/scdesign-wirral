@@ -627,39 +627,51 @@ function enquiryContactKeys(row) {
   return keys;
 }
 
+/**
+ * Rows matching `filter`, oldest id first, up to `cap`. Paged by the rows each page
+ * actually returned, so a lower API row limit can't end the scan early, and with
+ * an exact count so the caller knows whether it saw everything.
+ * @returns {Promise<{ rows: object[], total: number|null, complete: boolean }>}
+ */
 async function enquiryRowsWhere(filter, select, cap) {
   const pageSize = 1000;
-  const out = [];
-  let offset = 0;
-  while (true) {
+  const rows = [];
+  let total = null;
+  while (rows.length < cap) {
     const url =
       `${sbBase()}/rest/v1/sc_enquiries?select=${select}${filter}` +
-      `&order=id.asc&limit=${pageSize}&offset=${offset}`;
-    const res = await fetch(url, { headers: sbHeaders() });
+      `&order=id.asc&limit=${Math.min(pageSize, cap - rows.length)}&offset=${rows.length}`;
+    const res = await fetch(url, { headers: sbHeaders({ Prefer: "count=exact" }) });
     if (!res.ok) {
       const error = await res.text().catch(() => "");
       throw new Error(`Supabase enquiries select failed (${res.status}): ${error}`);
     }
-    const rows = await res.json();
-    out.push(...rows);
-    if (rows.length < pageSize || out.length >= cap) break;
-    offset += pageSize;
+    const m = /\/(\d+)\s*$/.exec((res.headers && res.headers.get && res.headers.get("content-range")) || "");
+    if (m) total = Number(m[1]);
+    const page = await res.json();
+    if (!Array.isArray(page) || page.length === 0) break;
+    rows.push(...page);
+    if (total !== null && rows.length >= total) break;
   }
-  return out;
+  return { rows, total, complete: total !== null && rows.length >= total };
 }
 
 /**
- * Delete the saved enquiries whose person was last in touch more than `days`
- * days ago. Returns counts only: nothing personal leaves this function.
+ * Delete the saved enquiries whose person has sent no enquiry for `days` days.
+ * Returns counts only: nothing personal leaves this function.
  *
- * Every DELETE also carries `created_at < cutoff`, so a row from inside the
- * retention window can never be deleted, whatever the id list says. Capped per
- * run; anything over the cap goes the next night.
+ * Safe by default: it deletes only when called with `dryRun: false`; anything
+ * else just counts. If the recent enquiries can't all be read, it deletes nothing
+ * (an incomplete list could let it delete someone who is still in touch). Every
+ * DELETE also carries `created_at < cutoff`, so a row from inside the retention
+ * window can never be deleted, whatever the id list says. Capped per run;
+ * anything over the cap goes the next night.
  *
  * @param {{ now?: number, days?: number, dryRun?: boolean, cap?: number }} [opts]
  */
 async function sbPurgeOldEnquiries(opts) {
   opts = opts || {};
+  const live = opts.dryRun === false;
   const days = opts.days || ENQUIRY_RETENTION_DAYS;
   const now = opts.now || Date.now();
   const cap = opts.cap || 5000;
@@ -667,19 +679,24 @@ async function sbPurgeOldEnquiries(opts) {
   const c = encodeURIComponent(cutoff);
 
   const recent = await enquiryRowsWhere(`&created_at=gte.${c}`, "email,phone", 50000);
+  if (!recent.complete) {
+    throw new Error(
+      `recent enquiries could not all be read (${recent.rows.length} of ${recent.total === null ? "an unknown number" : recent.total}), so nothing was deleted`
+    );
+  }
   const recentKeys = new Set();
-  for (const r of recent) for (const k of enquiryContactKeys(r)) recentKeys.add(k);
+  for (const r of recent.rows) for (const k of enquiryContactKeys(r)) recentKeys.add(k);
 
   const old = await enquiryRowsWhere(`&created_at=lt.${c}`, "id,email,phone", cap);
   const doomed = [];
   let kept = 0;
-  for (const r of old) {
+  for (const r of old.rows) {
     if (enquiryContactKeys(r).some((k) => recentKeys.has(k))) kept += 1;
     else if (Number.isSafeInteger(Number(r.id))) doomed.push(Number(r.id));
   }
 
   let deleted = 0;
-  if (!opts.dryRun) {
+  if (live) {
     for (let i = 0; i < doomed.length; i += 100) {
       const ids = doomed.slice(i, i + 100);
       const url =
@@ -691,7 +708,9 @@ async function sbPurgeOldEnquiries(opts) {
       });
       if (!res.ok) {
         const error = await res.text().catch(() => "");
-        throw new Error(`Supabase enquiries delete failed (${res.status}): ${error}`);
+        const err = new Error(`Supabase enquiries delete failed (${res.status}): ${error}`);
+        err.deletedSoFar = deleted;
+        throw err;
       }
       const gone = await res.json().catch(() => []);
       deleted += Array.isArray(gone) ? gone.length : 0;
@@ -700,11 +719,11 @@ async function sbPurgeOldEnquiries(opts) {
   return {
     days,
     cutoff,
-    scanned: old.length,
+    scanned: old.rows.length,
     eligible: doomed.length,
     deleted,
     keptForLaterContact: kept,
-    more: old.length >= cap,
+    more: !old.complete,
   };
 }
 
@@ -717,19 +736,19 @@ async function runEnquiryRetention(opts) {
   opts = Object.assign({}, opts);
   const now = opts.now || Date.now();
   if (opts.dryRun === undefined) opts.dryRun = now < Date.parse(ENQUIRY_RETENTION_LIVE_FROM);
-  const at = new Date().toISOString();
+  const at = new Date(now).toISOString();
   const mode = { practice: !!opts.dryRun, liveFrom: ENQUIRY_RETENTION_LIVE_FROM };
+  let record;
   try {
-    const r = await sbPurgeOldEnquiries(opts);
-    const record = Object.assign({ at, ok: true }, mode, r);
-    await sbJsonWrite(RETENTION_LOG_KEY, record).catch(() => {});
-    return record;
+    record = Object.assign({ at, ok: true }, mode, await sbPurgeOldEnquiries(opts));
   } catch (e) {
     const error = String((e && e.message) || e).slice(0, 300);
-    const record = Object.assign({ at, ok: false, days: ENQUIRY_RETENTION_DAYS, error }, mode);
-    await sbJsonWrite(RETENTION_LOG_KEY, record).catch(() => {});
-    return record;
+    record = Object.assign({ at, ok: false, days: ENQUIRY_RETENTION_DAYS, error }, mode);
+    if (e && Number.isFinite(e.deletedSoFar)) record.deleted = e.deletedSoFar;
   }
+  const w = await sbJsonWrite(RETENTION_LOG_KEY, record).catch((e) => ({ ok: false, error: e && e.message }));
+  if (!w || !w.ok) console.error("sc-enquiry-retention: the run could not be recorded", w && (w.status || w.error));
+  return record;
 }
 
 /** The last run, for the Health page; null if it has never run. */

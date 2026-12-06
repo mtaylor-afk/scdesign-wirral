@@ -453,24 +453,40 @@ terms say so. If Sean's Word-document answer differs, change all four together:
 - **Website copies (`sc_enquiries`)** are deleted every night at 02:41 UTC.
   - Vercel cron `/api/sc-enquiry-retention` → rewrite → `/api/sc-admin-enquiries?task=retention`. It
     lives in that file because the project is at the 12-function cap.
-  - The clock runs from the person's **latest** enquiry, matched by email (lower-cased) or phone
+  - The clock runs from the person's **latest website enquiry**, matched by email (lower-cased) or phone
     (national digits). An old enquiry stays while the same email or phone has a newer one inside 90 days.
+    Calls and emails with Sean aren't seen, so a client's website enquiry also goes 90 days after their
+    last one (the policy says so; Sean's project records are separate). An admin "keep" option was not
+    built (offered to the owner).
+  - **Safe by default:** `sbPurgeOldEnquiries` deletes only when called with `dryRun: false`. If the
+    recent enquiries can't all be read (it pages by rows returned and checks an exact count), the run
+    deletes nothing and is recorded as failed, so it can't delete someone who is still in touch.
   - Every DELETE also carries `created_at=lt.<cutoff>`, so a recent row can't be removed even by a bug.
-  - Up to 5,000 old rows per run; `more: true` means the next night carries on.
+  - Up to 5,000 old rows per run; `more: true` means the next night carries on. A run that fails part
+    way records how many went first.
   - Each run is written, as counts only, to `_cms/retention.json` (private `project-media` bucket). The
     admin **Health** page shows "Enquiry clean-up (90 days)", and **Today** flags it once it hasn't run
     for 3 days.
-  - Auth: Bearer `CRON_SECRET` when set, else the `vercel-cron/` user agent. Runs are at least 10
-    minutes apart.
+  - Auth: Bearer `CRON_SECRET` when set, else the `vercel-cron/` user agent. **`CRON_SECRET` is not set**
+    on this project, and setting it would also switch WV Roofing's daily job into its write mode (ask
+    first). Anyone can send that user agent, so the job reads no input, answers only `{job, ok}`, and
+    runs at most once an hour (5 minutes after a failure), going by the stored record across instances.
+  - It is matched by its own path or by `?task=retention`, whichever URL Vercel shows the function.
+  - Tests: `npm run retention:test` (a CI step; fake Supabase, no network).
 - **TailoredQuote log copies** (`sent_emails`): QCbuild1 `api/sc-email-log-retention.js`, daily at 04:23
   UTC.
   - It deletes only the five SC email types (`sc_enquiry_lead`, `sc_enquiry_ack`, `sc_visualiser_copy`,
     `sc_visualiser_customer`, `sc_visualiser_error`) sent more than 90 days ago.
   - Its test fails if an `sc_*` emailType in `api/sc-*.js` is missing from the list, so add any new SC
     email type there. Tests: `node api/__tests__/sc-email-log-retention.test.js` (no network).
+  - A failed run is written to TailoredQuote's `error_logs`, so it shows in the admin Error Log and the
+    daily error digest. Its practice counts appear only in Vercel's runtime logs.
 - **Mailbox copies** (Gmail, iCloud, Outlook) are NOT automatic: Sean and Matthew delete them by hand on
   the same basis. Customers who go on to work with SC: project records and legally required records
-  (e.g. accounting, six years) are kept.
+  (e.g. accounting, six years) are kept. The policy also says deleted details can stay in backups until
+  those are overwritten (TailoredQuote's R2 backups keep up to 30 days; local downloads are the owner's).
+- **Visualiser emails carry no visitor IP or browser details** (removed Dec 2026, after the independent
+  review): the policy doesn't list them, as with the enquiry notice.
 
 ## ⭐ SEAN'S WEBSITE BRIEF — gap-closure (Sep 2026)
 Sean's brief (`Matt Website page.docx`, June 2026) was mostly built in June (see
