@@ -12,7 +12,7 @@ export const metadata = pageMeta({
 
 export default function VisualiserTermsPage() {
   return (
-    <LegalLayout title="Extension Concept Visualiser — Terms & Disclaimer" updated="September 2026">
+    <LegalLayout title="Extension Concept Visualiser — Terms & Disclaimer" updated="December 2026">
       <h2>Concept visualisation only</h2>
       <p>
         The Extension Concept Visualiser uses AI to generate a concept-style image based on the
@@ -43,8 +43,8 @@ export default function VisualiserTermsPage() {
         on our website servers afterwards. We email the result to the address you enter, and a
         copy of your photo, the concept and the details you entered is emailed to {site.name} and
         our website administrator so we can see what the tool produced and help if you get in
-        touch. See our <a href={withBase("/privacy-policy/")}>Privacy Policy</a> for how long we keep
-        it.
+        touch. These are kept for 90 days after our last contact with you, then deleted — see our{" "}
+        <a href={withBase("/privacy-policy/")}>Privacy Policy</a>.
       </p>
 
       <h2>No guarantee of results</h2>

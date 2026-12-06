@@ -2339,6 +2339,71 @@ function publishQueueState(h) {
   return Date.now() - new Date(at).getTime() > RUNNER_STALE_MS ? "stale" : "ok";
 }
 
+/*
+ * The nightly 90-day enquiry clean-up (Dec 2026). The privacy policy promises
+ * it, so a job that has stopped is a problem, not a footnote. It was switched
+ * on with RETENTION_SINCE; until its first run (that night) "not run yet" is
+ * expected, after a few days it is a fault.
+ */
+const RETENTION_SINCE = "2026-12-07T00:00:00Z";
+const RETENTION_STALE_MS = 3 * 86400e3;
+
+function retentionState(h) {
+  const r = h && h.retention;
+  if (!r || !r.at) return Date.now() - new Date(RETENTION_SINCE).getTime() > RETENTION_STALE_MS ? "bad" : "warn";
+  if (!r.ok) return "bad";
+  if (Date.now() - new Date(r.at).getTime() > RETENTION_STALE_MS) return "bad";
+  // Practice runs (before real deletions start) are amber, to draw the eye to the count.
+  return r.practice ? "warn" : "ok";
+}
+
+function longDate(iso) {
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+}
+
+function retentionGroup(h) {
+  const r = (h && h.retention) || null;
+  const s = retentionState(h);
+  const ran = r && r.at;
+  const practice = !!(ran && r.ok && r.practice);
+  const startDay = longDate((r && r.liveFrom) || "2026-12-10T00:00:00Z");
+  const rows = [
+    healthRow("Last run", ran ? (r.ok ? "ok" : "bad") : "off", ran
+      ? esc(whenLabel(r.at)) + (!r.ok ? " — " + esc(r.error || "failed") : practice ? " (practice run — nothing deleted)" : "")
+      : "not run yet — it runs once a night"),
+  ];
+  if (ran && r.ok) {
+    const n = practice ? r.eligible : r.deleted;
+    rows.push(healthRow(practice ? "A real run would delete" : "Deleted on that run", practice ? "warn" : "ok",
+      `${fmt(n)} ${n === 1 ? "enquiry" : "enquiries"} last in touch before ${esc(whenLabel(r.cutoff))}`));
+    rows.push(healthRow("Kept for later contact", "ok", r.keptForLaterContact
+      ? `${fmt(r.keptForLaterContact)} older ${r.keptForLaterContact === 1 ? "enquiry" : "enquiries"} kept: the same person has been in touch since`
+      : "none"));
+    if (practice) rows.push(healthRow("Real deletions start", "warn", esc(startDay)));
+  }
+  return {
+    title: "Enquiry clean-up (90 days)",
+    status: s,
+    headline:
+      practice && s === "warn" ? `Practice runs only: nothing is deleted before ${startDay}.`
+      : s === "ok" ? "Old enquiries are being deleted as the privacy policy says."
+      : !ran ? "Waiting for its first nightly run."
+      : "The clean-up has stopped or failed.",
+    detail:
+      "Each night, enquiries saved here are deleted once the person has not been in touch for 90 days. " +
+      (practice || Date.now() < new Date((r && r.liveFrom) || "2026-12-10T00:00:00Z").getTime()
+        ? `Until ${esc(startDay)} each night is a practice run: it only counts what it would delete, so you can check the number first. `
+        : "") +
+      "Copies in the email log of the system that sends the website's emails are deleted on the same clock by that system. " +
+      "Emails already in your own inboxes are not touched — those have to be deleted by hand.",
+    rows,
+    fix: s === "bad"
+      ? "Check the <strong>scdesign-wirral</strong> project in Vercel → <strong>Settings → Cron Jobs</strong>: the job <code>/api/sc-enquiry-retention</code> should be listed and enabled. Its logs show why a run failed."
+      : "",
+  };
+}
+
 function healthProblemList(h) {
   if (!h || h.failed || !h.env) return [];
   const e = h.env, tb = h.tables || {}, gh = h.github || {}, st = h.storage || {};
@@ -2350,6 +2415,7 @@ function healthProblemList(h) {
   if (!(gh.configured && gh.reachable) && pq !== "ok") out.push(pq === "stale" ? "the publishing job has stopped checking in" : "the Projects editor cannot publish");
   else if (!st.ok && !projectsAsFiles(h)) out.push("photo storage is unavailable");
   if (!(e.SC_ADMIN_USER && e.SC_ADMIN_PASS && e.SC_ADMIN_SESSION_SECRET)) out.push("a sign-in setting is missing");
+  if (retentionState(h) === "bad") out.push("the 90-day enquiry clean-up has stopped");
   return out;
 }
 
@@ -2478,6 +2544,9 @@ function viewHealth() {
         ? "The publishing job has stopped. On GitHub open <strong>mtaylor-afk/scdesign-wirral → Actions → Publish Sean's projects</strong> and press <strong>Enable workflow</strong> (GitHub pauses scheduled jobs after 60 days without a commit)."
         : "Nothing to set up: the publishing job runs every few hours once the latest code is on <code>main</code>. If this stays red, check <strong>Actions → Publish Sean's projects</strong> on GitHub.",
   });
+
+  /* --- Enquiry clean-up (90 days) --- */
+  groups.push(retentionGroup(h));
 
   /* --- Sign-in --- */
   const authOk = !!(e.SC_ADMIN_USER && e.SC_ADMIN_PASS && e.SC_ADMIN_SESSION_SECRET);

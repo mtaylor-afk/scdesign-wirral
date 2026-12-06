@@ -10,7 +10,7 @@ export const metadata = pageMeta({
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalLayout title="Privacy Policy" updated="September 2026">
+    <LegalLayout title="Privacy Policy" updated="December 2026">
       <p>
         This policy explains how {site.name} (&quot;we&quot;, &quot;us&quot;) handles personal data
         when you use this website, contact us, or use the Extension Concept Visualiser. We are the
@@ -72,18 +72,33 @@ export default function PrivacyPolicyPage() {
       </p>
 
       <h2>Data retention</h2>
+      <p>
+        We keep the details of your enquiry for <strong>90 days after our last contact with you</strong>,
+        then delete them. That covers messages sent through our contact form and concepts sent to us
+        from the visualiser.
+      </p>
       <ul>
         <li>
-          Enquiries are delivered to us by email and also stored in our secure enquiry database
-          (access is restricted to us). We keep them for up to 24 months after our last contact with
-          you, then delete them — unless we need them for longer for an ongoing project or to meet
-          a legal obligation.
+          <strong>Our enquiry database</strong> (access is restricted to us) deletes them automatically.
+          Each night it removes the enquiries of anyone who has not been in touch for 90 days.
         </li>
         <li>
-          Visualiser: your photo is sent to our image-generation provider to create the concept and
-          is not kept on our website servers afterwards. The copies emailed to us (your photo, the
-          concept and the details you entered) are kept for up to 24 months after our last contact,
-          then deleted.
+          <strong>Emails the website sends</strong> — the enquiry and visualiser emails to us, and any
+          confirmation or visualiser result to you — go through our website administrator&apos;s email
+          system (TailoredQuote), which keeps a copy of each one in its log. Those copies are deleted
+          automatically 90 days after they were sent.
+        </li>
+        <li>
+          <strong>Emails in our own mailboxes</strong> — the enquiry and visualiser emails, and our
+          replies — are deleted on the same basis: 90 days after our last contact with you.
+        </li>
+        <li>
+          <strong>If you go on to work with us</strong>, we keep what we need to carry out your project,
+          and the records the law requires us to keep (for example, accounting records for six years).
+        </li>
+        <li>
+          <strong>Visualiser:</strong> your photo is sent to our image-generation provider to create the
+          concept and is not kept on our website servers afterwards.
         </li>
       </ul>
 
@@ -108,6 +123,10 @@ export default function PrivacyPolicyPage() {
           <strong>Supabase</strong> — stores our anonymous, cookieless analytics events (page views
           and on-site actions — no cookies, no IP addresses), and the secure record of the enquiries
           you send us.
+        </li>
+        <li>
+          <strong>TailoredQuote</strong> — our website administrator&apos;s email system, which sends
+          the enquiry and visualiser emails and keeps a log of each email it sends for 90 days.
         </li>
         <li>
           <strong>Apple (iCloud Mail)</strong> — delivers enquiry and visualiser emails to us, and

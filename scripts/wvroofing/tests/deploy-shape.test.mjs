@@ -34,7 +34,14 @@ test("vercel.json: every functions pattern matches a file, and the WV rewrite an
   // The render worker plans its time around the same limit.
   assert.equal(load("serverlib/wvroofing/jobs.js").FUNCTION_SECONDS, cfg.functions["api/wvroofing/app.js"].maxDuration);
   // The destination also carries the route as ?path= so routing works whether or not Vercel keeps req.url.
-  assert.deepEqual(cfg.rewrites, [{ source: "/api/wvroofing/:path*", destination: "/api/wvroofing/app?path=:path*" }]);
+  const wvRewrites = cfg.rewrites.filter((r) => r.source.startsWith("/api/wvroofing"));
+  assert.deepEqual(wvRewrites, [{ source: "/api/wvroofing/:path*", destination: "/api/wvroofing/app?path=:path*" }]);
+  // The SC site's own rewrites (e.g. /api/sc-enquiry-retention, Dec 2026) live alongside it; none may
+  // send a request into the WV function.
+  for (const r of cfg.rewrites) {
+    if (r.source.startsWith("/api/wvroofing")) continue;
+    assert.ok(!r.destination.startsWith("/api/wvroofing"), "rewrite into the WV function: " + r.source);
+  }
   assert.ok(cfg.crons.some((c) => c.path === "/api/wvroofing/cron/daily" && c.schedule.split(" ").length === 5));
   assert.ok(!("regions" in cfg), "no project-wide region: that would move the SC functions too");
 });
