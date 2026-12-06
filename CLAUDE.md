@@ -562,6 +562,17 @@ Site-wide client **error capture** + an admin **Error logs** view, an admin sign
 - `api/sc-admin-error-logs.js` — session-gated paginated read. `?kind=errors` (default; excludes login rows) | `logins` | `logins_failed` | `logins_success`; `?bots=exclude|include|only` (errors default exclude bots; logins default include).
 - `serverlib/common.js` — `sbInsertError` / `sbSelectErrors` / `sbCountErrors`. **`sbInsertError` SELF-HEALS:** on a PostgREST "Could not find the 'X' column" error it preserves that value inside `props` and retries without the column, so inserts work even if the live table is behind the schema. *(This fixed a real incident: the live `sc_errors` table was missing the `surface` column → every insert 502'd → Error logs showed 0. Diagnosed with Playwright + a temporary 502-error echo.)*
 
+**Outside errors (Dec 2026):** `props.thirdParty` marks errors that are not faults in the website. The admin's default "Our website" view hides them, and the "Include outside errors" / "Outside errors only" chips bring them back. Nothing is dropped. There are two kinds:
+- **Browser add-on crashes.** The browser reporter flags these (`isThirdParty` in `src/lib/error-report.ts`).
+- **Cloudflare's Web Analytics counter (`static.cloudflareinsights.com`) blocked** by an ad-blocker or a site-checking tool. The ingest endpoint flags these (`isBlockedOutsideScript` in `serverlib/common.js`, with `thirdPartyReason: "blocked-outside-script"`), so it covers the admin pages too. It caused 29 of the 73 errors in the 6 Dec 2026 export.
+
+`looksThirdParty` in `public/admin/admin.js` repeats both tests for rows logged before each flag existed; keep its `BLOCKED_SCRIPT_RE` in step with the server's host list. Add a host only when failing to load it cannot change what a visitor sees. Our own files, fonts and APIs must keep counting as the website's errors.
+
+**Reading the error log (6 Dec 2026 review, no site fault found):**
+- **Image failures in bursts** (every image on a page failing within 0.1–0.3s, US English, no referrer, a time zone that doesn't match the location) are scrapers that skip images. They are not missing files. Check the URL returns 200 before changing anything.
+- **`/_next/static/` failures within minutes of a merge** are visitors who were on the site during the switchover. Scripts recover with the one-time reload (`recovery: "reload"`). A stale page's CSS and fonts can briefly fail while Cloudflare's edge still serves the old HTML, and that clears by itself within minutes.
+- **Merge big updates in the UK evening** to keep this to a minimum.
+
 **Data:** Supabase `sc-analytics` table **`sc_errors`** (schema of record: **`db/sc_errors.sql`**; RLS on, service-role only). **Dependency:** the table must exist (run `db/sc_errors.sql` once in the Supabase SQL editor). With the self-heal, column drift no longer breaks logging.
 
 **Admin UI (`public/admin/`):** new **System** nav group → **Error logs** (newest-first table, Humans/All/Bots chips, expandable full-context rows + breadcrumb timeline, a **"Copy all error data"** button → Claude-Code-ready report — the first clipboard code in the admin) and **Login attempts** (outcome badges, attempted username, location, device; All/Failed/Successful chips). Read `surface` via `rowSurface(r)` = `r.surface || r.props.surface`.

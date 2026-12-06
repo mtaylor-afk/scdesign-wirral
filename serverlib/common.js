@@ -611,11 +611,47 @@ async function sbInsertError(row) {
  *
  * Note `->>` yields text, so a JSON boolean true compares as the string
  * "true", and a row without the key is null rather than false.
+ *
+ * A second kind of outside error is flagged here on the server, at ingest:
+ * see isBlockedOutsideScript() below.
  */
 function errPartyFilter(party) {
   if (party === "third") return "&props->>thirdParty=eq.true";
   if (party === "site") return "&props->>thirdParty=is.null";
   return ""; // "all"
+}
+
+/**
+ * Outside scripts that browsers and automated tools routinely refuse to load.
+ *
+ * Cloudflare adds its Web Analytics counter (static.cloudflareinsights.com) to
+ * every page. Ad-blockers, privacy settings and site-checking tools block it,
+ * and each block arrived as a "Failed to load script" error: 29 of the 73 in
+ * the Dec 2026 export, 28 of them from one automated checker. Nothing a
+ * visitor sees depends on that script, so a failure is not a fault in the
+ * website.
+ *
+ * Like extension faults, these are FLAGGED (props.thirdParty), never dropped,
+ * so the default "Our website" view hides them and the other views keep them.
+ * The flag is set here at ingest rather than in the browser, so it covers both
+ * the public site and the admin pages.
+ *
+ * Deliberately narrow: an exact host, resource errors only. Our own files, the
+ * fonts and the APIs must keep counting as the website's own errors. Add a host
+ * only when a failure to load it cannot affect what a visitor sees.
+ * public/admin/admin.js (looksThirdParty) repeats this rule for the rows logged
+ * before it existed: keep the two in step.
+ */
+const BLOCKED_OUTSIDE_SCRIPT_HOSTS = ["static.cloudflareinsights.com"];
+
+function isBlockedOutsideScript(type, source) {
+  if (type !== "resource_error" || !source) return false;
+  try {
+    const u = new URL(source);
+    return u.protocol === "https:" && BLOCKED_OUTSIDE_SCRIPT_HOSTS.includes(u.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
 }
 
 function errKindFilter(kind) {
@@ -1507,6 +1543,7 @@ module.exports = {
   sbSelectEnquiries,
   sbSelectEnquiriesSince,
   sbInsertError,
+  isBlockedOutsideScript,
   sbSelectErrors,
   sbCountErrors,
   sbSelectErrorTrend,

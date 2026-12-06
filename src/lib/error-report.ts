@@ -179,6 +179,9 @@ function envProps(): Json {
  */
 const EXTENSION_URL = /\b(?:chrome|chrome-untrusted|moz|safari-web|safari|ms-browser|opera|edge)-extension:\/\//i;
 
+// The other kind of outside error, Cloudflare's analytics counter being blocked,
+// is flagged by the ingest endpoint instead (serverlib/common.js
+// isBlockedOutsideScript), so it is caught on the admin pages too.
 function isThirdParty(report: ErrorReport): boolean {
   return EXTENSION_URL.test(report.stack || "") || EXTENSION_URL.test(report.source || "");
 }
