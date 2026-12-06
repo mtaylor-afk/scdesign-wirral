@@ -34,7 +34,7 @@ function seed() {
   ];
   storage = {};
   deletes = [];
-  fake = { maxRows: 1000, noCount: false, failDeleteBatch: 0 };
+  fake = { maxRows: 1000, noCount: false, failDeleteBatch: 0, keepReadFails: false };
 }
 function respond(body, status = 200, headers = {}) {
   return {
@@ -63,6 +63,7 @@ globalThis.fetch = async (u, opts = {}) => {
   if (u.includes("/storage/v1/object/")) {
     const key = u.split("/project-media/")[1].split("?")[0];
     if (method === "POST") { storage[key] = JSON.parse(opts.body); return respond({ Key: key }); }
+    if (fake.keepReadFails && key === "_cms/enquiry-keep.json") return respond({ message: "storage unavailable" }, 500);
     return storage[key] ? respond(storage[key]) : respond({ statusCode: "404", error: "not_found", message: "Object not found" }, 400);
   }
   if (u.includes("/rest/v1/sc_enquiries")) {
@@ -92,14 +93,14 @@ globalThis.fetch = async (u, opts = {}) => {
 const common = require(path.join(repo, "serverlib/common.js"));
 const HANDLER = path.join(repo, "api/sc-admin-enquiries.js");
 function freshHandler() { delete require.cache[require.resolve(HANDLER)]; return require(HANDLER); }
-function call(handler, url, headers = {}, method = "GET") {
+function call(handler, url, headers = {}, method = "GET", body) {
   return new Promise((resolve) => {
     const res = {
       statusCode: 200, headers: {},
       setHeader(k, v) { this.headers[k] = v; }, getHeader(k) { return this.headers[k]; },
       end(b) { resolve({ status: this.statusCode, body: b ? JSON.parse(b) : null }); },
     };
-    handler({ method, url, headers }, res);
+    handler({ method, url, headers, body }, res);
   });
 }
 const CRON = { "user-agent": "vercel-cron/1.0" };
@@ -235,6 +236,58 @@ test("a failed run can be retried after 5 minutes", async () => {
     NOW += 4 * 60 * 1000;
     assert.equal((await call(h, "/api/sc-enquiry-retention", CRON)).status, 200);
   } finally { console.log = quietLog; console.error = err; }
+});
+
+test("an enquiry the admin kept is never deleted, and is counted", async () => {
+  NOW = Date.parse("2026-12-11T02:41:00Z"); seed();
+  storage["_cms/enquiry-keep.json"] = { ids: [1, 7] };
+  const r = await common.runEnquiryRetention();
+  assert.equal(r.ok, true);
+  assert.equal(r.keptByYou, 2);
+  assert.equal(r.deleted, 2);
+  assert.deepEqual(table.map((x) => x.id), [1, 2, 3, 4, 5, 7, 8]);
+  assert.ok(deletes.every((d) => !d.ids.includes(1) && !d.ids.includes(7)));
+});
+
+test("if the keep list can't be read, nothing is deleted", async () => {
+  NOW = Date.parse("2026-12-11T02:41:00Z"); seed();
+  fake.keepReadFails = true;
+  const r = await common.runEnquiryRetention();
+  assert.equal(r.ok, false);
+  assert.equal(deletes.length, 0);
+  assert.equal(table.length, 9);
+});
+
+test("Keep: only a signed-in admin, from the site itself; the list shows what is kept", async () => {
+  process.env.SC_ADMIN_SESSION_SECRET = "test-session-secret-0123456789abcdef";
+  const cookie = "sc_admin=" + common.createSession(process.env.SC_ADMIN_SESSION_SECRET, 3600);
+  const site = "https://scdesignwirral.co.uk";
+  const h = freshHandler();
+  const keep = (headers, body) => call(h, "/api/sc-admin-enquiries", headers, "POST", body);
+  try {
+    assert.equal((await keep({ origin: site }, { action: "keep", id: 7, keep: true })).status, 401, "not signed in");
+    assert.equal((await keep({ origin: "https://evil.example", cookie }, { action: "keep", id: 7, keep: true })).status, 403, "another site");
+    assert.equal((await keep({ cookie }, { action: "keep", id: 7, keep: true })).status, 403, "no origin");
+    assert.equal((await keep({ origin: site, cookie }, { action: "keep", id: "x", keep: true })).status, 400, "bad id");
+    assert.equal((await keep({ origin: site, cookie }, { action: "keep", id: 7, keep: "yes" })).status, 400, "keep must be true/false");
+    let x = await keep({ origin: site, cookie }, { action: "keep", id: 7, keep: true });
+    assert.equal(x.status, 200);
+    assert.deepEqual(x.body, { ok: true, id: 7, kept: true });
+    assert.deepEqual(storage["_cms/enquiry-keep.json"].ids, [7]);
+    const list = await call(h, "/api/sc-admin-enquiries?page=1&pageSize=50", { origin: site, cookie });
+    assert.equal(list.status, 200);
+    assert.equal(list.body.keepsAvailable, true);
+    assert.deepEqual(list.body.rows.filter((r) => r.kept).map((r) => r.id), [7]);
+    x = await keep({ origin: site, cookie }, { action: "keep", id: 7, keep: false });
+    assert.deepEqual(x.body, { ok: true, id: 7, kept: false });
+    assert.deepEqual(storage["_cms/enquiry-keep.json"].ids, []);
+    // If the keep list can't be read, the enquiry list still loads.
+    fake.keepReadFails = true;
+    const still = await call(h, "/api/sc-admin-enquiries?page=1&pageSize=50", { origin: site, cookie });
+    assert.equal(still.status, 200);
+    assert.equal(still.body.keepsAvailable, false);
+    assert.equal(still.body.rows.length, 9);
+  } finally { delete process.env.SC_ADMIN_SESSION_SECRET; }
 });
 
 test.after(() => { Date.now = realNow; });

@@ -5,6 +5,10 @@
  * (newest first) from the SC-isolated Supabase `sc_enquiries` table, with an
  * exact total so the admin UI can paginate (10 per page by default).
  *
+ * POST {action:"keep", id, keep} keeps an enquiry (or stops keeping it), so the
+ * 90-day clean-up leaves it alone — for a client, say. Each listed row carries
+ * `kept`.
+ *
  * Also the nightly 90-day clean-up (?task=retention, reached as
  * /api/sc-enquiry-retention through a vercel.json rewrite). It lives here
  * because the project is at the Hobby plan's 12-function limit.
@@ -14,9 +18,13 @@ const crypto = require("crypto");
 const {
   applyCors,
   requireSession,
+  isAllowedOrigin,
+  readJsonBody,
   sbSelectEnquiries,
   runEnquiryRetention,
   lastEnquiryRetention,
+  readEnquiryKeeps,
+  setEnquiryKeep,
 } = require("../serverlib/common");
 
 /**
@@ -73,6 +81,33 @@ function isRetentionCall(req) {
   return u.searchParams.get("task") === "retention" || /^\/api\/sc-enquiry-retention\/?$/.test(u.pathname);
 }
 
+/** POST {action:"keep", id, keep}: only from the admin's own site, signed in. */
+async function keepAction(req, res) {
+  const reply = (status, body) => {
+    res.statusCode = status;
+    return res.end(JSON.stringify(body));
+  };
+  if (!isAllowedOrigin(req)) return reply(403, { ok: false, error: "origin" });
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (e) {
+    return reply(400, { ok: false, error: "bad_json" });
+  }
+  if (!body || body.action !== "keep" || typeof body.keep !== "boolean") {
+    return reply(400, { ok: false, error: "bad_request" });
+  }
+  const id = Number(body.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return reply(400, { ok: false, error: "bad_id" });
+  try {
+    const keeps = await setEnquiryKeep(id, body.keep);
+    return reply(200, { ok: true, id, kept: keeps.has(id) });
+  } catch (e) {
+    console.error("sc-admin-enquiries keep failed", e && e.message);
+    return reply(502, { ok: false, error: "keep_failed" });
+  }
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json");
   if (isRetentionCall(req)) return retentionTask(req, res);
@@ -89,6 +124,8 @@ module.exports = async (req, res) => {
     return res.end(JSON.stringify({ ok: false, error: "Supabase not configured." }));
   }
 
+  if (req.method === "POST") return keepAction(req, res);
+
   const url = new URL(req.url, "http://x");
   let pageSize = parseInt(url.searchParams.get("pageSize"), 10);
   if (!Number.isFinite(pageSize) || pageSize < 1) pageSize = 10;
@@ -99,6 +136,14 @@ module.exports = async (req, res) => {
   try {
     const { rows, total } = await sbSelectEnquiries(pageSize, (page - 1) * pageSize);
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    // Which of these the admin kept. If that can't be read, the list still loads.
+    let keepsAvailable = true;
+    try {
+      const keeps = await readEnquiryKeeps();
+      for (const r of rows) r.kept = keeps.has(Number(r.id));
+    } catch (e) {
+      keepsAvailable = false;
+    }
     return res.end(
       JSON.stringify({
         ok: true,
@@ -107,6 +152,7 @@ module.exports = async (req, res) => {
         total,
         totalPages,
         rows,
+        keepsAvailable,
         generatedAt: new Date().toISOString(),
       })
     );
