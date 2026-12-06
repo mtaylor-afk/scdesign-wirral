@@ -55,7 +55,7 @@ See `.env.example`. Key ones for production:
 | `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | DB + storage (service key **server-only**) |
 | `RESEND_API_KEY` / `LEAD_NOTIFICATION_EMAIL` | Lead emails to Sean |
 | `GEMINI_API_KEY` / `GEMINI_IMAGE_MODEL` | Visualiser model |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Spam protection |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Spam protection (legacy API routes; the live enquiry endpoint on q-cbuild1 reads `SC_TURNSTILE_SECRET_KEY`) |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Consent-gated analytics |
 | `VISUALISER_PER_IP_CAP` / `VISUALISER_DAILY_CAP` / `VISUALISER_RESULT_EXPIRY_DAYS` | Visualiser limits + retention |
 
