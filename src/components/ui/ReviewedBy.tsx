@@ -13,7 +13,7 @@ export function ReviewedBy({ date }: { date?: string }) {
       <p className="text-pretty text-muted">
         <span className="font-medium text-ink">
           Reviewed by{" "}
-          <Link href="/about" className="text-accent-strong underline">
+          <Link prefetch={false} href="/about" className="text-accent-strong underline">
             {site.contactName} {site.credentials.postNominals}
           </Link>
           , {site.credentials.jobTitle}, {site.shortName}.

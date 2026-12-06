@@ -52,7 +52,7 @@ function AreaCard({
   return (
     <Card hover className="flex h-full flex-col overflow-hidden !p-0">
       {townImage && (
-        <Link href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
+        <Link prefetch={false} href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
           <Picture
             src={townImage.src}
             sizes={SIZES.card}
@@ -66,7 +66,7 @@ function AreaCard({
         </Link>
       )}
       {cover && (
-        <Link href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
+        <Link prefetch={false} href={`/areas/${slug}`} className="group relative block aspect-[3/2] w-full bg-paper">
           <Picture
             src={cover.src}
             sizes={SIZES.card}
@@ -85,7 +85,7 @@ function AreaCard({
       )}
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-lg">
-          <Link href={`/areas/${slug}`} className="hover:text-accent-strong">
+          <Link prefetch={false} href={`/areas/${slug}`} className="hover:text-accent-strong">
             Architectural design in {name}
           </Link>
         </h3>
@@ -94,7 +94,7 @@ function AreaCard({
           <ul className="mt-4 flex flex-wrap gap-1.5">
             {topServices.map((s) => (
               <li key={s.slug}>
-                <Link
+                <Link prefetch={false}
                   href={`/services/${s.slug}`}
                   className="inline-flex rounded-full border border-line px-2.5 py-1 text-xs text-ink-soft hover:border-accent hover:text-accent-strong"
                 >
@@ -104,7 +104,7 @@ function AreaCard({
             ))}
           </ul>
         )}
-        <Link
+        <Link prefetch={false}
           href={`/areas/${slug}`}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent-strong"
         >
@@ -218,7 +218,7 @@ export default function AreasPage() {
                     return (
                       <li key={t}>
                         {href ? (
-                          <Link
+                          <Link prefetch={false}
                             href={href}
                             className="inline-flex rounded-full border border-line bg-paper-card px-3 py-1 text-sm text-accent-strong hover:border-accent"
                           >

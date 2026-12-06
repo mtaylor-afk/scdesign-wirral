@@ -106,7 +106,9 @@ export function Nav() {
                 </li>
               );
             }
-            const panelId = `menu-${item.label.toLowerCase()}`;
+            // A valid id: "Local Areas" used to give "menu-local areas", which
+            // aria-controls reads as two ids that do not exist.
+            const panelId = `menu-${item.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
             const isOpen = menu === item.label;
             return (
               <li

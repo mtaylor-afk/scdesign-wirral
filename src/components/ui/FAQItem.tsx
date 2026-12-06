@@ -26,7 +26,7 @@ export function FAQItem({ q, a, read }: { q: string; a: string; read?: FaqRead }
         {read && (
           <p className="mt-3 text-sm">
             Read:{" "}
-            <Link href={read.href} className="font-medium text-accent-strong underline">
+            <Link prefetch={false} href={read.href} className="font-medium text-accent-strong underline">
               {read.label}
             </Link>
           </p>

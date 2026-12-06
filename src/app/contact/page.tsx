@@ -119,7 +119,7 @@ export default function ContactPage() {
                   Our quick guide explains exactly what helps — and what you don&apos;t need to worry
                   about yet.
                 </p>
-                <Link
+                <Link prefetch={false}
                   href="/guides/how-to-brief-architectural-designer-extension"
                   className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-strong"
                 >

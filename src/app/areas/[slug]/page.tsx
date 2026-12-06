@@ -202,7 +202,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
               </div>
               <p className="mt-4 text-sm text-muted">
                 Want to picture an idea first?{" "}
-                <Link
+                <Link prefetch={false}
                   href={cta.visualiser.href}
                   className="whitespace-nowrap font-medium text-accent-strong underline"
                 >
@@ -293,7 +293,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             {relevant.map((s) => (
               <Card key={s.slug} hover>
                 <h3 className="text-lg">
-                  <Link href={`/services/${s.slug}`} className="hover:text-accent-strong">
+                  <Link prefetch={false} href={`/services/${s.slug}`} className="hover:text-accent-strong">
                     {s.title}
                   </Link>
                 </h3>
@@ -319,7 +319,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           <ul className="mt-4 flex flex-wrap gap-2.5">
             {nearby.map((o) => (
               <li key={o.slug}>
-                <Link
+                <Link prefetch={false}
                   href={`/areas/${o.slug}`}
                   className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
                 >
@@ -338,7 +338,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             <ul className="mt-4 flex flex-wrap gap-2.5">
               {helpfulGuides.map((g) => (
                 <li key={g.slug}>
-                  <Link
+                  <Link prefetch={false}
                     href={`/guides/${g.slug}`}
                     className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
                   >

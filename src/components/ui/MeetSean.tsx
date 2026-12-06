@@ -50,7 +50,7 @@ export function MeetSean({
           </span>
         </figcaption>
         {showAboutLink && (
-          <Link
+          <Link prefetch={false}
             href="/about"
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent-strong"
           >

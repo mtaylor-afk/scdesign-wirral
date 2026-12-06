@@ -184,10 +184,10 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             />
             <WorkGallery images={media.gallery} className="mt-8" />
             <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              <Link href="/projects" className="font-medium text-accent-strong underline">
+              <Link prefetch={false} href="/projects" className="font-medium text-accent-strong underline">
                 Read the case studies
               </Link>
-              <Link href="/portfolio" className="font-medium text-accent-strong underline">
+              <Link prefetch={false} href="/portfolio" className="font-medium text-accent-strong underline">
                 Design visualisations
               </Link>
             </p>
@@ -281,7 +281,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                   {related.map((r) => (
                     <Card key={r.slug} hover>
                       <h3 className="text-lg">
-                        <Link
+                        <Link prefetch={false}
                           href={`/services/${r.slug}`}
                           className="hover:text-accent-strong"
                         >
@@ -307,7 +307,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                         : href.replace(/^\//, "").replace(/-/g, " ").replace(/\//g, " · ");
                     return (
                       <li key={href}>
-                        <Link
+                        <Link prefetch={false}
                           href={href}
                           className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
                         >
@@ -332,7 +332,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           <ul className="mt-4 flex flex-wrap gap-2.5">
             {priorityAreas.map((a) => (
               <li key={a.slug}>
-                <Link
+                <Link prefetch={false}
                   href={`/areas/${a.slug}`}
                   className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
                 >

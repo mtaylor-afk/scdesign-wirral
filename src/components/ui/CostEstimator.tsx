@@ -133,7 +133,7 @@ export function CostEstimator() {
           figures to Sean for an honest first view — just your name and one way to contact you.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link
+          <Link prefetch={false}
             href={contactHref}
             onClick={() =>
               track("cost_estimate_handoff_clicked", {

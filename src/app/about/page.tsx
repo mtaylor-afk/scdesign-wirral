@@ -143,7 +143,7 @@ export default function AboutPage() {
             Sean is a Chartered Architectural Technologist (MCIAT) and a member of CIAT. We are{" "}
             <strong className="text-ink">not registered architects</strong> — &ldquo;architect&rdquo;
             is a title protected by law in the UK (see{" "}
-            <Link
+            <Link prefetch={false}
               href="/guides/architect-vs-architectural-designer"
               className="font-medium text-accent-strong underline"
             >

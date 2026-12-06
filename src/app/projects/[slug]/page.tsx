@@ -365,7 +365,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 <ul className="mt-3 flex flex-wrap gap-2.5">
                   {services.map((s) => (
                     <li key={s.slug}>
-                      <Link
+                      <Link prefetch={false}
                         href={`/services/${s.slug}`}
                         className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
                       >
@@ -382,7 +382,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 <ul className="mt-3 flex flex-wrap gap-2.5">
                   {guideLinks.map((g) => (
                     <li key={g.slug}>
-                      <Link
+                      <Link prefetch={false}
                         href={`/guides/${g.slug}`}
                         className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
                       >
@@ -396,7 +396,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {area && areaLine && (
               <p className="text-pretty text-muted">
                 {areaLine[0]}
-                <Link
+                <Link prefetch={false}
                   href={`/areas/${area.slug}`}
                   className="font-medium text-accent-strong underline"
                 >
@@ -406,10 +406,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               </p>
             )}
             <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              <Link href="/projects" className="font-medium text-accent-strong underline">
+              <Link prefetch={false} href="/projects" className="font-medium text-accent-strong underline">
                 All projects &amp; portfolio
               </Link>
-              <Link href="/portfolio" className="font-medium text-accent-strong underline">
+              <Link prefetch={false} href="/portfolio" className="font-medium text-accent-strong underline">
                 Design visualisations
               </Link>
             </p>

@@ -210,7 +210,7 @@ export function InteractiveHouse({
                 Planning Portal guidance
               </a>
               {service && (
-                <Link
+                <Link prefetch={false}
                   href={`/services/${service.slug}`}
                   className="font-medium text-accent-strong underline"
                 >
@@ -225,7 +225,7 @@ export function InteractiveHouse({
                 have them, but aren&apos;t required to start.
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
-                <Link
+                <Link prefetch={false}
                   href="/contact?source_type=guide&source_page=/homeowners-guide"
                   data-conversion="guide-cta"
                   className="inline-flex h-10 items-center rounded-full bg-accent-strong px-5 text-sm font-medium text-white hover:bg-accent-deep"

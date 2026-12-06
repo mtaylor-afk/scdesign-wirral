@@ -1,5 +1,7 @@
 {
   "name": "scdesign-wirral",
   "compatibility_date": "2025-06-01",
-  "assets": { "directory": "./out" }
+  // "404-page": a missing URL gets out/404.html with a 404 status. Without it
+  // Cloudflare sent an empty 404, so visitors saw a blank page.
+  "assets": { "directory": "./out", "not_found_handling": "404-page" }
 }

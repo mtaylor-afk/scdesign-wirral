@@ -146,7 +146,7 @@ export default function HomeownersGuidePage() {
             <FAQList faqs={guideFaqs} />
           </div>
           <p className="mt-8 text-center text-sm text-muted">
-            <Link href="/faqs" className="inline-flex min-h-11 items-center px-3 font-medium text-accent-strong underline">
+            <Link prefetch={false} href="/faqs" className="inline-flex min-h-11 items-center px-3 font-medium text-accent-strong underline">
               See all FAQs
             </Link>
           </p>
@@ -160,7 +160,7 @@ export default function HomeownersGuidePage() {
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {deeperGuides.map((g) => (
               <Card key={g.href} hover>
-                <Link href={g.href} className="font-medium text-ink hover:text-accent-strong">
+                <Link prefetch={false} href={g.href} className="font-medium text-ink hover:text-accent-strong">
                   {g.label} <span aria-hidden>→</span>
                 </Link>
               </Card>

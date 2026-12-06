@@ -371,7 +371,7 @@ export default function HomePage() {
             ))}
           </div>
           <p className="mt-8 text-center text-sm">
-            <Link href="/reviews" className="inline-flex min-h-11 items-center px-3 font-medium text-accent-strong underline">
+            <Link prefetch={false} href="/reviews" className="inline-flex min-h-11 items-center px-3 font-medium text-accent-strong underline">
               See all reviews
             </Link>
           </p>
@@ -486,7 +486,7 @@ export default function HomePage() {
               <Card key={d.term} className="flex h-full flex-col">
                 <h3 className="text-xl">{d.term}</h3>
                 <p className="mt-2 flex-1 text-pretty text-muted">{d.body}</p>
-                <Link
+                <Link prefetch={false}
                   href={d.href}
                   className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent-strong"
                 >
@@ -497,7 +497,7 @@ export default function HomePage() {
           </div>
           <p className="mt-8 text-sm text-muted">
             Wondering whether your project needs permission at all?{" "}
-            <Link href="/homeowners-guide" className="font-medium text-accent-strong underline">
+            <Link prefetch={false} href="/homeowners-guide" className="font-medium text-accent-strong underline">
               Try the interactive planning guide
             </Link>
           </p>
@@ -556,7 +556,7 @@ export default function HomePage() {
             <FAQList faqs={homeFaqs} />
           </div>
           <p className="mt-8 text-center text-sm text-muted">
-            <Link href="/faqs" className="inline-flex min-h-11 items-center px-3 font-medium text-accent-strong underline">
+            <Link prefetch={false} href="/faqs" className="inline-flex min-h-11 items-center px-3 font-medium text-accent-strong underline">
               See all FAQs
             </Link>
           </p>

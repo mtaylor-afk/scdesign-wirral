@@ -205,7 +205,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                   {cta.whatsapp.label}
                 </LinkButton>
                 {ctaService && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/services/${ctaService.slug}`}
                     data-conversion="service-cta"
                     className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-accent-strong underline"
@@ -362,7 +362,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <ul className="mt-4 flex flex-wrap gap-2.5">
               {[...new Set(guide.related)].map((href) => (
                 <li key={href}>
-                  <Link
+                  <Link prefetch={false}
                     href={href}
                     className="inline-flex rounded-full border border-line bg-paper-card px-4 py-2 text-sm text-ink-soft hover:border-accent hover:text-accent-strong"
                   >

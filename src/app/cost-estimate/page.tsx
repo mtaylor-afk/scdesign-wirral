@@ -64,7 +64,7 @@ export default function CostEstimatePage() {
                 We&apos;re design only — we prepare the drawings your project needs so builders can
                 price and build from them. That keeps the costing honest: you compare like-for-like
                 quotes against one clear set of drawings.{" "}
-                <Link href="/services" className="font-medium text-accent-strong underline">
+                <Link prefetch={false} href="/services" className="font-medium text-accent-strong underline">
                   See our services
                 </Link>
                 .
@@ -73,7 +73,7 @@ export default function CostEstimatePage() {
           </div>
           <p className="mt-6 text-center text-sm text-muted">
             Prefer to picture it first?{" "}
-            <Link href="/visualiser" className="font-medium text-accent-strong underline">
+            <Link prefetch={false} href="/visualiser" className="font-medium text-accent-strong underline">
               Try the concept visualiser
             </Link>
             .

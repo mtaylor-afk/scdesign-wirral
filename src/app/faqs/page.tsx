@@ -37,7 +37,7 @@ export default function FaqsPage() {
           <h1 className="text-balance text-4xl sm:text-5xl">Frequently asked questions</h1>
           <p className="mt-5 text-pretty text-lg text-muted">
             Honest answers to the questions Wirral homeowners ask most. Can&apos;t see yours? Just{" "}
-            <Link href="/contact" className="font-medium text-accent-strong underline">
+            <Link prefetch={false} href="/contact" className="font-medium text-accent-strong underline">
               send Sean your question
             </Link>
             .
@@ -62,7 +62,7 @@ export default function FaqsPage() {
 
           <p className="text-pretty text-muted">
             Want more detail? Read our{" "}
-            <Link href="/guides" className="font-medium text-accent-strong underline">
+            <Link prefetch={false} href="/guides" className="font-medium text-accent-strong underline">
               guides on planning permission, building regulations and design costs
             </Link>
             .

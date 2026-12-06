@@ -145,7 +145,7 @@ export default function ServicesPage() {
                   <tr key={row.when}>
                     <td className="px-4 py-3 text-ink-soft">{row.when}</td>
                     <td className="px-4 py-3">
-                      <Link href={row.href} className="font-medium text-accent-strong hover:underline">
+                      <Link prefetch={false} href={row.href} className="font-medium text-accent-strong hover:underline">
                         {row.service}
                       </Link>
                     </td>

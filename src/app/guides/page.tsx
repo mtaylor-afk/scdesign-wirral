@@ -62,7 +62,7 @@ export default function GuidesPage() {
 
       <Section>
         <Container>
-          <Link href="/homeowners-guide" className="group block">
+          <Link prefetch={false} href="/homeowners-guide" className="group block">
             <Card
               hover
               className="flex flex-col gap-3 border-accent-soft bg-accent-soft/30 sm:flex-row sm:items-center sm:justify-between"
@@ -92,7 +92,7 @@ export default function GuidesPage() {
               <SectionHeading eyebrow={cat.label} title={cat.label} intro={cat.blurb} />
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 {group.map((g) => (
-                  <Link key={g.slug} href={`/guides/${g.slug}`} className="group block">
+                  <Link prefetch={false} key={g.slug} href={`/guides/${g.slug}`} className="group block">
                     <Card hover className="flex h-full flex-col">
                       <Badge className="self-start">{categoryBadge[cat.key]}</Badge>
                       <h3 className="mt-3 text-xl">{g.title}</h3>

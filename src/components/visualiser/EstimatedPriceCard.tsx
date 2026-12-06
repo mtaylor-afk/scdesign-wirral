@@ -43,7 +43,7 @@ export function EstimatedPriceCard({
           For a general design idea there&apos;s no single sensible figure — try the cost estimate
           to pick the kind of project and its size.
         </p>
-        <Link
+        <Link prefetch={false}
           href="/cost-estimate"
           className="mt-3 inline-flex text-sm font-medium text-accent-strong underline"
         >
@@ -91,7 +91,7 @@ export function EstimatedPriceCard({
         A rough North-West guide to the <strong>builder&apos;s price</strong> — not our design fee
         and not a quote. Real costs depend on your site, specification and access. Rates reviewed{" "}
         {RATES_REVIEWED}.{" "}
-        <Link href="/cost-estimate" className="underline">
+        <Link prefetch={false} href="/cost-estimate" className="underline">
           More detail in the cost estimate
         </Link>
         .
