@@ -427,7 +427,8 @@ or the Cloudflare dashboard.
   - **Owner decisions (6 Dec 2026):** the live acknowledgement test landed in the inbox, not junk.
     **Keep both notice routes as they are**: primary → icloud + outlook, backup → gmail + cc icloud,
     with different subjects. That duplication is deliberate redundancy, so don't "fix" it.
-    **Keep the copies** the shared mailer logs to TailoredQuote's `sent_emails`.
+    **Keep the copies** the shared mailer logs to TailoredQuote's `sent_emails` (deleted after 90
+    days since Dec 2026 — see "Enquiry retention — 90 days" below).
 - **Analytics:** new channel `ai` ("AI assistants" in the admin) for chatgpt.com, perplexity.ai,
   claude.ai, copilot.microsoft.com, gemini.google.com etc. or `utm_source=chatgpt.com`, checked before
   search. `t.co` / `x.com` are matched on the whole host (they used to catch chatgpt.com and
@@ -439,6 +440,37 @@ or the Cloudflare dashboard.
   fees and timescales content, the TailoredQuote footer link's rel, portfolio clean-up, swapping "Socials"
   for "Reviews" in the menu (Sean's order), town photos as area share images (Sean wanted the brand card),
   sitemap lastmod, more prominence for the 5 wider areas.
+
+## Enquiry retention — 90 days (Dec 2026, owner decision)
+Matthew, 6 Dec 2026: "enquiries are kept for 90 days and then deleted if the customer doesn't have
+any more contact". The privacy policy ("Data retention", dated December 2026) and the visualiser
+terms say so. If Sean's Word-document answer differs, change all four together:
+`ENQUIRY_RETENTION_DAYS` (`serverlib/common.js`), `RETENTION_DAYS` (QCbuild1
+`api/sc-email-log-retention.js`), the privacy policy and the visualiser terms.
+- **Practice runs until 10 Dec 2026** (`ENQUIRY_RETENTION_LIVE_FROM` here, `LIVE_FROM` in QCbuild1): before
+  that date both jobs only count what they would delete, so the owner could see the first real run's
+  numbers (Health: "A real run would delete N") and object before anything went.
+- **Website copies (`sc_enquiries`)** are deleted every night at 02:41 UTC.
+  - Vercel cron `/api/sc-enquiry-retention` → rewrite → `/api/sc-admin-enquiries?task=retention`. It
+    lives in that file because the project is at the 12-function cap.
+  - The clock runs from the person's **latest** enquiry, matched by email (lower-cased) or phone
+    (national digits). An old enquiry stays while the same email or phone has a newer one inside 90 days.
+  - Every DELETE also carries `created_at=lt.<cutoff>`, so a recent row can't be removed even by a bug.
+  - Up to 5,000 old rows per run; `more: true` means the next night carries on.
+  - Each run is written, as counts only, to `_cms/retention.json` (private `project-media` bucket). The
+    admin **Health** page shows "Enquiry clean-up (90 days)", and **Today** flags it once it hasn't run
+    for 3 days.
+  - Auth: Bearer `CRON_SECRET` when set, else the `vercel-cron/` user agent. Runs are at least 10
+    minutes apart.
+- **TailoredQuote log copies** (`sent_emails`): QCbuild1 `api/sc-email-log-retention.js`, daily at 04:23
+  UTC.
+  - It deletes only the five SC email types (`sc_enquiry_lead`, `sc_enquiry_ack`, `sc_visualiser_copy`,
+    `sc_visualiser_customer`, `sc_visualiser_error`) sent more than 90 days ago.
+  - Its test fails if an `sc_*` emailType in `api/sc-*.js` is missing from the list, so add any new SC
+    email type there. Tests: `node api/__tests__/sc-email-log-retention.test.js` (no network).
+- **Mailbox copies** (Gmail, iCloud, Outlook) are NOT automatic: Sean and Matthew delete them by hand on
+  the same basis. Customers who go on to work with SC: project records and legally required records
+  (e.g. accounting, six years) are kept.
 
 ## ⭐ SEAN'S WEBSITE BRIEF — gap-closure (Sep 2026)
 Sean's brief (`Matt Website page.docx`, June 2026) was mostly built in June (see
@@ -476,8 +508,9 @@ mobile bar keep "Send Sean your idea"); improve the flat house drawing (no 3D re
   (photo + concept + details); no "7 days" claim; SendConceptForm carries the generated time +
   estimate so Sean can match the automatic email.
 - **Privacy policy + visualiser terms (closes audit H1):** enquiries ARE stored (Supabase
-  `sc_enquiries`) — retention **24 months after last contact** (default; owner can change);
-  visualiser copies emailed to SC; no auto-ack promise. Keep all four places consistent.
+  `sc_enquiries`) — retention is now **90 days after last contact** (owner decision, Dec 2026;
+  was 24 months — see "Enquiry retention — 90 days" above); visualiser copies emailed to SC.
+  Keep all four places consistent.
 - **Interactive house:** porch/front dormer/side + rear extensions drawn, hotspots moved onto
   them, Planning/Building-regs badges + "What we'd typically prepare" per feature, 3-column PD
   table, FAQ accordion (+ FAQPage JSON-LD) at the bottom. 5 new hedged FAQs appended to the END
@@ -635,7 +668,7 @@ A read-only multi-agent audit (57 reviewers + adversarial verification of every 
 
 **🔴 DO NOT:** run `npm audit fix --force` (downgrades Next 16 → 9.3.3). Do NOT add a **content** CSP to `_headers` (breaks inline JSON-LD / Google Fonts / cross-origin analytics+enquiry POSTs) or HSTS `includeSubDomains`/`preload` (HSTS is now `max-age=31536000` host-only, Dec 2026; includeSubDomains/preload stay off — preload is irreversible). Do NOT move the enquiry backup into the `!primaryOk` branch (would empty the admin Enquiries view + falsify the H1 privacy fix). Do NOT "fix" the XSS by re-`esc()`-ing (esc was already applied; the gap was a missing scheme allow-list).
 
-**⚠️ STILL NEEDS OWNER SIGN-OFF (Batch 4 — NOT shipped):** **H1** privacy-policy rewrite + a real `sc_enquiries` retention period (the policy currently denies a DB that *does* store enquiry PII — a UK-GDPR accuracy gap; lawful-basis section is already fine); **M6** store-always/notify-on-fallback for the duplicate Sean emails — gated on confirming whether the q-cbuild1 primary endpoint emails (**it does**, confirmed Dec 2026: primary → icloud + outlook, backup → gmail + cc icloud, different subjects; see the Dec 2026 post-launch notes); **M16** enquiry-endpoint abuse cap + optional Turnstile; the **nodemailer ^6→9 upgrade** (7 advisories incl. a HIGH addressparser ReDoS — interim CR/LF sanitisation already shipped, breaking major is owner-timed + cross-repo with q-cbuild1); and confirming **SC_SUPABASE_* / SC_ADMIN_SESSION_SECRET** are set in the SC Vercel project (decides whether storage happens / the salt fallback is live). Add `db/sc_enquiries.sql` DDL (field list = `sc-enquiry-backup.js` insert object).
+**Batch 4 status (Dec 2026):** **H1** done: the privacy policy describes the stored enquiries, and retention is 90 days after last contact with automatic deletion (see "Enquiry retention — 90 days"). **M6** settled by the owner: keep both notice routes. **M16** partly done: the acknowledgement is capped, and Turnstile stays off until spam arrives (owner, Dec 2026). **nodemailer** done (6 Dec 2026): SC 10.1.2 → 10.6.4 and QCbuild1 6.10.1 → 10.6.4, with no advisories left. Every mailer was compared old vs new against a local STARTTLS+AUTH server (same TLS, login, envelope, MIME, attachments, errors). The other safe updates (undici, cross-spawn, typescript-eslint) were applied, and the static `out/` was byte-identical before and after. **Left on purpose:** `zod` 3 (fix is a major; only admin-only CMS input reaches it) and the `@vercel/blob`/`@vercel/functions` → `@vercel/oidc` → `@vercel/cli-config` → zod chain (fix is a major OIDC bump for WV Roofing storage; cli-config only reads local Vercel CLI config, not web input). The `db/sc_enquiries.sql` DDL exists.
 
 ### 🔧 PROCESSING THE RETURNED PROJECTS QUESTIONNAIRE (fresh-session handoff)
 The 6 `/projects` pages are live with honest **placeholder** copy. The owner is returning **`PROJECTS-QUESTIONS.txt`** (repo root) filled in — they paste text following the `PROJECT 1…6` structure. A session with no chat history should use this to apply the answers. (If `PROJECTS-QUESTIONS.txt` is missing, its full content is recoverable from this map; `PROJECTS-CONTENT-QUESTIONNAIRE.md` is the same in markdown.)
@@ -772,9 +805,11 @@ Small targeted pass after `scdesignwirral.co.uk` went live. In-repo changes (bui
 - **URL self-references:** `siteUrl` fallback in `src/lib/seo.ts` changed from `https://www.example.com` → `https://scdesignwirral.co.uk`, so canonical/OG/JSON-LD/`metadataBase` can never emit `example.com` even if `NEXT_PUBLIC_SITE_URL` is unset. Prod sets the env var anyway; verified `example.com` appears 0× in `out/`. The `q-cbuild1.vercel.app/api/sc-visualise` reference is the functional render endpoint, NOT a user-facing URL — left as-is.
 - **Form routing → both inboxes:** new `site.formRecipients = [gmail, icloud]` single source of truth. The **contact** form (`ContactForm.tsx`) and **send-concept** form (`SendConceptForm.tsx`) static `mailto:` now address both `scdesignandconstruction1@gmail.com` + `matthewjtaylor1985@icloud.com` at once. `site.email` (public business address in JSON-LD / policy pages) unchanged. NOTE: the static site has no server, so the visitor's mail client shows both addresses in the To line.
 - **TailoredQuote attribution link:** under the visualiser upload notice (`VisualiserApp.tsx`), "Visualised images powered by **TailoredQuote.co.uk**" → `https://tailoredquote.co.uk`. Wordmark style matches the TQ logo — `Tailored` = `text-ink`, `Quote` = `text-[#2563eb]` (same blue already on the homepage), `.co.uk` = `text-muted`, bold; prefix in the site's Inter/muted body style.
-- **PENDING — visualiser EMAIL (lives in the TailoredQuote backend `api/sc-visualise.js`, NOT this repo — see Email workflow above; owner chose "skip backend for now"):**
-  - **Result email styling:** add a prominent link to `https://scdesignwirral.co.uk` at the TOP of the customer result email; add a bottom line "Image generation powered by TailoredQuote.co.uk" linking to the site, using the same wordmark style as above.
-  - **Recipients (owner: "keep all three"):** `NOTIFY_RECIPIENTS` should become gmail + icloud + outlook (i.e. **add** `scdesignandconstruction1@gmail.com` to the existing `matthewjtaylor1985@icloud.com` + `scdesignandconstruction@outlook.com`). Customer-result email (sent to the visitor) is unaffected.
+- **DONE (6 Dec 2026) — visualiser emails** (QCbuild1 `api/sc-visualise-v4.js`, the live endpoint; the legacy `sc-visualise.js` was left untouched for rollback):
+  - **Customer result email:** "SC Design Wirral" and a "Visit scdesignwirral.co.uk →" link at the top. A bottom line "Image generation powered by TailoredQuote.co.uk" in the wordmark style links to https://tailoredquote.co.uk. The company details sit in the footer.
+  - It is now sent like the enquiry acknowledgement: in SC's name on the same iCloud address, Reply-To Sean (it used to be TailoredQuote's mailbox), and no TailoredQuote List-Unsubscribe.
+  - **Recipients:** `NOTIFY_RECIPIENTS` = icloud + outlook + gmail, for the internal copy and the error report.
+  - Tests: `node api/__tests__/sc-visualise-v4.email.test.js` (the real mailer on a stream transport, no network).
 
 #### Sole-trader entity + footer attribution + full QA pass (June 2026)
 > ⚠️ **The ENTITY part of this entry was LATER REVERSED** — the owner confirmed the registered company SC Design & Construction Ltd (no. 11511225). See "Ltd entity adopted + address published" below. The footer-attribution + full-QA-pass parts of this entry still stand.
