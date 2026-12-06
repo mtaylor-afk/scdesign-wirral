@@ -23,6 +23,7 @@ const {
   hostOf,
   sanitizeProps,
   sbInsertError,
+  isBlockedOutsideScript,
 } = require("../serverlib/common");
 
 function str(v, max) {
@@ -107,11 +108,19 @@ module.exports = async (req, res) => {
   // Free-form rich context (breadcrumbs, connection, per-type extras, …).
   const extra = body.props && typeof body.props === "object" ? sanitizeProps(body.props) : {};
 
+  const source = str(body.source, 1024);
+
   // Server-derived keys are spread LAST so a client can't forge/override them.
+  // A blocked outside script (Cloudflare's analytics counter) is flagged as not
+  // the website's own error. This only ever ADDS the flag: an extension fault
+  // the browser already flagged keeps its flag.
   const props = Object.assign(
     {},
     extra || {},
     hasUtm ? { utm } : {},
+    isBlockedOutsideScript(type, source)
+      ? { thirdParty: true, thirdPartyReason: "blocked-outside-script" }
+      : {},
     {
       ua: ua || null,
       ref: referrer || null,
@@ -129,7 +138,7 @@ module.exports = async (req, res) => {
     type,
     severity,
     message: message || null,
-    source: str(body.source, 1024) || null,
+    source: source || null,
     lineno: int(body.lineno),
     colno: int(body.colno),
     stack: stack || null,

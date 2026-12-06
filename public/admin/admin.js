@@ -55,9 +55,10 @@ const state = {
   errorLogs: null,
   errPage: 1,
   errBots: "exclude", // exclude | include | only
-  // Whose error: site | all | third. Extension faults are flagged, never
-  // dropped — but they are not faults in the website, so they are out of the
-  // way by default rather than burying the ones that matter.
+  // Whose error: site | all | third. Outside errors (browser add-ons, the
+  // blocked Cloudflare visitor counter) are flagged, never dropped — but they
+  // are not faults in the website, so they are out of the way by default
+  // rather than burying the ones that matter.
   errParty: "site",
   // "Download all error logs": skip anything a previous download already took.
   errOnlyNew: true,
@@ -1382,22 +1383,27 @@ function errPager(d) {
 }
 
 /**
- * Does this row look like a browser-extension fault?
+ * Is this row an "outside" error, not a fault in the website? Two kinds:
+ *   - a browser add-on (extension) crashing inside the page;
+ *   - Cloudflare's analytics counter (static.cloudflareinsights.com) blocked by
+ *     an ad-blocker, privacy setting or site-checking tool.
  *
- * The server filters on props.thirdParty, which the reporter sets at capture
- * time — so it only exists on rows logged after that shipped. Everything older
- * still counts as the website's own, which is exactly wrong for the four
- * extension errors already in the table.
+ * The server filters on props.thirdParty: the reporter sets it for add-ons,
+ * the ingest endpoint for the blocked counter (serverlib/common.js
+ * isBlockedOutsideScript). It only exists on rows logged after each shipped,
+ * so everything older would still count as the website's own.
  *
  * Rather than require a database backfill before the filter is any use, the
- * same test is applied here to whatever the server returned. Belt and braces:
+ * same tests are applied here to whatever the server returned. Belt and braces:
  * new rows are caught server-side (so the counts and paging are right), old
- * ones are caught here.
+ * ones are caught here. Keep BLOCKED_SCRIPT_RE in step with the server's list.
  */
 const EXT_URL_RE = /\b(?:chrome|chrome-untrusted|moz|safari-web|safari|ms-browser|opera|edge)-extension:\/\//i;
+const BLOCKED_SCRIPT_RE = /^https:\/\/static\.cloudflareinsights\.com\//i;
 function looksThirdParty(e) {
   if (!e) return false;
   if (e.props && e.props.thirdParty === true) return true;
+  if (e.type === "resource_error" && BLOCKED_SCRIPT_RE.test(e.source || "")) return true;
   return EXT_URL_RE.test(e.stack || "") || EXT_URL_RE.test(e.source || "");
 }
 
@@ -1420,7 +1426,7 @@ function viewErrors() {
   const rows = d.rows;
   const hiddenNote =
     filtered.hidden > 0
-      ? ` · ${filtered.hidden} older browser-extension ${filtered.hidden === 1 ? "error" : "errors"} hidden on this page`
+      ? ` · ${filtered.hidden} older outside ${filtered.hidden === 1 ? "error" : "errors"} hidden on this page`
       : "";
   const body = rows.length
     ? rows.map((e, i) => errorRow(e, i)).join("")
@@ -1437,12 +1443,12 @@ function viewErrors() {
       : "Real-visitor errors (bots hidden)";
   const partyNote =
     d.party === "third"
-      ? "Browser-extension errors only"
+      ? "Outside errors only"
       : d.party === "all"
-      ? "Including browser extensions"
+      ? "Including outside errors"
       : "The website's own errors";
   return `
-    <div class="callout"><strong>Every error captured on the live website.</strong> Each row is a JavaScript error, a failed page resource, a broken form submit, or a React crash — saved with full context. <strong>Bots and browser-extension errors are hidden by default</strong> — an extension crashing inside someone's browser is not a fault in the website, and mixing the two buries the ones that matter. Click a row to see everything captured, then <strong>Copy all error data</strong> to paste straight into Claude Code to identify and fix it.</div>
+    <div class="callout"><strong>Every error captured on the live website.</strong> Each row is a JavaScript error, a failed page resource, a broken form submit, or a React crash — saved with full context. <strong>Bots and outside errors are hidden by default.</strong> An outside error is a browser add-on crashing inside someone's browser, or a browser or site-checking tool blocking Cloudflare's visitor counter. Neither is a fault in the website, and mixing them in buries the ones that matter. Click a row to see everything captured, then <strong>Copy all error data</strong> to paste straight into Claude Code to identify and fix it.</div>
     <div class="grid kpis">
       ${kpi("Errors logged", fmt(d.total), filterNote)}
       ${kpi("Last 24 hours", fmt(d.last24h), "same filter")}
@@ -1455,8 +1461,8 @@ function viewErrors() {
     </div>
     <div class="jfilters">
       ${pchip("site", "Our website")}
-      ${pchip("all", "Include extensions")}
-      ${pchip("third", "Extensions only")}
+      ${pchip("all", "Include outside errors")}
+      ${pchip("third", "Outside errors only")}
     </div>
     ${errExportRow()}
     <div class="card">
@@ -1676,7 +1682,7 @@ async function exportErrorLogs() {
       // wrong one would have Sean thinking the site was quiet when it was not.
       state.errExportNote =
         result.fetched > 0
-          ? `Nothing to send — the ${fmt(result.fetched)} error${result.fetched === 1 ? " was a browser-extension fault" : "s were all browser-extension faults"}, not the website.`
+          ? `Nothing to send — the ${fmt(result.fetched)} error${result.fetched === 1 ? " was an outside error (a browser add-on or the blocked visitor counter)" : "s were all outside errors (browser add-ons or the blocked visitor counter)"}, not the website.`
           : sinceId
           ? "No new errors since your last download — nothing to send."
           : "No errors logged for this filter — nothing to download.";
@@ -1700,10 +1706,10 @@ async function exportErrorLogs() {
     head.push(
       "Source:         " +
         (state.errParty === "third"
-          ? "Browser-extension errors ONLY (not faults in the website)"
+          ? "Outside errors ONLY: browser add-ons and the blocked Cloudflare visitor counter (not faults in the website)"
           : state.errParty === "all"
-          ? "The website's own errors AND browser-extension errors"
-          : "The website's own errors (browser-extension errors excluded)")
+          ? "The website's own errors AND outside errors (browser add-ons, blocked Cloudflare visitor counter)"
+          : "The website's own errors (browser add-on errors and the blocked Cloudflare visitor counter excluded)")
     );
     head.push(
       "Range:          " +
@@ -1716,7 +1722,7 @@ async function exportErrorLogs() {
       head.push(
         "Excluded:       " +
           (result.fetched - rows.length) +
-          " browser-extension error(s) — faults inside a visitor's browser, not the website"
+          " outside error(s): browser add-ons or the blocked Cloudflare visitor counter, not the website"
       );
     }
     if (result.truncated) {
@@ -2107,7 +2113,7 @@ function todayTasks(t) {
   if (t.newErrors > 0) {
     out.push(todoRow("warn",
       `${fmt(t.newErrors)} new ${t.newErrors === 1 ? "error" : "errors"} since your last download`,
-      "From the website itself — browser-extension faults are already filtered out.",
+      "From the website itself — outside errors (browser add-ons, the blocked visitor counter) are already filtered out.",
       "errors"));
   }
 
