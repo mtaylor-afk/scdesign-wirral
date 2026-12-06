@@ -592,6 +592,155 @@ async function sbSelectEnquiriesSince(sinceIso, cap) {
   return enquiryChannelsWithAi(all);
 }
 
+// ---------------------------------------------------------------------------
+// Enquiry retention: 90 days after the last contact (owner decision, Dec 2026)
+// ---------------------------------------------------------------------------
+//
+// The privacy policy says enquiry details are kept for 90 days after our last
+// contact with the person, then deleted. This deletes the website's own copies
+// (sc_enquiries). The copies TailoredQuote's mailer logs (sent_emails) are
+// deleted by a sibling job in QCbuild1 (api/sc-email-log-retention.js).
+//
+// "Last contact", as far as the website can see, is the person's most recent
+// enquiry: the admin cannot edit an enquiry, so there is no later date to go on.
+// An enquiry older than the cutoff is KEPT while the same person (the same email
+// address or phone number) has sent another one since the cutoff, so someone who
+// keeps coming back keeps their history together.
+
+const ENQUIRY_RETENTION_DAYS = 90;
+const RETENTION_LOG_KEY = "_cms/retention.json";
+// Nothing is deleted before this date. Until then each nightly run is a practice
+// run: it counts what a real run would delete and the Health page shows it, so
+// the owner can see what the first real run will remove, and object, first.
+const ENQUIRY_RETENTION_LIVE_FROM = "2026-12-10T00:00:00Z";
+
+/** "e:<email>" / "p:<national digits>" keys that identify the person behind a row. */
+function enquiryContactKeys(row) {
+  const keys = [];
+  const e = String((row && row.email) || "").trim().toLowerCase();
+  if (e && e.indexOf("@") > 0) keys.push("e:" + e);
+  let d = String((row && row.phone) || "").replace(/\D+/g, "");
+  if (d.startsWith("0044")) d = d.slice(4);
+  else if (d.startsWith("44") && d.length >= 12) d = d.slice(2);
+  if (d.startsWith("0")) d = d.slice(1);
+  if (d.length >= 9) keys.push("p:" + d);
+  return keys;
+}
+
+async function enquiryRowsWhere(filter, select, cap) {
+  const pageSize = 1000;
+  const out = [];
+  let offset = 0;
+  while (true) {
+    const url =
+      `${sbBase()}/rest/v1/sc_enquiries?select=${select}${filter}` +
+      `&order=id.asc&limit=${pageSize}&offset=${offset}`;
+    const res = await fetch(url, { headers: sbHeaders() });
+    if (!res.ok) {
+      const error = await res.text().catch(() => "");
+      throw new Error(`Supabase enquiries select failed (${res.status}): ${error}`);
+    }
+    const rows = await res.json();
+    out.push(...rows);
+    if (rows.length < pageSize || out.length >= cap) break;
+    offset += pageSize;
+  }
+  return out;
+}
+
+/**
+ * Delete the saved enquiries whose person was last in touch more than `days`
+ * days ago. Returns counts only: nothing personal leaves this function.
+ *
+ * Every DELETE also carries `created_at < cutoff`, so a row from inside the
+ * retention window can never be deleted, whatever the id list says. Capped per
+ * run; anything over the cap goes the next night.
+ *
+ * @param {{ now?: number, days?: number, dryRun?: boolean, cap?: number }} [opts]
+ */
+async function sbPurgeOldEnquiries(opts) {
+  opts = opts || {};
+  const days = opts.days || ENQUIRY_RETENTION_DAYS;
+  const now = opts.now || Date.now();
+  const cap = opts.cap || 5000;
+  const cutoff = new Date(now - days * 86400000).toISOString();
+  const c = encodeURIComponent(cutoff);
+
+  const recent = await enquiryRowsWhere(`&created_at=gte.${c}`, "email,phone", 50000);
+  const recentKeys = new Set();
+  for (const r of recent) for (const k of enquiryContactKeys(r)) recentKeys.add(k);
+
+  const old = await enquiryRowsWhere(`&created_at=lt.${c}`, "id,email,phone", cap);
+  const doomed = [];
+  let kept = 0;
+  for (const r of old) {
+    if (enquiryContactKeys(r).some((k) => recentKeys.has(k))) kept += 1;
+    else if (Number.isSafeInteger(Number(r.id))) doomed.push(Number(r.id));
+  }
+
+  let deleted = 0;
+  if (!opts.dryRun) {
+    for (let i = 0; i < doomed.length; i += 100) {
+      const ids = doomed.slice(i, i + 100);
+      const url =
+        `${sbBase()}/rest/v1/sc_enquiries?id=in.(${ids.join(",")})` +
+        `&created_at=lt.${c}&select=id`;
+      const res = await fetch(url, {
+        method: "DELETE",
+        headers: sbHeaders({ Prefer: "return=representation" }),
+      });
+      if (!res.ok) {
+        const error = await res.text().catch(() => "");
+        throw new Error(`Supabase enquiries delete failed (${res.status}): ${error}`);
+      }
+      const gone = await res.json().catch(() => []);
+      deleted += Array.isArray(gone) ? gone.length : 0;
+    }
+  }
+  return {
+    days,
+    cutoff,
+    scanned: old.length,
+    eligible: doomed.length,
+    deleted,
+    keptForLaterContact: kept,
+    more: old.length >= cap,
+  };
+}
+
+/**
+ * The daily job: run the purge and record how it went (counts only) where the
+ * admin's Health page can see it. A deletion job that silently stops would make
+ * the privacy policy untrue, so its last run is always on show.
+ */
+async function runEnquiryRetention(opts) {
+  opts = Object.assign({}, opts);
+  const now = opts.now || Date.now();
+  if (opts.dryRun === undefined) opts.dryRun = now < Date.parse(ENQUIRY_RETENTION_LIVE_FROM);
+  const at = new Date().toISOString();
+  const mode = { practice: !!opts.dryRun, liveFrom: ENQUIRY_RETENTION_LIVE_FROM };
+  try {
+    const r = await sbPurgeOldEnquiries(opts);
+    const record = Object.assign({ at, ok: true }, mode, r);
+    await sbJsonWrite(RETENTION_LOG_KEY, record).catch(() => {});
+    return record;
+  } catch (e) {
+    const error = String((e && e.message) || e).slice(0, 300);
+    const record = Object.assign({ at, ok: false, days: ENQUIRY_RETENTION_DAYS, error }, mode);
+    await sbJsonWrite(RETENTION_LOG_KEY, record).catch(() => {});
+    return record;
+  }
+}
+
+/** The last run, for the Health page; null if it has never run. */
+async function lastEnquiryRetention() {
+  try {
+    return await sbJsonRead(RETENTION_LOG_KEY);
+  } catch (e) {
+    return null;
+  }
+}
+
 /**
  * The timestamp of the most recent row in a table — "when did this last happen?".
  *
@@ -1618,6 +1767,12 @@ module.exports = {
   sbInsertEnquiry,
   sbSelectEnquiries,
   sbSelectEnquiriesSince,
+  sbPurgeOldEnquiries,
+  runEnquiryRetention,
+  lastEnquiryRetention,
+  enquiryContactKeys,
+  ENQUIRY_RETENTION_DAYS,
+  ENQUIRY_RETENTION_LIVE_FROM,
   sbInsertError,
   isBlockedOutsideScript,
   sbSelectErrors,

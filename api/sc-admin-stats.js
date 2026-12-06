@@ -21,6 +21,7 @@ const {
   sbLastTimestamp,
   aiAssistantName,
   AI_OTHER,
+  lastEnquiryRetention,
 } = require("../serverlib/common");
 const github = require("../serverlib/github");
 
@@ -1130,6 +1131,10 @@ async function healthReport(now) {
     lastMainRouteEmail: lastOnline.ts,
   };
 
+  // The nightly 90-day enquiry clean-up: when it last ran and what it did
+  // (counts only). See runEnquiryRetention() in serverlib/common.js.
+  const retention = await lastEnquiryRetention();
+
   return {
     ok: true,
     report: "health",
@@ -1140,6 +1145,7 @@ async function healthReport(now) {
     github: gh,
     projects,
     activity,
+    retention: retention || null,
   };
 }
 

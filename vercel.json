@@ -7,10 +7,12 @@
     "api/wvroofing/app.js": { "maxDuration": 300, "includeFiles": "{db/wvroofing/**,db/wvroofing-pglite/**,node_modules/@electric-sql/pglite/dist/**}" }
   },
   "rewrites": [
-    { "source": "/api/wvroofing/:path*", "destination": "/api/wvroofing/app?path=:path*" }
+    { "source": "/api/wvroofing/:path*", "destination": "/api/wvroofing/app?path=:path*" },
+    { "source": "/api/sc-enquiry-retention", "destination": "/api/sc-admin-enquiries?task=retention" }
   ],
   "crons": [
-    { "path": "/api/wvroofing/cron/daily", "schedule": "17 3 * * *" }
+    { "path": "/api/wvroofing/cron/daily", "schedule": "17 3 * * *" },
+    { "path": "/api/sc-enquiry-retention", "schedule": "41 2 * * *" }
   ],
   "headers": [
     {
