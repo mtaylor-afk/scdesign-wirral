@@ -2366,21 +2366,29 @@ function retentionGroup(h) {
   const r = (h && h.retention) || null;
   const s = retentionState(h);
   const ran = r && r.at;
+  const stale = !!(ran && Date.now() - new Date(r.at).getTime() > RETENTION_STALE_MS);
   const practice = !!(ran && r.ok && r.practice);
   const startDay = longDate((r && r.liveFrom) || "2026-12-10T00:00:00Z");
+  const beforeStart = Date.now() < new Date((r && r.liveFrom) || "2026-12-10T00:00:00Z").getTime();
   const rows = [
-    healthRow("Last run", ran ? (r.ok ? "ok" : "bad") : "off", ran
-      ? esc(whenLabel(r.at)) + (!r.ok ? " — " + esc(r.error || "failed") : practice ? " (practice run — nothing deleted)" : "")
+    healthRow("Last run", !ran ? "off" : !r.ok || stale ? "bad" : "ok", ran
+      ? esc(whenLabel(r.at)) +
+        (!r.ok ? " — " + esc(r.error || "failed") : "") +
+        (stale ? " — more than 3 days ago" : "") +
+        (r.ok && practice ? " (practice run — nothing deleted)" : "")
       : "not run yet — it runs once a night"),
   ];
   if (ran && r.ok) {
     const n = practice ? r.eligible : r.deleted;
     rows.push(healthRow(practice ? "A real run would delete" : "Deleted on that run", practice ? "warn" : "ok",
-      `${fmt(n)} ${n === 1 ? "enquiry" : "enquiries"} last in touch before ${esc(whenLabel(r.cutoff))}`));
+      `${fmt(n)} ${n === 1 ? "enquiry" : "enquiries"} last sent before ${esc(whenLabel(r.cutoff))}`));
     rows.push(healthRow("Kept for later contact", "ok", r.keptForLaterContact
-      ? `${fmt(r.keptForLaterContact)} older ${r.keptForLaterContact === 1 ? "enquiry" : "enquiries"} kept: the same person has been in touch since`
+      ? `${fmt(r.keptForLaterContact)} older ${r.keptForLaterContact === 1 ? "enquiry" : "enquiries"} kept: the same person has sent another since`
       : "none"));
+    if (r.more) rows.push(healthRow("Still to do", "warn", "more old enquiries than one run takes: the next nights carry on"));
     if (practice) rows.push(healthRow("Real deletions start", "warn", esc(startDay)));
+  } else if (ran && Number.isFinite(r.deleted) && r.deleted > 0) {
+    rows.push(healthRow("Deleted before it stopped", "warn", `${fmt(r.deleted)} ${r.deleted === 1 ? "enquiry" : "enquiries"}`));
   }
   return {
     title: "Enquiry clean-up (90 days)",
@@ -2388,14 +2396,15 @@ function retentionGroup(h) {
     headline:
       practice && s === "warn" ? `Practice runs only: nothing is deleted before ${startDay}.`
       : s === "ok" ? "Old enquiries are being deleted as the privacy policy says."
-      : !ran ? "Waiting for its first nightly run."
+      : !ran && s !== "bad" ? "Waiting for its first nightly run."
+      : !ran ? "It has never run: the nightly job may not be set up."
       : "The clean-up has stopped or failed.",
     detail:
-      "Each night, enquiries saved here are deleted once the person has not been in touch for 90 days. " +
-      (practice || Date.now() < new Date((r && r.liveFrom) || "2026-12-10T00:00:00Z").getTime()
+      "Each night, an enquiry saved here is deleted once 90 days have passed since that person's most recent enquiry through the website. " +
+      (practice || beforeStart
         ? `Until ${esc(startDay)} each night is a practice run: it only counts what it would delete, so you can check the number first. `
         : "") +
-      "Copies in the email log of the system that sends the website's emails are deleted on the same clock by that system. " +
+      "The system that sends the website's emails deletes its own log copies 90 days after each email was sent. " +
       "Emails already in your own inboxes are not touched — those have to be deleted by hand.",
     rows,
     fix: s === "bad"
